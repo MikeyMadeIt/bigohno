@@ -1,6 +1,6 @@
-# algolab
+# swapswap
 
-**See algorithms move.** A visual laboratory for computer science — watch sorting, searching, and data structures actually work, step by step, in English or Tagalog.
+**See algorithms swap.** A visual laboratory for computer science — watch sorting, searching, and data structures actually work, step by step, in English or Tagalog.
 
 Built by [MikeyMadeIt](https://github.com/MikeyMadeIt), with AI as pair programmer and design partner.
 
