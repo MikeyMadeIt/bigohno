@@ -235,6 +235,7 @@ function renderBarsInto(box, step) {
     wrap.style.width = `${100 / n}%`;
     wrap.style.transform = `translateX(${pos * 100}%)`;
     wrap.style.zIndex = step.hi.includes(pos) ? 2 : 1;
+    wrap.style.setProperty('--d', `${pos * 45}ms`);
     bar.style.height = `${Math.max(4, (v / max) * 80)}%`;
     const barCls = step.sorted?.includes(pos) ? 'done'
       : pos === step.pivot ? 'pivot'
@@ -243,6 +244,7 @@ function renderBarsInto(box, step) {
     wrap.children[0].textContent = v;
     wrap.children[0].className = 'bar-val' + (barCls ? ' on ' + barCls : '');
   });
+  box.classList.toggle('wave', !!step.sorted && step.sorted.length >= n && n > 1);
   box._vals = [...step.a]; box._elem = order;
 }
 
@@ -260,7 +262,9 @@ function renderStep() {
       return `<div class="cell ${cls}"><b>${v}</b><small>[${i}]</small></div>`;
     }).join('');
   }
-  $('#explain').textContent = s.msg[state.lang] || s.msg.en;
+  const ex = $('#explain'), msg = s.msg[state.lang] || s.msg.en;
+  if (ex.textContent !== msg) { ex.textContent = msg; if (!reduced) { ex.classList.remove('explain-in'); void ex.offsetWidth; ex.classList.add('explain-in'); } }
+  syncMini();
   setStat($('#statCmp'), s.cmp);
   setStat($('#statSwp'), s.swp);
   setStat($('#statStep'), state.step);
@@ -352,7 +356,27 @@ const SVG = {
   moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>',
   sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
 };
-function setPlayIcon() { $('#playBtn').innerHTML = state.playing ? SVG.pause : SVG.play; }
+function setPlayIcon() {
+  $('#playBtn').innerHTML = state.playing ? SVG.pause : SVG.play;
+  $('#playBtn').classList.toggle('is-playing', state.playing);
+  syncMini();
+}
+let ctlVisible = true;
+function syncMini() {
+  const mini = $('#miniTransport'); if (!mini) return;
+  const race = state.group === 'race';
+  const playing = race ? state.race.playing : state.playing;
+  const total = race ? Math.max(...raceTotals(), 0) : Math.max(state.steps.length - 1, 0);
+  const cur = race ? state.race.idx : state.step;
+  const pct = total > 0 ? Math.round((cur / total) * 100) : 0;
+  $('#miniPlayBtn').innerHTML = playing ? SVG.pause : SVG.play;
+  $('#miniStep').textContent = `${cur} / ${total}`;
+  $('#miniPct').textContent = `${pct}%`;
+  $('#miniBarFill').style.width = `${pct}%`;
+  const show = playing && !ctlVisible && !document.querySelector('#page-lab').hidden;
+  if (show && mini.hidden) { mini.hidden = false; requestAnimationFrame(() => mini.classList.add('show')); }
+  else if (!show) { mini.classList.remove('show'); mini.hidden = true; }
+}
 function stop() { state.playing = false; clearTimeout(state.timer); setPlayIcon(); }
 function play() {
   if (state.step >= state.steps.length - 1) { state.step = 0; state.quizAskedFor = -1; renderStep(); }
@@ -402,7 +426,11 @@ function buildRace(newValues) {
   r.idx = 0;
 }
 function raceTotals() { return [state.race.stepsA.length - 1, state.race.stepsB.length - 1]; }
-function setRacePlayIcon() { $('#racePlayBtn').innerHTML = state.race.playing ? SVG.pause : SVG.play; }
+function setRacePlayIcon() {
+  $('#racePlayBtn').innerHTML = state.race.playing ? SVG.pause : SVG.play;
+  $('#racePlayBtn').classList.toggle('is-playing', state.race.playing);
+  syncMini();
+}
 function stopRace() { state.race.playing = false; clearTimeout(state.race.timer); setRacePlayIcon(); }
 function playRace() {
   const r = state.race, [ta, tb] = raceTotals();
@@ -453,7 +481,7 @@ function renderRace() {
       if (!reduced) { counters.classList.remove('tick'); void counters.offsetWidth; counters.classList.add('tick'); }
     }
   });
-  $('#raceStepCount').textContent = `${r.idx} / ${maxTotal}`;
+  syncMini(); $('#raceStepCount').textContent = `${r.idx} / ${maxTotal}`;
   const banner = $('#raceBanner');
   const name = (i) => SORT_META[sides[i].id].name;
   if (bothDone) {
@@ -1363,3 +1391,28 @@ if (initialPage === 'lab' && parseHash(location.hash) !== 'lab') {
   history.replaceState(null, '', location.pathname + location.search + '#lab');
 }
 router.show(initialPage, { scroll: false });
+
+/* Lab 10x: sticky mini transport + mobile accordion groups */
+$('#miniPlayBtn')?.addEventListener('click', () => {
+  if (state.group === 'race') state.race.playing ? stopRace() : playRace();
+  else state.playing ? stop() : play();
+});
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver((es) => {
+    ctlVisible = es.some(e => e.isIntersecting);
+    syncMini();
+  }, { rootMargin: '-40px 0px' });
+  ['#playerControls', '#raceControls'].forEach(sel => { const el = $(sel); if (el) io.observe(el); });
+}
+document.querySelectorAll('#dataGroup .ctl-group-label, #optionsGroup .ctl-group-label').forEach(label => {
+  label.setAttribute('role', 'button'); label.setAttribute('tabindex', '0');
+  label.setAttribute('aria-expanded', 'true');
+  const toggle = () => {
+    if (window.innerWidth > 700) return;
+    const g = label.closest('.ctl-group'), open = g.classList.toggle('collapsed') === false;
+    label.setAttribute('aria-expanded', String(open));
+  };
+  label.addEventListener('click', toggle);
+  label.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+});
+window.addEventListener('scroll', () => syncMini(), { passive: true });

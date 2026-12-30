@@ -345,3 +345,46 @@ html[data-theme="dark"] .stack-item{color:#04201d}
 @media(min-width:900px){
   .ctl-panel:has(#optionsGroup[hidden]){grid-template-columns:1fr 1fr}
 }
+
+/* ===== Lab 10x: flush baseline, grounded bars, canvas life ===== */
+.stage{padding:1.15rem .95rem .75rem;border-radius:18px;
+  background:
+    linear-gradient(color-mix(in srgb,var(--ink) 5%,transparent) 1px,transparent 1px),
+    linear-gradient(90deg,color-mix(in srgb,var(--ink) 3.5%,transparent) 1px,transparent 1px),
+    var(--bg);
+  background-size:100% 25%,12.5% 100%,auto}
+.bars{border-bottom:0}
+.bars::after{content:"";position:absolute;left:-2px;right:-2px;bottom:19px;height:2px;border-radius:2px;
+  background:color-mix(in srgb,var(--ink) 34%,transparent);z-index:0}
+.bar-wrap{z-index:1}
+.bar{border-radius:7px 7px 0 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.bar.hi{animation:compare-pulse .42s ease}
+.bar.swap{animation:swap-arc .42s cubic-bezier(.25,.8,.3,1)}
+.bar.pivot{animation:compare-pulse .5s ease}
+@keyframes compare-pulse{0%{transform:translateY(0)}45%{transform:translateY(-8px) scaleX(1.04)}100%{transform:translateY(-5px)}}
+@keyframes swap-arc{0%{transform:translateY(0)}50%{transform:translateY(-16px) scaleX(1.05)}100%{transform:translateY(-9px)}}
+.bars.wave .bar{animation:sorted-wave .6s cubic-bezier(.25,.8,.3,1) both;animation-delay:var(--d,0ms)}
+@keyframes sorted-wave{0%{transform:translateY(0)}40%{transform:translateY(-14px)}100%{transform:translateY(0)}}
+.bar-val{font-weight:700}
+.bar-index-row span{opacity:.85}
+/* cells / structures / graphs: same life */
+.cell{transition:transform .3s cubic-bezier(.25,.8,.3,1),background .2s,border-color .2s,opacity .3s}
+.cell.hi{animation:cell-pop .38s ease}
+.cell.found{animation:cell-found .55s ease}
+@keyframes cell-pop{0%{transform:translateY(0) scale(1)}50%{transform:translateY(-11px) scale(1.1)}100%{transform:translateY(-7px) scale(1.07)}}
+@keyframes cell-found{0%{transform:translateY(0) scale(1)}45%{transform:translateY(-13px) scale(1.14)}100%{transform:translateY(-7px) scale(1.09)}}
+.stack-item,.node,.chain-item,.chip{animation:pop .32s cubic-bezier(.25,.8,.3,1.15)}
+.queue-visual .node:nth-child(3),.list-visual .node:nth-child(3){animation-delay:.04s}
+.queue-visual .node:nth-child(5),.list-visual .node:nth-child(5){animation-delay:.08s}
+.bst-node.current circle,.g-node.current circle{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--bar-hi) 65%,transparent))}
+.g-edge.active,.bst-edge.on-path{stroke-linecap:round}
+.race-side{transition:border-color .3s,transform .3s}
+.race-side.winner{transform:translateY(-2px)}
+.race-progress i{transition:width .35s cubic-bezier(.25,.8,.3,1)}
+.explain-in{animation:explain-in .3s ease}
+@keyframes explain-in{from{opacity:.25;transform:translateY(3px)}to{opacity:1;transform:none}}
+.stage-card.switch-in .stage{animation:switch-in .38s cubic-bezier(.25,.8,.3,1)}
+.stage-card.switch-in .stats-row,.stage-card.switch-in .ctl-panel{animation:switch-in .42s .05s cubic-bezier(.25,.8,.3,1) both}
+@media(prefers-reduced-motion:reduce){
+  .bar.hi,.bar.swap,.bar.pivot,.bars.wave .bar,.cell.hi,.cell.found,.explain-in{animation:none}
+}
