@@ -51,10 +51,9 @@
 @media (min-width:992px){.pg-grid{grid-template-columns:1.2fr .8fr}}
 .pg-editor{width:100%; min-height:260px; border:1px solid var(--border); border-radius:var(--radius);
   background:var(--code-bg); color:var(--code-ink); padding:1rem; font-family:'JetBrains Mono',ui-monospace,monospace;
-  font-size:16px; line-height:1.6; resize:vertical}
-@media (min-width:768px){.pg-editor{font-size:.88rem}}
+  font-size:.85rem; line-height:1.6; resize:vertical}
 .CodeMirror{border:1px solid var(--border); border-radius:var(--radius); height:auto; min-height:260px;
-  font-family:'JetBrains Mono',ui-monospace,monospace; font-size:.88rem; line-height:1.6;
+  font-family:'JetBrains Mono',ui-monospace,monospace; font-size:.85rem; line-height:1.6;
   background:var(--code-bg); color:var(--code-ink); padding:.4rem 0}
 .CodeMirror-gutters{background:color-mix(in srgb, var(--code-bg) 85%, #fff); border-right:1px solid rgba(255,255,255,.12)}
 .CodeMirror-linenumber{color:#7d93ad}
