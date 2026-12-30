@@ -777,3 +777,85 @@ body>.CodeMirror-hints .CodeMirror-hint-active{background:var(--accent);color:#f
 @media(prefers-reduced-motion:reduce){
   .pg-editor-card .CodeMirror.cm-s-default,.bottom-nav button,.bottom-nav button svg{transition:none}
 }
+
+/* ===== Challenges round: score strip, segmented tabs, plain rows ===== */
+.chal-scores{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:.7rem}
+.chal-score{padding:.55rem .3rem;text-align:center;min-width:0}
+.chal-score+.chal-score{border-left:1px solid var(--border)}
+.chal-score b{display:block;font-size:1rem;line-height:1.25}
+.chal-score span{display:block;font-size:.6rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chal-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:.25rem;padding:.25rem;border:1px solid var(--border);border-radius:999px;margin-bottom:1rem}
+.chal-tabs button{display:flex;align-items:center;justify-content:center;gap:.4rem;min-height:42px;border-radius:999px;font-weight:700;font-size:.84rem;color:var(--muted);transition:background .2s ease,color .2s ease,transform .15s ease}
+.chal-tabs button svg{width:16px;height:16px}
+.chal-tabs button:active{transform:scale(.97)}
+.chal-tabs button.active{background:var(--accent);color:#fff;box-shadow:0 5px 14px color-mix(in srgb,var(--accent) 35%,transparent)}
+.chal-panel h3{font-size:.95rem;margin:0 0 .15rem}
+.chal-hint{font-size:.82rem;margin:0 0 .8rem}
+.chal-meta{display:flex;flex-wrap:wrap;gap:.35rem 1rem;font-size:.72rem;color:var(--muted);margin-bottom:.5rem;align-items:center}
+.chal-streak{display:inline-flex;align-items:center;gap:.2rem;color:var(--accent-strong);font-weight:700}
+.chal-streak svg{width:13px;height:13px}
+.chal-picked{color:var(--accent-strong);font-weight:700}
+.chal-segs{display:flex;gap:3px;margin-bottom:.9rem}
+.chal-segs i{flex:1;height:5px;border-radius:999px;background:var(--surface-2);transition:background .25s ease}
+.chal-segs i.now{background:color-mix(in srgb,var(--accent) 45%,var(--surface-2))}
+.chal-segs i.ok{background:var(--bar-done)}
+.chal-segs i.bad{background:var(--bar-swap)}
+.quiz-option{display:flex;align-items:center;gap:.65rem}
+.quiz-option svg{width:16px;height:16px;flex:0 0 auto;margin-left:auto}
+.quiz-option.correct svg{color:var(--bar-done)}
+.quiz-option.wrong svg{color:var(--bar-swap)}
+.quiz-option.dim{opacity:.55}
+.quiz-letter{width:24px;height:24px;flex:0 0 auto;display:grid;place-items:center;border-radius:50%;border:1px solid var(--border);font-size:.68rem;font-weight:700;color:var(--muted)}
+.quiz-option.correct .quiz-letter{background:var(--bar-done);border-color:var(--bar-done);color:#fff}
+.quiz-option.wrong .quiz-letter{background:var(--bar-swap);border-color:var(--bar-swap);color:#fff}
+.chal-feedback{margin:.85rem 0 0;padding:.65rem .8rem;border-radius:12px;font-size:.84rem;line-height:1.5;background:var(--surface-2)}
+.chal-feedback.ok{background:color-mix(in srgb,var(--bar-done) 14%,var(--surface))}
+.chal-feedback.bad{background:color-mix(in srgb,var(--bar-swap) 12%,var(--surface))}
+.chal-feedback.hint{display:flex;gap:.45rem;align-items:center}
+.chal-feedback.hint svg{width:15px;height:15px;flex:0 0 auto;color:var(--accent-strong)}
+.chal-actions{margin-top:.85rem;flex-wrap:wrap}
+.chal-result{text-align:center;padding:.6rem 0 .2rem}
+.chal-big{font-size:2.6rem;font-weight:800;line-height:1;margin:0}
+.chal-big small{font-size:1.1rem;color:var(--muted)}
+.chal-verdict{font-size:.86rem;color:var(--muted);margin:.4rem 0 0}
+.chal-result .chal-actions{justify-content:center}
+.chal-review-t{font-size:.8rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:1.2rem 0 .2rem}
+.chal-review{list-style:none;margin:0;padding:0}
+.chal-review li{display:flex;gap:.65rem;padding:.65rem 0;border-bottom:1px solid var(--border)}
+.chal-review li:last-child{border-bottom:0}
+.chal-review p{margin:0;font-size:.84rem;line-height:1.45}
+.chal-review-a{color:var(--muted);margin-top:.15rem!important}
+.chal-review-e{color:var(--muted);font-size:.8rem!important;margin-top:.15rem!important}
+.chal-review-ic{width:22px;height:22px;flex:0 0 auto;display:grid;place-items:center;border-radius:50%;margin-top:1px}
+.chal-review-ic svg{width:13px;height:13px}
+.chal-review li.ok .chal-review-ic{background:color-mix(in srgb,var(--bar-done) 20%,var(--surface));color:var(--bar-done)}
+.chal-review li.bad .chal-review-ic{background:color-mix(in srgb,var(--bar-swap) 18%,var(--surface));color:var(--bar-swap)}
+.chal-seg{display:grid;grid-template-columns:1fr 1fr;gap:.25rem;padding:.25rem;border:1px solid var(--border);border-radius:999px;margin-bottom:.7rem}
+.chal-seg button{min-height:38px;border-radius:999px;font-weight:700;font-size:.78rem;color:var(--muted);padding:.3rem .5rem;transition:background .2s ease,color .2s ease}
+.chal-seg button.active{background:var(--ink);color:var(--bg)}
+.tile.just-swapped{animation:tile-pop .3s cubic-bezier(.22,1,.36,1)}
+@keyframes tile-pop{0%{transform:scale(.92)}55%{transform:scale(1.05)}100%{transform:scale(1)}}
+.chal-goal{margin-bottom:.9rem}
+.chal-steps{list-style:none;margin:0 0 .4rem;padding:0}
+.chal-steps li{display:flex;align-items:center;gap:.65rem;padding:.5rem 0;border-bottom:1px solid var(--border);font-size:.85rem}
+.chal-steps li span{width:22px;height:22px;flex:0 0 auto;display:grid;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--accent) 15%,var(--surface));color:var(--accent-strong);font-size:.68rem;font-weight:700}
+.chal-predict-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem 0;border-bottom:1px solid var(--border)}
+.chal-predict-row:last-child{border-bottom:0}
+.chal-predict-row b{font-size:.88rem}
+.chal-predict-row p{margin:.1rem 0 0;font-size:.8rem;color:var(--muted)}
+.chal-predict-row .chip-btn{flex:0 0 auto}
+@media(min-width:992px){.chal-panel{max-width:760px}.chal-scores,.chal-tabs{max-width:760px}}
+@media(prefers-reduced-motion:reduce){.tile.just-swapped{animation:none}.chal-tabs button,.chal-seg button{transition:none}}
+
+/* Bottom bar: taller, fully circular pill, no active dot (highlight is enough). */
+@media(max-width:991.98px){
+  body{padding-bottom:calc(116px + env(safe-area-inset-bottom))}
+  .bottom-nav{border-radius:999px;padding:.4rem;bottom:calc(.75rem + env(safe-area-inset-bottom))}
+  .bottom-nav button{min-height:62px;border-radius:999px;padding:.55rem .05rem .6rem;gap:3px}
+  .bottom-nav button svg{width:21px;height:21px}
+  .bottom-nav button.active{transform:none}
+  .bottom-nav button.active::after{content:none}
+  .mini-transport{bottom:calc(120px + env(safe-area-inset-bottom))}
+  .toast{bottom:calc(120px + env(safe-area-inset-bottom))}
+}
+@media(max-width:640px){.footer{padding-bottom:7.6rem}}

@@ -1,7 +1,7 @@
 // Phase 3 pages: quiz / puzzle / progress / playground / router / catalog.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { QUIZ, PUZZLES, scoreQuiz, swapTiles, checkArrangement, shuffled, BFS_ORDER } from '../assets/js/pages/challenges.js';
+import { QUIZ, PUZZLES, scoreQuiz, swapTiles, checkArrangement, shuffled, BFS_ORDER, streakOf } from '../assets/js/pages/challenges.js';
 import { SORT_TESTS, SEARCH_TESTS, TEMPLATES, checkSortResult, checkSearchResult,
          runCasesLocally, workerSource, parseValues, runBuiltIn, EXAMPLES,
          PY_TEMPLATES, PY_EXAMPLES, pythonWorkerSource } from '../assets/js/pages/playground.js';
@@ -189,4 +189,12 @@ test('learn catalog: 19 cards, bilingual, filterable', () => {
 
 test('i18n EN/TL key parity', () => {
   assert.deepEqual(Object.keys(STRINGS.en).sort(), Object.keys(STRINGS.tl).sort());
+});
+
+test('challenges: streak counts trailing correct answers', () => {
+  const run = QUIZ.map((_, qi) => ({ qi, options: [0, 1, 2, 3] }));
+  const right = QUIZ.map((q) => q.answer);
+  assert.equal(streakOf(right, run), 10);
+  assert.equal(streakOf([right[0], (right[1] + 1) % 4, right[2], right[3]], run), 2);
+  assert.equal(streakOf([], run), 0);
 });

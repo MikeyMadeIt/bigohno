@@ -26,11 +26,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/base/base.css?v=31">
-<link rel="stylesheet" href="assets/css/layout/layout.css?v=31">
-<link rel="stylesheet" href="assets/css/components/components.css?v=31">
-<link rel="stylesheet" href="assets/css/pages/lab.css?v=31">
-<link rel="stylesheet" href="assets/css/pages/pages.css?v=31">
+<link rel="stylesheet" href="assets/css/base/base.css?v=32">
+<link rel="stylesheet" href="assets/css/layout/layout.css?v=32">
+<link rel="stylesheet" href="assets/css/components/components.css?v=32">
+<link rel="stylesheet" href="assets/css/pages/lab.css?v=32">
+<link rel="stylesheet" href="assets/css/pages/pages.css?v=32">
 <script>
   // Theme/lang before paint (no flash)
   try {
@@ -425,27 +425,21 @@
       <h2 data-i18n="chTitle">Challenges</h2>
       <p class="page-sub" data-i18n="chSub">Quiz, arrange, predict — scores save to your Progress page.</p>
     </div>
-    <div class="challenge-grid">
-      <div class="challenge-card">
-        <h3 data-i18n="quizTitle">Complexity quiz</h3>
-        <p data-i18n="quizSub">10 questions on Big-O, structures, and graphs.</p>
-        <div id="quizCard"></div>
-      </div>
-      <div>
-        <div class="challenge-card">
-          <h3 data-i18n="arrangeTitle">Arrange puzzle</h3>
-          <p data-i18n="arrangeSub">Tap two tiles to swap them. Put them in the right order, then check.</p>
-          <div id="arrangeCard"></div>
-        </div>
-        <div class="challenge-card" style="margin-top:1rem">
-          <span class="feature-icon"><i data-lucide="eye"></i></span>
-          <h3 data-i18n="predictCardT">Predict in the lab</h3>
-          <p data-i18n="predictCard">Open Bubble Sort with Predict mode on and call each swap before it happens.</p>
-          <div class="card-actions">
-            <button type="button" class="chip-btn primary" data-open-lab="sorting:bubble" data-predict="1" data-i18n="tryIt">Try it</button>
-          </div>
-        </div>
-      </div>
+    <div class="chal-scores" id="chalScores" aria-label="Best scores"></div>
+    <div class="chal-tabs" id="chalTabs" role="tablist" aria-label="Challenges"></div>
+    <div class="chal-panel" data-chal-panel="quiz">
+      <h3 data-i18n="quizTitle">Complexity quiz</h3>
+      <p class="page-sub chal-hint" data-i18n="quizSub">10 questions on Big-O, structures, and graphs.</p>
+      <div id="quizCard"></div>
+    </div>
+    <div class="chal-panel" data-chal-panel="arrange" hidden>
+      <h3 data-i18n="arrangeTitle">Arrange puzzle</h3>
+      <p class="page-sub chal-hint" data-i18n="arrangeSub">Tap two tiles to swap them. Put them in the right order, then check.</p>
+      <div id="arrangeCard"></div>
+    </div>
+    <div class="chal-panel" data-chal-panel="predict" hidden>
+      <h3 data-i18n="predictCardT">Predict in the lab</h3>
+      <div id="predictCard"></div>
     </div>
   </section>
 
@@ -523,6 +517,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
-<script type="module" src="assets/js/pages/lab.js?v=31"></script>
+<script type="module" src="assets/js/pages/lab.js?v=32"></script>
 </body>
 </html>
