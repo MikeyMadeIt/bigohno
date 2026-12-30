@@ -152,7 +152,7 @@ function renderAll(animate) {
   const legend = $('#stageLegend');
   legend.hidden = state.group !== 'sorting';
   if (!legend.hidden) {
-    legend.innerHTML = `<span><i class="lg lg-compare"></i>${t().legendCompare}</span><span><i class="lg lg-swap"></i>${t().legendSwap}</span>`
+    legend.innerHTML = `<span><i class="lg lg-unsorted"></i>${t().legendUnsorted}</span><span><i class="lg lg-compare"></i>${t().legendCompare}</span><span><i class="lg lg-swap"></i>${t().legendSwap}</span>`
       + (state.algo === 'quick' ? `<span><i class="lg lg-pivot"></i>${t().legendPivot}</span>` : '')
       + `<span><i class="lg lg-sorted"></i>${t().legendSorted}</span>`;
   }
@@ -173,6 +173,7 @@ function renderAll(animate) {
   $('#graphStage').hidden = !isGraph;
   $('#targetCtl').hidden = state.group !== 'searching';
   $('#quizCtl').style.display = state.group === 'sorting' ? '' : 'none';
+  $('#optionsGroup').hidden = state.group !== 'sorting';
   $('#sizeCtl').style.display = isGraph ? 'none' : '';
   $('#shuffleBtn').style.display = isGraph ? 'none' : '';
   $('#randomBtn').style.display = isGraph ? 'none' : '';
@@ -213,9 +214,11 @@ function setStat(el, val) {
 // slot (FLIP via transform), so swaps actually travel instead of resizing.
 function renderBarsInto(box, step) {
   const max = Math.max(...step.a, 1), n = step.a.length;
-  if (box.children.length !== n) {
+  if (!box.querySelector('.bar-wrap') || box.querySelectorAll('.bar-wrap').length !== n) {
     box.innerHTML = step.a.map(() =>
-      '<div class="bar-wrap"><div class="bar"></div><span class="bar-val"></span></div>').join('');
+      '<div class="bar-wrap"><span class="bar-val"></span><div class="bar"></div></div>').join('')
+      + '<div class="bar-index-row" aria-hidden="true">'
+      + step.a.map((_, i) => `<span>[${i}]</span>`).join('') + '</div>';
     box._vals = null; box._elem = null;
   }
   // Match current values to previous elements (multiset, handles duplicates).
@@ -228,17 +231,17 @@ function renderBarsInto(box, step) {
   let spare = 0;
   for (let i = 0; i < n; i++) if (order[i] < 0) { while (used.has(spare)) spare++; order[i] = spare; used.add(spare); }
   step.a.forEach((v, pos) => {
-    const wrap = box.children[order[pos]], bar = wrap.children[0];
+    const wrap = box.querySelectorAll('.bar-wrap')[order[pos]], bar = wrap.children[1];
     wrap.style.width = `${100 / n}%`;
     wrap.style.transform = `translateX(${pos * 100}%)`;
     wrap.style.zIndex = step.hi.includes(pos) ? 2 : 1;
-    bar.style.height = `${Math.max(4, (v / max) * 88)}%`;
+    bar.style.height = `${Math.max(4, (v / max) * 80)}%`;
     const barCls = step.sorted?.includes(pos) ? 'done'
       : pos === step.pivot ? 'pivot'
       : step.hi.includes(pos) ? (step.kind === 'swap' ? 'swap' : 'hi') : '';
     bar.className = 'bar ' + barCls;
-    wrap.children[1].textContent = v;
-    wrap.children[1].className = 'bar-val' + (barCls ? ' on ' + barCls : '');
+    wrap.children[0].textContent = v;
+    wrap.children[0].className = 'bar-val' + (barCls ? ' on ' + barCls : '');
   });
   box._vals = [...step.a]; box._elem = order;
 }
@@ -318,12 +321,27 @@ function renderCode(lineObj) {
     if (state.codeLang === 'py' || state.codeLang === 'js') hl = lineObj[state.codeLang] ?? -1;
     else hl = CODE_EXTRA[`${state.group}:${state.algo}`]?.map?.[state.codeLang]?.[lineObj.py] ?? -1;
   }
-  $('#codePre').innerHTML = lines.map((l, i) =>
-    `<span class="line${i === hl ? ' hl' : ''}"><span class="ln">${i + 1}</span><span class="src">${highlightCode(l, state.codeLang) || ' '}</span></span>`).join('');
+  const pre = $('#codePre');
+  const cacheKey = `${state.group}:${state.algo}:${state.codeLang}:${lines.length}`;
+  if (pre._cacheKey !== cacheKey) {
+    pre.innerHTML = lines.map((l, i) =>
+      `<span class="line"><span class="ln">${i + 1}</span><span class="src">${highlightCode(l, state.codeLang) || ' '}</span></span>`).join('');
+    pre._cacheKey = cacheKey;
+    pre.scrollTop = 0;
+  }
   const base = algoName(state.algo, state.group).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
   $('#codeFile').textContent = `${base}.${CODE_FILE[state.codeLang]}`;
-  const pre = $('#codePre'), hlEl = pre.querySelector('.hl');
-  if (hlEl) pre.scrollTop = Math.max(0, hlEl.offsetTop - pre.clientHeight / 2);
+  pre.querySelector('.line.hl')?.classList.remove('hl');
+  const hlEl = hl >= 0 ? pre.children[hl] : null;
+  if (hlEl) {
+    hlEl.classList.add('hl');
+    // Follow the running line inside the code block only (never scrolls page).
+    const top = hlEl.offsetTop, bottom = top + hlEl.offsetHeight;
+    if (top < pre.scrollTop + 8 || bottom > pre.scrollTop + pre.clientHeight - 8) {
+      pre.scrollTo({ top: Math.max(0, top - pre.clientHeight / 2 + hlEl.offsetHeight / 2),
+                     behavior: reduced ? 'auto' : 'smooth' });
+    }
+  }
 }
 
 /* ---------- player ---------- */
