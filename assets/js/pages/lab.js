@@ -18,7 +18,7 @@ import { renderLearn } from './learn.js';
 import { renderProgress } from './progress-page.js';
 import { CODE_EXTRA } from '../algorithms/code-extra.js';
 import { highlightCode } from '../core/code-highlight.js';
-import { animateIn, preloadMotion } from '../core/motion.js?v=39';
+import { animateIn, preloadMotion } from '../core/motion.js?v=40';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
