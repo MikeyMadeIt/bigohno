@@ -20,7 +20,7 @@ const fakeStorage = () => {
 };
 
 test('router parses page hashes only', () => {
-  assert.deepEqual(PAGES, ['home', 'lab', 'playground', 'challenges', 'learn', 'progress']);
+  assert.deepEqual(PAGES, ['home', 'lab', 'playground', 'challenges', 'learn', 'progress', 'privacy', 'terms']);
   for (const p of PAGES) assert.equal(parseHash('#' + p), p);
   assert.equal(parseHash('#/learn'), 'learn');
   assert.equal(parseHash(''), null);

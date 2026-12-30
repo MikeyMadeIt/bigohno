@@ -2,7 +2,7 @@
 // reset with inline confirm.
 import { loadProgress, resetProgress, ACHIEVEMENTS, ALL_ALGO_KEYS } from '../core/progress.js';
 import { buildCatalog } from './learn.js';
-import { countUpAll } from '../core/motion.js?v=48';
+import { countUpAll } from '../core/motion.js?v=49';
 
 const ACH_META = {
   'first-steps': { en: ['First steps', 'Visit your first visualizer.'], tl: ['Unang hakbang', 'Bisitahin ang unang visualizer mo.'] },

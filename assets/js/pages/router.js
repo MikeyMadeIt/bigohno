@@ -1,9 +1,10 @@
-// Hash router: #home #lab #playground #challenges #learn #progress.
+// Hash router: #home #lab #playground #challenges #learn #progress
+// #privacy #terms (legal pages, linked from the footer).
 // Sections are shown/hidden; ?algo= deep links are handled by lab.js and
 // always land in the lab (they win over the hash on first load).
-import { pageEnter } from '../core/motion.js?v=48';
+import { pageEnter } from '../core/motion.js?v=49';
 
-export const PAGES = ['home', 'lab', 'playground', 'challenges', 'learn', 'progress'];
+export const PAGES = ['home', 'lab', 'playground', 'challenges', 'learn', 'progress', 'privacy', 'terms'];
 
 export function parseHash(hash) {
   const name = String(hash || '').replace(/^#\/?/, '').split(/[?&]/)[0].toLowerCase();

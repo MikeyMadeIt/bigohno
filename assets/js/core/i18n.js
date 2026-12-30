@@ -20,6 +20,23 @@ export const STRINGS = {
     how3t: 'Predict, then check', how3: 'Turn on Predict mode and guess the next swap before it happens. The code panel highlights the exact line running.',
     footerTag: 'See algorithms move — big oh no, it\'s O(n²). A visual laboratory for computer science — free, no account.',
     footerNote: 'Progress and preferences stay on your device. No account, no cookies, no tracking.', footerDesc: 'A visual laboratory for computer science: watch sorting, searching, structures, and graph algorithms actually move. Free, no account, English or Tagalog.', footerExplore: 'Explore', footerProject: 'Project', footerIssues: 'Report a bug', footerDiscuss: 'Discuss ideas',
+    footerPrivacy: 'Privacy Policy', footerTerms: 'Terms of Use', legalUpdated: 'Last updated: December 30, 2026', legalBack: 'Back to home',
+    privacyTitle: 'Privacy Policy',
+    privacyBody: `<p>bigohno is a free visual laboratory for computer science. It is built to work without collecting your personal information.</p>
+<h3>What we collect</h3><p>Nothing. bigohno has no accounts, no sign-up, no cookies, no analytics, and no tracking of any kind. We do not collect, sell, or share personal data, because we never receive it.</p>
+<h3>Data stored on your device</h3><p>Your progress, challenge scores, achievements, theme, language, and code-language preference are saved only in your browser localStorage, on your own device. This data never leaves your device. You can erase it any time by clearing site data in your browser, or with the reset option on the Progress page.</p>
+<h3>Third-party services</h3><p>Like any website, loading bigohno makes standard web requests. The site is hosted on Vercel, fonts load from Google Fonts, and two libraries load from public CDNs (jsDelivr and unpkg). Those providers may receive technical request data such as your IP address and browser type under their own privacy policies. bigohno itself adds no trackers on top of this.</p>
+<h3>Links to other sites</h3><p>Links to GitHub and other sites take you to services with their own privacy policies. Anything you post there (for example a GitHub issue) is governed by that service.</p>
+<h3>Children</h3><p>bigohno is an educational tool suitable for students. Since it collects no personal information from anyone, it collects none from children either.</p>
+<h3>Changes and contact</h3><p>If this policy changes, the updated version will be posted on this page with a new date. Questions can be raised through <a href="https://github.com/MikeyMadeIt/bigohno/issues" target="_blank" rel="noopener">GitHub Issues</a>.</p>`,
+    termsTitle: 'Terms of Use',
+    termsBody: `<p>By using bigohno, you agree to these terms. If you do not agree, please do not use the site.</p>
+<h3>The service</h3><p>bigohno is a free educational tool for visualizing algorithms and data structures. It is provided for learning and personal study. Features may change, be added, or be removed at any time without notice.</p>
+<h3>Acceptable use</h3><p>Use bigohno lawfully. Do not attempt to disrupt the site, overload its hosting, or use it to harm others. Code you write in the Playground runs locally in your own browser; you are responsible for code you run and share.</p>
+<h3>Open source</h3><p>bigohno is open source under the MIT License. The source code is available on <a href="https://github.com/MikeyMadeIt/bigohno" target="_blank" rel="noopener">GitHub</a>, and your rights to use, copy, and modify the code are governed by that license.</p>
+<h3>No warranty</h3><p>bigohno is provided "as is", without warranty of any kind. Visualizations and explanations aim to be correct, but we do not guarantee they are error-free or fit for any particular purpose, including graded coursework — always check your own work.</p>
+<h3>Limitation of liability</h3><p>To the fullest extent permitted by law, the author is not liable for any damages arising from your use of, or inability to use, bigohno.</p>
+<h3>Changes and contact</h3><p>These terms may be updated; the current version will always be on this page. Questions can be raised through <a href="https://github.com/MikeyMadeIt/bigohno/issues" target="_blank" rel="noopener">GitHub Issues</a>.</p>`,
     best: 'best', avg: 'avg', worst: 'worst', space: 'space',
     quizQ: 'Predict: will the next highlighted pair swap?',
     quizYes: 'Yes, swap', quizNo: 'No swap',
@@ -154,6 +171,23 @@ export const STRINGS = {
     how3t: 'Hulaan, tapos i-check', how3: 'I-on ang Predict mode at hulaan ang susunod na swap bago ito mangyari. Naka-highlight sa code panel ang eksaktong linyang tumatakbo.',
     footerTag: 'See algorithms move — big oh no, O(n²) pala. Visual laboratory para sa computer science — libre, walang account.',
     footerNote: 'Nasa device mo lang ang progress at preferences. Walang account, walang cookies, walang tracking.', footerDesc: 'Visual laboratory para sa computer science: panoorin ang sorting, searching, structures, at graph algorithms na gumagalaw. Libre, walang account, English o Tagalog.', footerExplore: 'Explore', footerProject: 'Project', footerIssues: 'Mag-report ng bug', footerDiscuss: 'Usapang ideas',
+    footerPrivacy: 'Privacy Policy', footerTerms: 'Terms of Use', legalUpdated: 'Huling update: Disyembre 30, 2026', legalBack: 'Balik sa home',
+    privacyTitle: 'Privacy Policy',
+    privacyBody: `<p>Ang bigohno ay libreng visual laboratory para sa computer science. Ginawa ito para gumana nang hindi kumukuha ng personal mong impormasyon.</p>
+<h3>Ano ang kinukuha namin</h3><p>Wala. Walang account, walang sign-up, walang cookies, walang analytics, at walang tracking ang bigohno. Hindi kami kumukuha, nagbebenta, o nagbabahagi ng personal data, dahil hindi ito nakakarating sa amin.</p>
+<h3>Data na naka-save sa device mo</h3><p>Ang progress, challenge scores, achievements, theme, wika, at code-language preference mo ay naka-save lang sa localStorage ng browser mo, sa sarili mong device. Hindi ito umaalis sa device mo. Pwede mo itong burahin anumang oras sa pag-clear ng site data sa browser, o gamit ang reset sa Progress page.</p>
+<h3>Third-party services</h3><p>Tulad ng ibang website, ang pag-load ng bigohno ay gumagawa ng standard web requests. Naka-host ang site sa Vercel, ang fonts ay galing sa Google Fonts, at dalawang library ang galing sa public CDNs (jsDelivr at unpkg). Maaaring makatanggap ang mga provider na iyon ng technical request data gaya ng IP address at browser type mo, ayon sa sarili nilang privacy policies. Walang dagdag na tracker ang bigohno.</p>
+<h3>Mga link sa ibang site</h3><p>Ang mga link papuntang GitHub at iba pang site ay may sarili nilang privacy policies. Ang anumang i-post mo roon (halimbawa GitHub issue) ay sakop ng serbisyong iyon.</p>
+<h3>Mga bata</h3><p>Pang-edukasyon ang bigohno at angkop sa mga estudyante. Dahil wala itong kinukuhang personal na impormasyon kaninuman, wala rin itong kinukuha sa mga bata.</p>
+<h3>Pagbabago at contact</h3><p>Kapag nagbago ang policy na ito, ipo-post ang bagong bersyon sa page na ito na may bagong petsa. Pwedeng magtanong sa <a href="https://github.com/MikeyMadeIt/bigohno/issues" target="_blank" rel="noopener">GitHub Issues</a>.</p>`,
+    termsTitle: 'Terms of Use',
+    termsBody: `<p>Sa paggamit ng bigohno, sumasang-ayon ka sa mga terms na ito. Kung hindi ka sang-ayon, huwag gamitin ang site.</p>
+<h3>Ang serbisyo</h3><p>Ang bigohno ay libreng pang-edukasyong tool para i-visualize ang algorithms at data structures, para sa pag-aaral. Pwedeng magbago, madagdagan, o matanggal ang features anumang oras nang walang abiso.</p>
+<h3>Tamang paggamit</h3><p>Gamitin ang bigohno nang naaayon sa batas. Huwag guluhin ang site, i-overload ang hosting nito, o gamitin ito para manakit ng iba. Ang code na isusulat mo sa Playground ay tumatakbo lang sa sarili mong browser; responsibilidad mo ang code na pinapatakbo at ibinabahagi mo.</p>
+<h3>Open source</h3><p>Open source ang bigohno sa ilalim ng MIT License. Makikita ang source code sa <a href="https://github.com/MikeyMadeIt/bigohno" target="_blank" rel="noopener">GitHub</a>, at ang karapatan mong gamitin, kopyahin, at baguhin ang code ay sakop ng license na iyon.</p>
+<h3>Walang warranty</h3><p>Ibinibigay ang bigohno nang "as is", walang anumang warranty. Sinisikap naming tama ang visualizations at paliwanag, pero hindi namin ginagarantiyang walang mali o angkop ito sa anumang layunin, kasama ang graded coursework — i-check lagi ang sarili mong sagot.</p>
+<h3>Limitasyon ng pananagutan</h3><p>Sa pinakamataas na pinapayagan ng batas, hindi mananagot ang may-akda sa anumang pinsalang dulot ng paggamit, o hindi paggamit, ng bigohno.</p>
+<h3>Pagbabago at contact</h3><p>Pwedeng i-update ang mga terms na ito; ang kasalukuyang bersyon ay laging nasa page na ito. Pwedeng magtanong sa <a href="https://github.com/MikeyMadeIt/bigohno/issues" target="_blank" rel="noopener">GitHub Issues</a>.</p>`,
     best: 'best', avg: 'avg', worst: 'worst', space: 'space',
     quizQ: 'Hulaan: magpapalit ba ang susunod na naka-highlight na pares?',
     quizYes: 'Oo, magpapalit', quizNo: 'Hindi',
