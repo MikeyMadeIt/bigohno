@@ -81,7 +81,11 @@ html[data-theme="dark"] .theme-bg .skyline rect{opacity:.10}
 .bottom-nav button svg{width:18px;height:18px}
 .bottom-nav button.active{background:var(--ink);color:var(--bg)}
 body{padding-bottom:84px}
-@media(min-width:992px){
+/* Desktop shell only for real pointer devices: a phone in Chrome
+   "Desktop site" mode reports a ~980px+ layout viewport but stays
+   touch (hover:none/pointer:coarse) — it must keep the mobile
+   topbar + bottom nav instead of the sidebar shell. */
+@media(min-width:992px) and (hover:hover) and (pointer:fine){
   body{padding-bottom:0}
   .bottom-nav,.mobile-brand,.mobile-actions{display:none}
   .top-curves{margin-left:auto}
