@@ -3,7 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { QUIZ, PUZZLES, scoreQuiz, swapTiles, checkArrangement, shuffled, BFS_ORDER } from '../assets/js/pages/challenges.js';
 import { SORT_TESTS, SEARCH_TESTS, TEMPLATES, checkSortResult, checkSearchResult,
-         runCasesLocally, workerSource, parseValues, runBuiltIn, EXAMPLES } from '../assets/js/pages/playground.js';
+         runCasesLocally, workerSource, parseValues, runBuiltIn, EXAMPLES,
+         PY_TEMPLATES, PY_EXAMPLES, pythonWorkerSource } from '../assets/js/pages/playground.js';
 import { ALL_ALGO_KEYS, ACHIEVEMENTS, emptyProgress, normalizeProgress, computeAchievements,
          loadProgress, markVisited, markCompleted, recordScore, resetProgress } from '../assets/js/core/progress.js';
 import { parseHash, PAGES } from '../assets/js/pages/router.js';
@@ -156,6 +157,17 @@ test('playground examples: non-blank pass all cases', () => {
     if (id === 'blank') continue;
     assert.ok(runCasesLocally('search', new Function(code + '; return search;')()).every((r) => r.pass), id);
   }
+});
+
+test('playground python: templates/examples + lazy Pyodide worker', () => {
+  assert.match(PY_TEMPLATES.sort, /def sort\(a\):/);
+  assert.match(PY_TEMPLATES.search, /def search\(a, target\):/);
+  assert.deepEqual(Object.keys(PY_EXAMPLES.sort), Object.keys(EXAMPLES.sort));
+  assert.deepEqual(Object.keys(PY_EXAMPLES.search), Object.keys(EXAMPLES.search));
+  const src = pythonWorkerSource();
+  assert.match(src, /cdn\.jsdelivr\.net\/pyodide\/v0\.26\.4/);
+  assert.match(src, /loadPyodide/);
+  assert.match(src, /<playground>/);
 });
 
 test('learn catalog: 19 cards, bilingual, filterable', () => {

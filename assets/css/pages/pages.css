@@ -635,3 +635,35 @@ section[data-page]:not([hidden]){animation:pageIn .32s cubic-bezier(.2,.7,.2,1) 
 .pg-status{margin-left:auto;font-size:.68rem;color:var(--muted);white-space:nowrap}
 @media(max-width:480px){.pg-status{display:none}}
 .pg-tester-empty{margin:.8rem 0 0;padding:.55rem .15rem;border-bottom:1px dashed var(--border);color:var(--muted);font-size:.82rem}
+
+/* Play3: editor overflow menu, language select, tester alignment */
+.pg-editor-card{overflow:visible}
+.pg-editor-head{position:relative;border-radius:16px 16px 0 0}
+.pg-runbar{border-radius:0 0 16px 16px}
+.pg-language-wrap{display:flex;align-items:center;min-width:0}
+.pg-language-wrap .dd{width:118px}
+.pg-language-wrap .dd-btn{height:34px;min-height:34px;padding:.25rem .55rem;border-radius:10px;font-size:.74rem;font-weight:700}
+.pg-overflow{position:relative;display:inline-flex}
+.pg-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:80;width:190px;padding:.35rem;
+  display:grid;gap:2px;background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  box-shadow:0 16px 38px rgb(0 0 0/.16)}
+.pg-menu[hidden]{display:none}
+.pg-menu button{display:flex;align-items:center;gap:.55rem;width:100%;padding:.52rem .6rem;border:0;border-radius:9px;
+  background:transparent;color:var(--ink);font:inherit;font-size:.8rem;font-weight:600;text-align:left;cursor:pointer}
+.pg-menu button:hover,.pg-menu button:focus-visible{background:var(--surface-2);outline:none}
+.pg-menu button svg{width:15px;height:15px;color:var(--muted);flex:none}
+.pg-step-label{display:inline-flex;align-items:center;gap:.42rem;line-height:1}
+.pg-tester .pg-step-num{flex:none;margin:0}
+.pg-values-row{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:.45rem;width:100%}
+.pg-values-row input{width:100%;min-width:0;height:44px}
+.pg-values-row .pg-dice{width:44px;height:44px}
+.pg-field .dd,.pg-field .dd-btn{width:100%}
+.pg-field .dd-btn{height:44px;min-height:44px}
+.pg-run[disabled]{opacity:.65;cursor:wait}
+@media(max-width:420px){
+  .pg-editor-head{gap:.35rem;padding-left:.6rem}
+  .pg-language-wrap .dd{width:104px}
+  .pg-file{font-size:.72rem}
+}
+
+.pg-language-wrap .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

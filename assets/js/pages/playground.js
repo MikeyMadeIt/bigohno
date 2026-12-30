@@ -89,6 +89,87 @@ export const EXAMPLE_LABELS = {
   merge: 'Merge', quick: 'Quick', linear: 'Linear', binary: 'Binary',
 };
 
+export const PY_TEMPLATES = {
+  sort: `# Complete working example — edit it, break it, make it yours.
+# Return the list sorted ascending (or sort it in place).
+def sort(a):
+    # your code here — try bubble sort first!
+    for i in range(len(a)):
+        for j in range(len(a) - i - 1):
+            if a[j] > a[j + 1]:
+                a[j], a[j + 1] = a[j + 1], a[j]
+    return a`,
+  search: `# Complete working example — edit it, break it, make it yours.
+# a is sorted ascending. Return the index of target, or -1.
+def search(a, target):
+    # your code here — try binary search!
+    lo, hi = 0, len(a) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if a[mid] == target:
+            return mid
+        if a[mid] < target:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return -1`,
+};
+
+export const PY_EXAMPLES = {
+  sort: {
+    bubble: PY_TEMPLATES.sort,
+    selection: `def sort(a):
+    for i in range(len(a)):
+        m = i
+        for j in range(i + 1, len(a)):
+            if a[j] < a[m]:
+                m = j
+        a[i], a[m] = a[m], a[i]
+    return a`,
+    insertion: `def sort(a):
+    for i in range(1, len(a)):
+        key = a[i]
+        j = i - 1
+        while j >= 0 and a[j] > key:
+            a[j + 1] = a[j]
+            j -= 1
+        a[j + 1] = key
+    return a`,
+    merge: `def sort(a):
+    if len(a) < 2:
+        return a
+    mid = len(a) // 2
+    left, right = sort(a[:mid]), sort(a[mid:])
+    out = []
+    while left and right:
+        out.append(left.pop(0) if left[0] <= right[0] else right.pop(0))
+    return out + left + right`,
+    quick: `def sort(a):
+    if len(a) < 2:
+        return a
+    pivot = a[-1]
+    lo = [x for x in a[:-1] if x <= pivot]
+    hi = [x for x in a[:-1] if x > pivot]
+    return sort(lo) + [pivot] + sort(hi)`,
+    blank: `def sort(a):
+    # your code here — return the list sorted ascending
+    return a`,
+  },
+  search: {
+    linear: `def search(a, target):
+    for i, value in enumerate(a):
+        if value == target:
+            return i
+    return -1`,
+    binary: PY_TEMPLATES.search,
+    blank: `def search(a, target):
+    # your code here — return the index of target, or -1
+    return -1`,
+  },
+};
+export const TEMPLATES_BY_LANG = { javascript: TEMPLATES, python: PY_TEMPLATES };
+export const EXAMPLES_BY_LANG = { javascript: EXAMPLES, python: PY_EXAMPLES };
+
 export const SORT_TESTS = [
   { name: { en: 'empty array', tl: 'walang laman' }, input: [] },
   { name: { en: 'single element', tl: 'isang element' }, input: [7] },
@@ -204,6 +285,97 @@ export function workerSource(mode, code) {
   `;
 }
 
+// Python runs in a dedicated worker. Pyodide is imported only when the
+// first Python run starts, then the worker stays alive for later runs.
+export function pythonWorkerSource() {
+  return `
+    const PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
+    let pyodide = null, logs = [];
+    const checkSortResult = ${checkSortResult.toString()};
+    const checkSearchResult = ${checkSearchResult.toString()};
+    async function ensurePython() {
+      if (pyodide) return false;
+      importScripts(PYODIDE + 'pyodide.js');
+      pyodide = await loadPyodide({ indexURL: PYODIDE });
+      pyodide.setStdout({ batched: (line) => { if (logs.length < 50) logs.push(String(line).slice(0, 300)); } });
+      pyodide.setStderr({ batched: (line) => { if (logs.length < 50) logs.push(String(line).slice(0, 300)); } });
+      return true;
+    }
+    self.onmessage = async (e) => {
+      const { id, mode, code, tests } = e.data;
+      logs = [];
+      try {
+        const loadedNow = await ensurePython();
+        pyodide.globals.set('PAYLOAD_JSON', JSON.stringify({ mode, code, tests }));
+        const out = pyodide.runPython(String.raw\`
+import json, time, traceback
+payload = json.loads(PAYLOAD_JSON)
+mode = payload["mode"]; code = payload["code"]; tests = payload["tests"]
+fn_name = "sort" if mode == "sort" else "search"
+def expected(test):
+    if mode == "sort":
+        return sorted(test["input"])
+    return test["input"].index(test["target"]) if test["target"] in test["input"] else -1
+def error_info(err):
+    line = None
+    for frame in reversed(traceback.extract_tb(err.__traceback__)):
+        if frame.filename == "<playground>":
+            line = frame.lineno
+            break
+    if line is None and isinstance(err, SyntaxError):
+        line = err.lineno
+    kind = "syntax" if isinstance(err, SyntaxError) else "runtime"
+    return {"error": f"{type(err).__name__}: {err}", "errorKind": kind, "errorLine": line}
+namespace = {"__name__": "__main__"}
+load_error = None
+fn = None
+try:
+    exec(compile(code, "<playground>", "exec"), namespace)
+    fn = namespace.get(fn_name)
+    if not callable(fn):
+        sig = "sort(a)" if mode == "sort" else "search(a, target)"
+        load_error = {"error": f"Define def {sig}: ...", "errorKind": "missing", "errorLine": None}
+except BaseException as err:
+    load_error = error_info(err)
+results = []
+for test in tests:
+    base = {"name": test["name"], "input": test["input"], "target": test.get("target"),
+            "expected": expected(test), "got": None, "pass": False, "ms": 0}
+    if load_error:
+        base.update(load_error)
+        results.append(base)
+        continue
+    a = list(test["input"])
+    start = time.perf_counter()
+    try:
+        got = fn(a) if mode == "sort" else fn(a, test["target"])
+        if mode == "sort" and got is None:
+            got = a
+        if isinstance(got, tuple):
+            got = list(got)
+        base["got"] = got
+    except BaseException as err:
+        base.update(error_info(err))
+    base["ms"] = (time.perf_counter() - start) * 1000
+    results.append(base)
+json.dumps({"results": results})
+\`);
+        const parsed = JSON.parse(out);
+        for (const r of parsed.results) {
+          if (!r.error) {
+            r.pass = mode === 'sort'
+              ? checkSortResult(r.input, r.got)
+              : checkSearchResult(r.input, r.target, r.got);
+          }
+        }
+        self.postMessage({ id, results: parsed.results, logs, loadedNow });
+      } catch (err) {
+        self.postMessage({ id, loadFailed: true, error: String(err && err.message || err), logs });
+      }
+    };
+  `;
+}
+
 export function parseValues(text) {
   const vals = String(text).split(/[,\s]+/).filter(Boolean).map(Number);
   if (!vals.length || vals.length > 40 || vals.some((v) => !Number.isFinite(v))) return null;
@@ -226,8 +398,14 @@ export function runBuiltIn(group, id, values, target) {
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 let ctxRef = null, editor = null, editorTried = false, bound = false;
-const codeByMode = { sort: TEMPLATES.sort, search: TEMPLATES.search };
+const codeByLangMode = {
+  javascript: { sort: TEMPLATES.sort, search: TEMPLATES.search },
+  python: { sort: PY_TEMPLATES.sort, search: PY_TEMPLATES.search },
+};
+let currentLanguage = 'javascript';
+let pythonWorker = null, pythonReady = false, pythonRunId = 0;
 let lastResults = null, lastMode = 'sort', currentMode = 'sort';
+const codeByMode = () => codeByLangMode[currentLanguage];
 let fontSize = 13.5, errorLineHandle = null;
 let testerSnapshot = null; // last Run result; cleared on any input change
 
@@ -257,6 +435,7 @@ async function initEditor() {
     document.head.appendChild(hintCss);
     await loadScript(`${CM}/lib/codemirror.min.js`);
     await loadScript(`${CM}/mode/javascript/javascript.min.js`);
+    try { await loadScript(`${CM}/mode/python/python.min.js`); } catch { /* JS editor still works */ }
     // Addons are progressive enhancement; editor works without any of them.
     for (const addon of ['edit/matchbrackets', 'edit/closebrackets', 'selection/active-line',
                          'hint/show-hint', 'hint/javascript-hint']) {
@@ -264,7 +443,7 @@ async function initEditor() {
     }
     if (!window.CodeMirror) throw new Error('no CodeMirror');
     editor = window.CodeMirror.fromTextArea($('#pgCode'), {
-      mode: 'javascript', lineNumbers: true, indentUnit: 2, tabSize: 2,
+      mode: currentLanguage === 'python' ? 'python' : 'javascript', lineNumbers: true, indentUnit: 2, tabSize: 2,
       // Fixed height + internal scroll: height:auto with viewportMargin
       // Infinity made the editor grow with content and broke mobile
       // scrolling / fixed bottom-nav behaviour on this page.
@@ -280,9 +459,9 @@ async function initEditor() {
     });
     editor.setSize(null, 320);
     editor.getWrapperElement().style.fontSize = `${fontSize}px`;
-    editor.setValue($('#pgCode').value || codeByMode[mode()]); // keep edits typed while CDN loaded
+    editor.setValue($('#pgCode').value || codeByMode()[mode()]); // keep edits typed while CDN loaded
     editor.on('inputRead', (cm, change) => {
-      if (change.text[0] && /[\w.]/.test(change.text[0]) && cm.showHint) {
+      if (currentLanguage === 'javascript' && change.text[0] && /[\w.]/.test(change.text[0]) && cm.showHint) {
         cm.showHint({ completeSingle: false });
       }
     });
@@ -377,40 +556,110 @@ function renderResults() {
   if (firstErr) markErrorLine(firstErr.errorLine); else clearErrorLine();
 }
 
-function runTests() {
+function setRunBusy(busy, label) {
+  const btn = $('#pgRun');
+  if (!btn) return;
+  btn.disabled = busy;
+  const span = btn.querySelector('span');
+  if (span) span.textContent = label || ctxRef.t().pgRun;
+}
+
+function finishRun(m, results, logs) {
+  lastResults = { results, logs: logs || [] };
+  recordScore(`playground-${m}`, results.filter((r) => r.pass).length);
+  setRunBusy(false);
+  renderResults();
+}
+
+function runPythonTests(m, code) {
   const t = ctxRef.t();
-  const m = mode(); lastMode = m;
-  codeByMode[m] = getCode();
-  clearErrorLine();
   if (typeof Worker === 'undefined') {
     lastResults = { message: t.pgNoWorker }; renderResults(); return;
   }
+  const id = ++pythonRunId;
+  setRunBusy(true, pythonReady ? t.pgRunning : t.pgLoadingPython);
+  lastResults = { message: pythonReady ? t.pgRunning : t.pgLoadingPython };
+  renderResults();
+  try {
+    if (!pythonWorker) {
+      pythonWorker = new Worker(URL.createObjectURL(
+        new Blob([pythonWorkerSource()], { type: 'text/javascript' })));
+    }
+  } catch {
+    setRunBusy(false);
+    lastResults = { message: t.pgNoWorker }; renderResults(); return;
+  }
+  const worker = pythonWorker;
+  const timer = setTimeout(() => {
+    if (id !== pythonRunId) return;
+    worker.terminate();
+    if (pythonWorker === worker) { pythonWorker = null; pythonReady = false; }
+    setRunBusy(false);
+    lastResults = { message: pythonReady ? t.pgTimeout : t.pgPythonFail };
+    renderResults();
+  }, pythonReady ? 5000 : 60000);
+  worker.onmessage = (e) => {
+    if (e.data.id !== id) return;
+    clearTimeout(timer);
+    if (e.data.loadFailed) {
+      worker.terminate();
+      if (pythonWorker === worker) { pythonWorker = null; pythonReady = false; }
+      setRunBusy(false);
+      lastResults = { message: t.pgPythonFail }; renderResults(); return;
+    }
+    const firstLoad = !pythonReady;
+    pythonReady = true;
+    if (firstLoad) ctxRef.toast(t.pgPythonReady);
+    finishRun(m, e.data.results, e.data.logs);
+  };
+  worker.onerror = () => {
+    if (id !== pythonRunId) return;
+    clearTimeout(timer);
+    worker.terminate();
+    if (pythonWorker === worker) { pythonWorker = null; pythonReady = false; }
+    setRunBusy(false);
+    lastResults = { message: t.pgPythonFail }; renderResults();
+  };
+  worker.postMessage({
+    id, mode: m, code,
+    tests: m === 'sort' ? SORT_TESTS : SEARCH_TESTS,
+  });
+}
+
+function runTests() {
+  const t = ctxRef.t();
+  const m = mode(); lastMode = m;
+  codeByMode()[m] = getCode();
+  clearErrorLine();
+  if (currentLanguage === 'python') { runPythonTests(m, codeByMode()[m]); return; }
+  if (typeof Worker === 'undefined') {
+    lastResults = { message: t.pgNoWorker }; renderResults(); return;
+  }
+  setRunBusy(true, t.pgRunning);
   lastResults = { message: t.pgRunning }; renderResults();
   let worker;
   try {
-    worker = new Worker(URL.createObjectURL(new Blob([workerSource(m, codeByMode[m])], { type: 'text/javascript' })));
+    worker = new Worker(URL.createObjectURL(new Blob([workerSource(m, codeByMode()[m])], { type: 'text/javascript' })));
   } catch {
+    setRunBusy(false);
     lastResults = { message: t.pgNoWorker }; renderResults(); return;
   }
   const timer = setTimeout(() => {
-    worker.terminate();
+    worker.terminate(); setRunBusy(false);
     lastResults = { message: t.pgTimeout }; renderResults();
   }, 3000);
   worker.onmessage = async (e) => {
     clearTimeout(timer); worker.terminate();
     const results = e.data.results;
-    // Fill in the syntax-error line the worker could not report.
     const syn = results.find((r) => r.errorKind === 'syntax' && !r.errorLine);
     if (syn) {
-      const line = await locateSyntaxLine(codeByMode[m]);
+      const line = await locateSyntaxLine(codeByMode()[m]);
       if (line) results.forEach((r) => { if (r.errorKind === 'syntax') r.errorLine = line; });
     }
-    lastResults = { results, logs: e.data.logs || [] };
-    recordScore(`playground-${m}`, results.filter((r) => r.pass).length);
-    renderResults();
+    finishRun(m, results, e.data.logs);
   };
   worker.onerror = (e) => {
-    clearTimeout(timer); worker.terminate();
+    clearTimeout(timer); worker.terminate(); setRunBusy(false);
     lastResults = { message: `${t.pgError}: ${e.message || 'worker error'}` }; renderResults();
   };
 }
@@ -467,10 +716,10 @@ function runTester(scroll = false) {
 
 function setMode(next) {
   if (next === currentMode) return;
-  codeByMode[currentMode] = getCode();
+  codeByMode()[currentMode] = getCode();
   currentMode = next; lastMode = next;
-  setCode(codeByMode[next]);
-  $('#pgFileName').textContent = next === 'sort' ? 'sort.js' : 'search.js';
+  setCode(codeByMode()[next]);
+  $('#pgFileName').textContent = `${next}.${currentLanguage === 'python' ? 'py' : 'js'}`;
   for (const [id, m] of [['#pgModeSort', 'sort'], ['#pgModeSearch', 'search']]) {
     $(id).classList.toggle('active', m === next);
     $(id).setAttribute('aria-selected', String(m === next));
@@ -478,8 +727,27 @@ function setMode(next) {
   lastResults = null; renderResults(); clearErrorLine(); renderExamples(); updateEditorStatus();
 }
 
+function syncLanguageUi() {
+  const ext = currentLanguage === 'python' ? 'py' : 'js';
+  $('#pgFileName').textContent = `${mode()}.${ext}`;
+  const sel = $('#pgLanguage');
+  if (sel && sel.value !== currentLanguage) sel.value = currentLanguage;
+  if (editor) editor.setOption('mode', currentLanguage === 'python' ? 'python' : 'javascript');
+}
+function setLanguage(next) {
+  if (next !== 'javascript' && next !== 'python') return;
+  if (next === currentLanguage) { syncLanguageUi(); return; }
+  codeByMode()[mode()] = getCode();
+  currentLanguage = next;
+  setCode(codeByMode()[mode()]);
+  syncLanguageUi();
+  lastResults = null; renderResults(); clearErrorLine(); renderExamples(); updateEditorStatus();
+  if (next === 'python' && !pythonReady) ctxRef.toast(ctxRef.t().pgPythonNote);
+}
+
 async function formatCode() {
   const t = ctxRef.t();
+  if (currentLanguage === 'python') { ctxRef.toast(t.pgFormatPython); return; }
   try {
     if (!window.js_beautify) {
       await loadScript('https://cdn.jsdelivr.net/npm/js-beautify@1.15.1/js/lib/beautify.min.js');
@@ -503,22 +771,25 @@ function renderExamples() {
   const box = $('#pgExamples'); if (!box) return;
   const blank = ctxRef.t().pgBlank;
   box.innerHTML = `<span class="pg-examples-label">${esc(ctxRef.t().pgExamples)}</span>` +
-    Object.keys(EXAMPLES[mode()]).map((id) =>
+    Object.keys(EXAMPLES_BY_LANG[currentLanguage][mode()]).map((id) =>
       `<button type="button" class="pg-example" data-example="${id}">${esc(id === 'blank' ? blank : EXAMPLE_LABELS[id])}</button>`).join('');
   box.querySelectorAll('[data-example]').forEach((b) => b.addEventListener('click', () => {
-    setCode(EXAMPLES[mode()][b.dataset.example]);
-    codeByMode[mode()] = getCode();
+    setCode(EXAMPLES_BY_LANG[currentLanguage][mode()][b.dataset.example]);
+    codeByMode()[mode()] = getCode();
     clearErrorLine(); updateEditorStatus();
     ctxRef.toast(ctxRef.t().pgExampleLoaded);
   }));
 }
-const encodeShare = (modeName, code) =>
-  btoa(unescape(encodeURIComponent(JSON.stringify({ m: modeName, c: code }))))
+const encodeShare = (modeName, code, language = currentLanguage) =>
+  btoa(unescape(encodeURIComponent(JSON.stringify({ m: modeName, c: code, l: language }))))
     .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 function decodeShare(raw) {
   try {
     const obj = JSON.parse(decodeURIComponent(escape(atob(raw.replace(/-/g, '+').replace(/_/g, '/')))));
-    if ((obj.m === 'sort' || obj.m === 'search') && typeof obj.c === 'string' && obj.c.length < 20000) return obj;
+    if ((obj.m === 'sort' || obj.m === 'search') && typeof obj.c === 'string' && obj.c.length < 20000) {
+      if (obj.l !== 'python') obj.l = 'javascript';
+      return obj;
+    }
   } catch { /* bad share link: ignore */ }
   return null;
 }
@@ -527,16 +798,34 @@ export function renderPlayground(ctx) {
   ctxRef = ctx;
   if (!bound) {
     bound = true;
-    $('#pgCode').value = codeByMode.sort;
+    $('#pgCode').value = codeByMode().sort;
     const sel = $('#pgAlgo');
     sel.innerHTML =
       `<optgroup label="${esc(ctx.t().navSorting)}">${Object.entries(SORT_META).map(([id, m]) => `<option value="sorting:${id}">${esc(m.name)}</option>`).join('')}</optgroup>` +
       `<optgroup label="${esc(ctx.t().navSearching)}">${Object.entries(SEARCH_META).map(([id, m]) => `<option value="searching:${id}">${esc(m.name)}</option>`).join('')}</optgroup>`;
     $('#pgModeSort').addEventListener('click', () => setMode('sort'));
     $('#pgModeSearch').addEventListener('click', () => setMode('search'));
+    $('#pgLanguage').addEventListener('change', (e) => setLanguage(e.target.value));
+    const menu = $('#pgMenu'), more = $('#pgMore');
+    const closeMenu = () => { menu.hidden = true; more.setAttribute('aria-expanded', 'false'); };
+    more.addEventListener('click', (e) => {
+      e.stopPropagation();
+      menu.hidden = !menu.hidden;
+      more.setAttribute('aria-expanded', String(!menu.hidden));
+      if (!menu.hidden) menu.querySelector('button')?.focus();
+    });
+    menu.addEventListener('click', () => closeMenu());
+    document.addEventListener('click', (e) => {
+      if (!menu.hidden && !e.target.closest('.pg-overflow')) closeMenu();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !menu.hidden) { closeMenu(); more.focus(); }
+    });
     $('#pgRun').addEventListener('click', runTests);
     $('#pgReset').addEventListener('click', () => {
-      codeByMode[mode()] = TEMPLATES[mode()]; setCode(TEMPLATES[mode()]); clearErrorLine();
+      const template = TEMPLATES_BY_LANG[currentLanguage][mode()];
+      codeByMode()[mode()] = template; setCode(template); clearErrorLine();
+      lastResults = null; renderResults(); updateEditorStatus();
     });
     $('#pgFormat').addEventListener('click', formatCode);
     $('#pgCopy').addEventListener('click', async () => {
@@ -560,15 +849,16 @@ export function renderPlayground(ctx) {
     $('#pgTarget').addEventListener('input', () => clearTester(true));
     $('#pgCode').addEventListener('input', updateEditorStatus);
     $('#pgShare').addEventListener('click', async () => {
-      codeByMode[mode()] = getCode();
-      const url = `${location.origin}${location.pathname}?pg=${encodeShare(mode(), codeByMode[mode()])}#playground`;
+      codeByMode()[mode()] = getCode();
+      const url = `${location.origin}${location.pathname}?pg=${encodeShare(mode(), codeByMode()[mode()])}#playground`;
       try { await navigator.clipboard.writeText(url); ctxRef.toast(ctxRef.t().pgShareCopied); }
       catch { ctxRef.toast(url); }
     });
     $('#pgDownload').addEventListener('click', () => {
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([getCode()], { type: 'text/javascript' }));
-      a.download = mode() === 'sort' ? 'sort.js' : 'search.js';
+      const ext = currentLanguage === 'python' ? 'py' : 'js';
+      a.href = URL.createObjectURL(new Blob([getCode()], { type: currentLanguage === 'python' ? 'text/x-python' : 'text/javascript' }));
+      a.download = `${mode()}.${ext}`;
       a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     });
     // Shared code link (?pg=...): load mode + code once.
@@ -576,7 +866,8 @@ export function renderPlayground(ctx) {
     if (shared) {
       const obj = decodeShare(shared);
       if (obj) {
-        codeByMode[obj.m] = obj.c;
+        codeByLangMode[obj.l][obj.m] = obj.c;
+        if (obj.l !== currentLanguage) setLanguage(obj.l);
         if (obj.m !== currentMode) setMode(obj.m); else setCode(obj.c);
       }
     }
@@ -592,6 +883,7 @@ export function renderPlayground(ctx) {
   $('#pgAlgo')?.setAttribute('aria-label', ctx.t().pgAlgo);
   const groups = document.querySelectorAll('#pgAlgo optgroup');
   if (groups.length === 2) { groups[0].label = ctx.t().navSorting; groups[1].label = ctx.t().navSearching; }
+  syncLanguageUi();
   initEditor();
   renderResults();
   renderExamples();
