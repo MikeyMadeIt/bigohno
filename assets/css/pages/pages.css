@@ -961,13 +961,89 @@ html.splash-gate .bottom-nav,html.splash-gate .toast,html.splash-gate .mini-tran
 .brand-mark i:nth-child(4){height:24px}
 .brand-name{display:inline-flex;align-items:center;height:24px;line-height:1;font-size:1.18rem}
 .footer .brand-name{height:auto}
-/* "ohno" red: deep crimson alarm on the wordmark + tallest spike bar.
-   Petrol stays the working accent; swap red (#e0524d) stays brighter/
-   oranger so state colors never read as branding. Dark = deep red,
-   never light pink. */
-:root{--ohno:#b01e28}
-html[data-theme="dark"]{--ohno:#c92a33}
+/* Red accent sa lahat: deep crimson is the primary accent site-wide
+   (buttons, tabs, nav, toggle, picker, splash). "ohno" runs one shade
+   deeper; petrol survives only as the sorted/visited state color so
+   bar states stay distinct (compare amber, swap orange, pivot blue,
+   sorted petrol). Dark red stays deep, never light pink. */
+:root{--ohno:#8c1420}
+html[data-theme="dark"]{--ohno:#e0524d}
 .brand-name em,.splash-name em{color:var(--ohno)}
 .brand-mark i:nth-child(4){background:var(--ohno)}
-.splash-bars i:nth-child(7){background:var(--ohno)}
-.splash-line i{background:linear-gradient(90deg,var(--accent),var(--ohno))}
+.splash-bars i:nth-child(7){background:var(--bar-hi)}
+.splash-line i{background:linear-gradient(90deg,var(--accent),var(--bar-hi))}
+
+/* ===== Learn: search + filter pills + compact divided rows ===== */
+.learn-tools{display:grid;gap:.6rem;margin-bottom:.55rem}
+.learn-search{width:100%}
+.filter-row{gap:.4rem;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.filter-row::-webkit-scrollbar{display:none}
+.filter-chip{flex:0 0 auto}
+.filter-chip{min-height:36px;padding:.38rem .85rem;font-size:.8rem;border-radius:999px}
+.filter-chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.learn-count{margin:0 0 .35rem;font-size:.7rem;color:var(--muted);letter-spacing:.04em}
+.learn-list{border-top:1px solid var(--border)}
+.learn-row{border-bottom:1px solid var(--border)}
+.learn-row>summary{display:flex;align-items:center;gap:.8rem;padding:.72rem .15rem;cursor:pointer;list-style:none}
+.learn-row>summary::-webkit-details-marker{display:none}
+.learn-row>summary:hover .learn-row-name{color:var(--accent-strong)}
+.learn-row-main{flex:1;min-width:0}
+.learn-row-name{display:flex;align-items:center;gap:.5rem;font-weight:700;font-size:.9rem;line-height:1.25}
+.learn-row-desc{margin:.14rem 0 0;color:var(--muted);font-size:.8rem;line-height:1.45;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.learn-row-meta{flex:0 0 auto;text-align:right}
+.learn-row-o{display:block;font-size:.78rem;font-weight:700;color:var(--accent-strong)}
+.learn-row-cat{display:block;font-size:.62rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-top:.12rem}
+.learn-chev{flex:0 0 auto;width:16px;height:16px;color:var(--muted);transition:transform .2s ease}
+.learn-row[open] .learn-chev{transform:rotate(180deg)}
+.learn-detail{padding:.1rem .15rem .95rem;display:grid;gap:.55rem}
+.learn-detail p{margin:0;color:var(--muted);font-size:.84rem;line-height:1.55}
+.learn-detail p strong{color:var(--ink)}
+.learn-detail .learn-complexity{margin:.1rem 0}
+.learn-detail .learn-code .code{margin-top:.45rem}
+.learn-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.15rem}
+.learn-empty{padding:1.4rem .2rem;text-align:center;color:var(--muted);font-size:.86rem}
+.learn-empty .chip-btn{margin-top:.7rem}
+@media(min-width:992px){
+  .learn-tools{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+  .learn-row-desc{-webkit-line-clamp:1}
+}
+
+/* ===== Progress: score strip, meter, grouped chips, plain rows ===== */
+.progress-summary{margin-bottom:.6rem}
+.progress-summary .chal-score b{color:var(--ink)}
+.progress-summary .chal-score span{font-size:.54rem;letter-spacing:.03em}
+.progress-meter{height:6px;border-radius:999px;background:var(--surface-2);overflow:hidden;margin-bottom:.85rem}
+.progress-meter i{display:block;height:100%;width:0;border-radius:999px;background:var(--accent);transition:width .5s cubic-bezier(.22,1,.36,1)}
+.progress-next{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;padding:.65rem .8rem;margin-bottom:1rem;
+  border:1px dashed color-mix(in srgb,var(--accent) 45%,var(--border));border-radius:12px;
+  background:color-mix(in srgb,var(--accent) 6%,var(--surface));font-size:.84rem}
+.progress-next b{color:var(--accent-strong)}
+.progress-next .chip-btn{margin-left:auto}
+.progress-group{margin-bottom:.85rem}
+.progress-group h4{margin:0 0 .4rem;font-size:.66rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.progress-group .algo-chips{gap:.38rem}
+.progress-group .algo-chip{padding:.36rem .7rem;font-size:.79rem;display:inline-flex;align-items:center;gap:.32rem}
+.progress-group .algo-chip svg{width:13px;height:13px}
+.progress-group .algo-chip.done svg{color:var(--bar-done)}
+.progress-group .algo-chip.seen svg{color:var(--accent-strong)}
+.score-row{align-items:center}
+.score-row .score-main{flex:1;min-width:0}
+.score-row .score-meter{display:block;height:4px;border-radius:999px;background:var(--surface-2);margin-top:.32rem;overflow:hidden}
+.score-row .score-meter i{display:block;height:100%;background:var(--bar-done);border-radius:999px}
+.score-row .score-go{flex:0 0 auto;font-size:.76rem;font-weight:700;color:var(--accent-strong);padding:.3rem .2rem}
+.score-row b{flex:0 0 auto}
+.achievements-list{border-top:1px solid var(--border)}
+.achievement-row{display:flex;align-items:center;gap:.8rem;padding:.68rem .15rem;border-bottom:1px solid var(--border)}
+.achievement-row .feature-icon{flex:0 0 auto}
+.achievement-row.unlocked .feature-icon{background:color-mix(in srgb,var(--accent) 13%,var(--surface));color:var(--accent-strong)}
+.achievement-row.locked{opacity:.55}
+.achievement-row.locked .feature-icon{background:var(--surface-2);color:var(--muted)}
+.achievement-row-main{flex:1;min-width:0}
+.achievement-row h3{font-size:.88rem}
+.achievement-row p{margin:.1rem 0 0;color:var(--muted);font-size:.79rem;line-height:1.45}
+.achievement-row .cat-chip{flex:0 0 auto}
+.achievement-row.unlocked .cat-chip{color:var(--accent-strong);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+.progress-reset-row{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+.progress-reset-row p{margin:0;color:var(--muted);font-size:.82rem;flex:1;min-width:200px}
+@media(prefers-reduced-motion:reduce){.learn-chev,.progress-meter i{transition:none}}

@@ -21,7 +21,7 @@ export const ACHIEVEMENTS = [
   { id: 'finisher', icon: 'flag', test: (p) => p.completed.length >= 5 },
   { id: 'master', icon: 'crown', test: (p) => ALL_ALGO_KEYS.every((k) => p.completed.includes(k)) },
   { id: 'quiz-whiz', icon: 'brain', test: (p) => (p.scores.quiz || 0) >= 8 },
-  { id: 'arranger', icon: 'arrow-up-narrow-wide', test: (p) => (p.scores['arrange-complexity'] || 0) >= 6 || (p.scores['arrange-bfs'] || 0) >= 8 },
+  { id: 'arranger', icon: 'arrow-up-narrow-wide', test: (p) => (p.scores['arrange-complexity'] || 0) >= 6 || (p.scores['arrange-bfs'] || 0) >= 8 || (p.scores['arrange-dfs'] || 0) >= 8 },
   { id: 'coder', icon: 'code-2', test: (p) => (p.scores['playground-sort'] || 0) >= 8 || (p.scores['playground-search'] || 0) >= 8 },
   { id: 'predictor', icon: 'eye', test: (p) => (p.scores.predict || 0) >= 5 },
 ];

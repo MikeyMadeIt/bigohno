@@ -17,7 +17,7 @@ import { renderChallenges } from './challenges.js';
 import { renderLearn } from './learn.js';
 import { renderProgress } from './progress-page.js';
 import { CODE_EXTRA } from '../algorithms/code-extra.js';
-import { animateIn, preloadMotion } from '../core/motion.js?v=37';
+import { animateIn, preloadMotion } from '../core/motion.js?v=38';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -1523,7 +1523,7 @@ const router = createRouter({
     else if (pageRenderers[page]) pageRenderers[page](ctx);
     const section = document.querySelector(`section[data-page="${page}"]`);
     if (section) {
-      // Wait out the splash gate on first load so the entrance is seen.
+      // Wait out the splash gate (every load) so the entrance is seen.
       const gateDelay = document.documentElement.classList.contains('splash-gate') ? 1.42 : 0;
       const targets = page === 'lab'
         ? section.querySelectorAll('.lab-picker, .stage-head, .stage, .explain, .ctl-panel:not([hidden]), .code-card')
@@ -1561,13 +1561,12 @@ function goLab(group, algo, { predict = false, values = null, target = null } = 
 
 /* ---------- init ---------- */
 preloadMotion();
-// Splash: ~900ms bars-swap on first load only; pointer-events:none + CSS
-// auto-hide mean it can never trap the page, even if this script dies.
+// Splash: staircase bars on EVERY load/reload (Michael's call);
+// the gate hides shell + bottom bar until it finishes. Reduced-motion
+// skips it; CSS + inline failsafes mean it can never trap the page.
 (function splash() {
   const el = $('#splash');
-  let seen = false;
-  try { seen = sessionStorage.getItem('bigohno_splash') === '1'; sessionStorage.setItem('bigohno_splash', '1'); } catch (e) {}
-  if (!el || reduced || seen) { document.documentElement.classList.remove('splash-gate'); if (el) el.remove(); return; }
+  if (!el || reduced) { document.documentElement.classList.remove('splash-gate'); if (el) el.remove(); return; }
   setTimeout(() => { el.classList.add('done'); setTimeout(() => { document.documentElement.classList.remove('splash-gate'); el.remove(); }, 390); }, 1080);
 })();
 // Mini transport lives on <body>: fixed positioning inside the shell /

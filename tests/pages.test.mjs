@@ -8,7 +8,7 @@ import { SORT_TESTS, SEARCH_TESTS, TEMPLATES, checkSortResult, checkSearchResult
 import { ALL_ALGO_KEYS, ACHIEVEMENTS, emptyProgress, normalizeProgress, computeAchievements,
          loadProgress, markVisited, markCompleted, recordScore, resetProgress } from '../assets/js/core/progress.js';
 import { parseHash, PAGES } from '../assets/js/pages/router.js';
-import { buildCatalog, filterCatalog, LEARN_EXTRA } from '../assets/js/pages/learn.js';
+import { buildCatalog, filterCatalog, searchCatalog, LEARN_EXTRA } from '../assets/js/pages/learn.js';
 import { SORT_META } from '../assets/js/algorithms/sorting.js';
 import { SEARCH_META } from '../assets/js/algorithms/searching.js';
 import { GRAPH_META, RACE_META } from '../assets/js/algorithms/trees-graphs.js';
@@ -185,6 +185,14 @@ test('learn catalog: 19 cards, bilingual, filterable', () => {
     assert.equal(filterCatalog(catalog, 'all').length, 19);
   }
   assert.equal(Object.keys(LEARN_EXTRA).length, 19);
+});
+
+test('learn search: name/desc/complexity, empty query = all', () => {
+  const catalog = buildCatalog('en');
+  assert.equal(searchCatalog(catalog, '').length, 19);
+  assert.ok(searchCatalog(catalog, 'dijkstra').some((e) => e.key === 'graphs:dijkstra'));
+  assert.ok(searchCatalog(catalog, 'PIVOT').some((e) => e.key === 'sorting:quick'));
+  assert.equal(searchCatalog(catalog, 'zzzznope').length, 0);
 });
 
 test('i18n EN/TL key parity', () => {

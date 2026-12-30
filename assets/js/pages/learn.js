@@ -79,6 +79,20 @@ export function filterCatalog(catalog, category) {
 }
 
 let filter = 'all';
+let query = '';
+let openKey = null;
+
+export function searchCatalog(catalog, q) {
+  const needle = String(q || '').trim().toLowerCase();
+  if (!needle) return catalog;
+  const hits = catalog.filter((e) =>
+    [e.name, e.desc, e.how, e.use, e.group, e.best, e.avg, e.worst]
+      .join(' ').toLowerCase().includes(needle));
+  // Name matches first, then the rest in catalog order.
+  return hits.sort((a, b) =>
+    (b.name.toLowerCase().includes(needle) ? 1 : 0)
+    - (a.name.toLowerCase().includes(needle) ? 1 : 0));
+}
 
 export function renderLearn(ctx) {
   const t = ctx.t(), lang = ctx.lang();
@@ -90,21 +104,66 @@ export function renderLearn(ctx) {
   document.querySelectorAll('#learnFilters [data-filter]').forEach((b) =>
     b.addEventListener('click', () => { filter = b.dataset.filter; renderLearn(ctx); }));
 
-  const cards = filterCatalog(buildCatalog(lang), filter);
-  document.querySelector('#learnGrid').innerHTML = cards.map((e) => `
-    <article class="learn-card">
-      <div class="learn-head"><h3>${esc(e.name)}</h3><span class="cat-chip">${esc(chipLabel(e.group))}</span></div>
-      <p><strong>${esc(t.whatLabel)}.</strong> ${esc(e.desc)}</p>
-      <p><strong>${esc(t.howLabel)}.</strong> ${esc(e.how)}</p>
-      <div class="complexity learn-complexity">
-        <span>${esc(t.best)} <b>${esc(e.best)}</b></span><span>${esc(t.avg)} <b>${esc(e.avg)}</b></span>
-        <span>${esc(t.worst)} <b>${esc(e.worst)}</b></span><span>${esc(t.space)} <b>${esc(e.space)}</b></span>
+  const input = document.querySelector('#learnSearch');
+  const clear = document.querySelector('#learnSearchClear');
+  input.placeholder = t.learnSearchPh;
+  if (input.value !== query) input.value = query;
+  clear.hidden = !query;
+  clear.setAttribute('aria-label', t.learnClear);
+  if (!input.dataset.bound) {
+    input.dataset.bound = '1';
+    input.addEventListener('input', () => { query = input.value; renderLearn(ctx); });
+    clear.addEventListener('click', () => { query = ''; renderLearn(ctx); input.focus(); });
+  }
+
+  const catalog = buildCatalog(lang);
+  const rows = searchCatalog(filterCatalog(catalog, filter), query);
+  document.querySelector('#learnCount').textContent =
+    t.learnCount.replace('{n}', rows.length).replace('{total}', catalog.length);
+
+  document.querySelector('#learnGrid').innerHTML = rows.length ? rows.map((e) => `
+    <details class="learn-row" data-key="${e.key}" ${openKey === e.key ? 'open' : ''}>
+      <summary>
+        <span class="learn-row-main">
+          <span class="learn-row-name">${esc(e.name)}</span>
+          <span class="learn-row-desc">${esc(e.desc)}</span>
+        </span>
+        <span class="learn-row-meta">
+          <span class="learn-row-o mono">${esc(e.avg)}</span>
+          <span class="learn-row-cat">${esc(chipLabel(e.group))}</span>
+        </span>
+        <svg class="learn-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </summary>
+      <div class="learn-detail">
+        <p><strong>${esc(t.whatLabel)}.</strong> ${esc(e.desc)}</p>
+        <p><strong>${esc(t.howLabel)}.</strong> ${esc(e.how)}</p>
+        <div class="complexity learn-complexity">
+          <span>${esc(t.best)} <b>${esc(e.best)}</b></span><span>${esc(t.avg)} <b>${esc(e.avg)}</b></span>
+          <span>${esc(t.worst)} <b>${esc(e.worst)}</b></span><span>${esc(t.space)} <b>${esc(e.space)}</b></span>
+        </div>
+        <p><strong>${esc(t.useLabel)}:</strong> ${esc(e.use)}</p>
+        <details class="learn-code"><summary>${esc(t.snippetLabel)}</summary>
+          <pre class="code mono">${esc(e.codeJs)}</pre></details>
+        <div class="learn-actions">
+          <button type="button" class="chip-btn primary" data-open-lab="${e.group}:${e.id}">${esc(t.openInLab)}</button>
+        </div>
       </div>
-      <p><strong>${esc(t.useLabel)}:</strong> ${esc(e.use)}</p>
-      <details class="learn-code"><summary>${esc(t.snippetLabel)}</summary>
-        <pre class="code mono">${esc(e.codeJs)}</pre></details>
-      <button type="button" class="chip-btn primary" data-open-lab="${e.group}:${e.id}">${esc(t.openInLab)}</button>
-    </article>`).join('');
+    </details>`).join('')
+    : `<div class="learn-empty"><p>${esc(t.learnNoResults)}</p>
+       <button type="button" class="chip-btn" id="learnReset">${esc(t.learnClear)}</button></div>`;
+
+  document.querySelectorAll('#learnGrid .learn-row').forEach((row) =>
+    row.addEventListener('toggle', () => {
+      if (row.open) {
+        openKey = row.dataset.key;
+        document.querySelectorAll('#learnGrid .learn-row[open]').forEach((other) => {
+          if (other !== row) other.open = false;
+        });
+      } else if (openKey === row.dataset.key) openKey = null;
+    }));
+  document.querySelector('#learnReset')?.addEventListener('click', () => {
+    query = ''; filter = 'all'; renderLearn(ctx);
+  });
   ctx.bindOpenLab(document.querySelector('#learnGrid'));
   ctx.icons();
 }

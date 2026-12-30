@@ -11,13 +11,13 @@ export const config = { runtime: "edge" };
 
 const INK = "#101014"; // blueprint navy
 const PANEL = "#1a1a22"; // raised panel navy
-const TEAL = "#14705e";
-const LIME = "#2a9d84";
+const RED = "#d64550";
+const PETROL = "#2a9d84";
 const YELLOW = "#f5b921";
 const LIGHT = "#f5f5f7";
 const MUTED = "rgba(234,242,251,0.68)";
 const BAR_IDLE = "#4b5266"; // unsorted bars
-const GRID = "rgba(45,212,191,0.07)";
+const GRID = "rgba(217,79,67,0.08)";
 
 function h(type, style, children) {
   return { type, props: { style, children } };
@@ -58,10 +58,10 @@ function arrow(x1, x2, y, color, dir) {
 /* Mini bars mark beside the wordmark (same motif as icon.svg). */
 function mark(size) {
   const bars = [
-    { hgt: 0.38, color: TEAL },
-    { hgt: 0.72, color: LIME },
-    { hgt: 0.52, color: YELLOW },
-    { hgt: 0.96, color: LIGHT },
+    { hgt: 0.38, color: "#a31621" },
+    { hgt: 0.72, color: "#c92a33" },
+    { hgt: 0.52, color: RED },
+    { hgt: 0.96, color: YELLOW },
   ];
   const bw = size * 0.17;
   return h(
@@ -91,7 +91,7 @@ function mark(size) {
 function sortPanel() {
   const W = 468;
   const H = 350;
-  /* Bar values (heights). First three are sorted (teal);
+  /* Bar values (heights). First three are sorted (petrol);
      indexes 4 and 5 are the pair caught mid-swap. */
   const values = [26, 38, 50, 92, 74, 58, 118, 84, 140, 106];
   const SWAP_A = 4; // taller, yellow, leaning right
@@ -117,7 +117,7 @@ function sortPanel() {
     /* header row */
     h("div", {
       display: "flex", position: "absolute", left: 28, top: 22,
-      fontSize: 16, fontWeight: 700, letterSpacing: 3, color: TEAL,
+      fontSize: 16, fontWeight: 700, letterSpacing: 3, color: RED,
     }, "BUBBLE SORT · STEP 12"),
     h("div", {
       display: "flex", position: "absolute", right: 28, top: 16,
@@ -133,7 +133,7 @@ function sortPanel() {
     ...arrow(
       chartX + slot * SWAP_A + slot / 2,
       chartX + slot * SWAP_B + slot / 2,
-      176, LIME, -1
+      176, PETROL, -1
     ),
     /* "swap!" tag */
     h("div", {
@@ -146,8 +146,8 @@ function sortPanel() {
   values.forEach((v, i) => {
     const swapping = i === SWAP_A || i === SWAP_B;
     const color = swapping
-      ? i === SWAP_A ? YELLOW : LIME
-      : i < 3 ? TEAL : BAR_IDLE;
+      ? i === SWAP_A ? YELLOW : PETROL
+      : i < 3 ? PETROL : BAR_IDLE;
     kids.push(
       h("div", {
         display: "flex",
@@ -189,7 +189,7 @@ function sortPanel() {
   return h("div", {
     display: "flex", position: "relative", width: W, height: H, flexShrink: 0,
     backgroundColor: PANEL, borderRadius: 26, overflow: "hidden",
-    border: "2px solid rgba(45,212,191,0.28)",
+    border: "2px solid rgba(217,79,67,0.30)",
     boxShadow: "0 24px 48px rgba(0,0,0,0.45)",
   }, kids);
 }
@@ -267,7 +267,7 @@ export default async function handler() {
           mark(54),
           h("div", { display: "flex", fontSize: 42, fontWeight: 700, letterSpacing: -1, color: LIGHT }, [
             "big",
-            h("span", { display: "flex", color: "#d13a42" }, "ohno"),
+            h("span", { display: "flex", color: "#e0524d" }, "ohno"),
           ]),
         ]),
         h("div", {
@@ -284,7 +284,7 @@ export default async function handler() {
         h("div", { display: "flex", flexDirection: "column", width: 552 }, [
           h("div", {
             display: "flex", fontSize: 16, fontWeight: 700, letterSpacing: 3.4,
-            color: LIME, marginBottom: 14,
+            color: PETROL, marginBottom: 14,
           }, "A VISUAL DSA LABORATORY"),
           h("div", {
             display: "flex", fontSize: 62, fontWeight: 700, lineHeight: 1.05,
@@ -292,7 +292,7 @@ export default async function handler() {
           }, "See algorithms"),
           h("div", {
             display: "flex", fontSize: 62, fontWeight: 700, lineHeight: 1.05,
-            letterSpacing: -2, color: TEAL,
+            letterSpacing: -2, color: RED,
           }, "move."),
           h("div", {
             display: "flex", marginTop: 18, fontSize: 24, fontWeight: 500,
@@ -313,8 +313,8 @@ export default async function handler() {
         display: "flex", flexDirection: "row", gap: 56, marginTop: 24,
         borderTop: "2px solid rgba(234,242,251,0.14)", paddingTop: 18,
       }, [
-        stat("6", "SORTING ALGORITHMS", TEAL),
-        stat("1v1", "RACE MODE", LIME),
+        stat("6", "SORTING ALGORITHMS", RED),
+        stat("1v1", "RACE MODE", PETROL),
         stat("20", "VISUALIZERS", YELLOW),
         stat("EN / TL", "BILINGUAL", LIGHT),
       ]),
