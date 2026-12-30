@@ -26,11 +26,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/base/base.css?v=25">
-<link rel="stylesheet" href="assets/css/layout/layout.css?v=25">
-<link rel="stylesheet" href="assets/css/components/components.css?v=25">
-<link rel="stylesheet" href="assets/css/pages/lab.css?v=25">
-<link rel="stylesheet" href="assets/css/pages/pages.css?v=25">
+<link rel="stylesheet" href="assets/css/base/base.css?v=26">
+<link rel="stylesheet" href="assets/css/layout/layout.css?v=26">
+<link rel="stylesheet" href="assets/css/components/components.css?v=26">
+<link rel="stylesheet" href="assets/css/pages/lab.css?v=26">
+<link rel="stylesheet" href="assets/css/pages/pages.css?v=26">
 <script>
   // Theme/lang before paint (no flash)
   try {
@@ -166,9 +166,9 @@
         <div class="structure" id="structure" hidden></div>
         <div class="race" id="raceStage" hidden></div>
         <div class="graph" id="graphStage" hidden></div>
+        <div class="stage-legend mono" id="stageLegend" hidden></div>
       </div>
       <p class="race-banner" id="raceBanner" role="status" hidden></p>
-      <div class="stage-legend mono" id="stageLegend" hidden></div>
 
       <div class="explain" id="explain" role="status" aria-label="Step history">
         <div class="explain-head">
@@ -178,15 +178,15 @@
         <ol class="explain-history" id="explainHistory"></ol>
       </div>
 
-      <div class="stats-row" id="statsRow">
-        <div class="stat"><span class="stat-num mono" id="statCmp">0</span><span class="stat-label" data-i18n="comparisons">Comparisons</span></div>
-        <div class="stat" id="statSwpWrap"><span class="stat-num mono" id="statSwp">0</span><span class="stat-label" data-i18n="swaps">Swaps / moves</span></div>
-        <div class="stat"><span class="stat-num mono" id="statStep">0</span><span class="stat-label" data-i18n="step">Step</span></div>
-        <div class="stat"><span class="stat-num mono" id="statProg">0%</span><span class="stat-label" data-i18n="progressLabel">Progress</span></div>
-      </div>
-
       <!-- Player controls (sorting/searching) -->
       <div id="playerControls" class="ctl-panel">
+        <div class="stats-row" id="statsRow">
+          <div class="stat"><span class="stat-num mono" id="statCmp">0</span><span class="stat-label" data-i18n="comparisons">Comparisons</span></div>
+          <div class="stat" id="statSwpWrap"><span class="stat-num mono" id="statSwp">0</span><span class="stat-label" data-i18n="swaps">Swaps / moves</span></div>
+          <div class="stat"><span class="stat-num mono" id="statStep">0</span><span class="stat-label" data-i18n="step">Step</span></div>
+          <div class="stat"><span class="stat-num mono" id="statProg">0%</span><span class="stat-label" data-i18n="progressLabel">Progress</span></div>
+        </div>
+
         <div class="ctl-group">
           <span class="ctl-group-label mono" data-i18n="ctlPlayback">Playback</span>
           <div class="transport">
@@ -492,6 +492,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
-<script type="module" src="assets/js/pages/lab.js?v=25"></script>
+<script type="module" src="assets/js/pages/lab.js?v=26"></script>
 </body>
 </html>

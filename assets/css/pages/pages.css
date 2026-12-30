@@ -496,3 +496,38 @@ section[data-page]:not([hidden]){animation:pageIn .32s cubic-bezier(.2,.7,.2,1) 
   .explain{margin-top:.75rem;padding:.66rem .62rem .56rem}
   .explain-item{font-size:.73rem;padding:.4rem .46rem}
 }
+
+/* ===== Lab13: legend inside canvas, stats inside Playback card ===== */
+/* Stage is a column: visual on top, legend as a reserved bottom strip
+   inside the canvas border — it can never cover bars/nodes. */
+.stage{display:flex;flex-direction:column}
+.stage>.bars,.stage>.cells,.stage>.structure,.stage>.race,.stage>.graph{width:100%;min-width:0}
+.stage>.cells,.stage>.structure,.stage>.race,.stage>.graph{flex:1 1 auto;min-height:0}
+.stage-legend{
+  width:100%;margin-top:.7rem;padding-top:.6rem;
+  border-top:1px solid color-mix(in srgb,var(--ink) 10%,transparent);
+  gap:.3rem .95rem;font-size:.64rem;line-height:1.5;
+}
+.stage-legend .lg{width:10px;height:10px;border-radius:3px}
+/* Graph legend likewise sits at the bottom inside the canvas. */
+.graph-legend{
+  width:100%;margin-top:.15rem;padding-top:.6rem;
+  border-top:1px solid color-mix(in srgb,var(--ink) 10%,transparent);
+  gap:.3rem .95rem;font-size:.64rem;line-height:1.5;
+}
+.graph-legend .dot{width:11px;height:11px}
+/* Stats live in the Playback card as its top strip (full panel width),
+   visible while playing — no orphan strip between history and controls. */
+#playerControls>.stats-row{
+  grid-column:1/-1;margin:.4rem 0 .1rem;
+  border:1px solid var(--border);border-radius:12px;overflow:hidden;
+  background:color-mix(in srgb,var(--accent) 4%,var(--surface));
+}
+#playerControls>.stats-row .stat{padding:.5rem .2rem .44rem;min-width:0}
+#playerControls>.stats-row .stat-num{font-size:.98rem;line-height:1.25}
+#playerControls>.stats-row .stat-label{font-size:.56rem;letter-spacing:.07em;overflow-wrap:anywhere}
+@media(max-width:560px){
+  .stage-legend,.graph-legend{gap:.28rem .8rem;font-size:.62rem}
+  #playerControls>.stats-row .stat-num{font-size:.92rem}
+  #playerControls>.stats-row .stat-label{font-size:.52rem;letter-spacing:.05em}
+}

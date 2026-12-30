@@ -17,7 +17,7 @@ import { renderChallenges } from './challenges.js';
 import { renderLearn } from './learn.js';
 import { renderProgress } from './progress-page.js';
 import { CODE_EXTRA } from '../algorithms/code-extra.js';
-import { animateIn, preloadMotion } from '../core/motion.js?v=25';
+import { animateIn, preloadMotion } from '../core/motion.js?v=26';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -718,14 +718,14 @@ function renderGraph(step) {
   }
   $('#graphStage').innerHTML = `
     <svg class="graph-svg" viewBox="0 0 650 420" role="img" aria-label="${GRAPH_META[state.algo].name} graph"><rect class="g-bg" x="0" y="0" width="650" height="420"/>${edges}${nodes}</svg>
+    ${rows}
     <div class="graph-legend mono">
       <span><i class="dot current"></i>${t().legendCurrent}</span>
       <span><i class="dot visited"></i>${isWeighted() ? t().settledLabel.toLowerCase() : t().legendVisited}</span>
       <span><i class="dot frontier"></i>${t().legendFrontier}</span>
       <span><i class="dot unseen"></i>${t().legendUnseen}</span>
       ${isWeighted() ? `<span><i class="dot dest"></i>${t().legendDest}</span><span><i class="dot path"></i>${t().legendPath}</span>` : ''}
-    </div>
-    ${rows}`;
+    </div>`;
   renderBuilderHint();
 }
 
@@ -1521,7 +1521,7 @@ const router = createRouter({
       // Wait out the splash gate on first load so the entrance is seen.
       const gateDelay = document.documentElement.classList.contains('splash-gate') ? 1.02 : 0;
       const targets = page === 'lab'
-        ? section.querySelectorAll('.lab-picker, .stage-head, .stage, .stage-legend, .explain, .stats-row, .ctl-panel:not([hidden]), .code-card')
+        ? section.querySelectorAll('.lab-picker, .stage-head, .stage, .explain, .ctl-panel:not([hidden]), .code-card')
         : section.querySelectorAll(
           ':scope > .hero, :scope > .section-title, :scope > .section-sub, :scope > .how, '
           + ':scope > .page-head, :scope > .stats-row, :scope > .pg-grid > *, '
