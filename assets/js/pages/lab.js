@@ -1491,7 +1491,8 @@ const router = createRouter({
     const section = document.querySelector(`section[data-page="${page}"]`);
     if (section) {
       // Wait out the splash gate (every load) so the entrance is seen.
-      const gateDelay = document.documentElement.classList.contains('splash-gate') ? 1.42 : 0;
+      const gateDelay = document.documentElement.classList.contains('splash-gate')
+        ? Math.max(0, (2080 - performance.now()) / 1000) : 0;
       const targets = page === 'lab'
         ? section.querySelectorAll('.lab-picker, .stage-head, .stage, .explain, .ctl-panel:not([hidden]), .code-card')
         : section.querySelectorAll(
@@ -1534,7 +1535,11 @@ preloadMotion();
 (function splash() {
   const el = $('#splash');
   if (!el || reduced) { document.documentElement.classList.remove('splash-gate'); if (el) el.remove(); return; }
-  setTimeout(() => { el.classList.add('done'); setTimeout(() => { document.documentElement.classList.remove('splash-gate'); el.remove(); }, 390); }, 1080);
+  // Exit at a fixed point on the navigation timeline (bars land
+  // ~1.38s, hold, fade .45s) — not 1080ms after this module happens
+  // to execute, which made the splash flash/stretch unpredictably.
+  const wait = Math.max(0, 1620 - performance.now());
+  setTimeout(() => { el.classList.add('done'); setTimeout(() => { document.documentElement.classList.remove('splash-gate'); el.remove(); }, 460); }, wait);
 })();
 // Mini transport lives on <body>: fixed positioning inside the shell /
 // page sections breaks when entrance animations leave a transform on
