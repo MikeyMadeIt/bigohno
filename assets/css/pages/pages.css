@@ -933,3 +933,41 @@ html.splash-gate .bottom-nav,html.splash-gate .toast,html.splash-gate .mini-tran
 .brand-mark i:nth-child(4){height:20px;background:var(--bar-hi)}
 .brand-name{display:inline-flex;align-items:center;height:20px;line-height:1}
 .footer .brand-name{height:auto}
+
+/* ===== Nav3: loading gate that cannot leak + sakto page bottoms =====
+   Root cause of nav-over-splash: on reload in the same session the gate
+   class was not added (splash already seen) but the splash div still
+   animated opaque, and .bottom-nav (z-999) sat above it (z-200) with
+   Lucide icons not yet loaded. Now: splash renders ONLY while gated
+   (inline critical CSS in <head>), sits above everything, opaque. */
+.splash{z-index:10000;background-color:var(--bg)}
+html:not(.splash-gate) .splash{display:none!important}
+html.splash-gate .bottom-nav,html.splash-gate .toast,html.splash-gate .mini-transport{
+  display:none!important;opacity:0;visibility:hidden;pointer-events:none;animation:none}
+@media(max-width:991.98px){
+  /* Other pages end like Home: small gap above the floating bar,
+     not .page's 2.2rem stacked on the body pad. */
+  .page{padding-bottom:.7rem}
+  .lab-grid{padding-bottom:.7rem}
+  .how{padding-bottom:1rem}
+}
+/* Brand: text optically centered on the mark — same 24px box,
+   flex-centered, mark bars scaled to match. */
+.brand{align-items:center;gap:.55rem}
+.brand-mark{height:24px;align-items:flex-end}
+.brand-mark i:nth-child(1){height:9px}
+.brand-mark i:nth-child(2){height:14px}
+.brand-mark i:nth-child(3){height:19px}
+.brand-mark i:nth-child(4){height:24px}
+.brand-name{display:inline-flex;align-items:center;height:24px;line-height:1;font-size:1.18rem}
+.footer .brand-name{height:auto}
+/* "ohno" red: deep crimson alarm on the wordmark + tallest spike bar.
+   Petrol stays the working accent; swap red (#e0524d) stays brighter/
+   oranger so state colors never read as branding. Dark = deep red,
+   never light pink. */
+:root{--ohno:#b01e28}
+html[data-theme="dark"]{--ohno:#c92a33}
+.brand-name em,.splash-name em{color:var(--ohno)}
+.brand-mark i:nth-child(4){background:var(--ohno)}
+.splash-bars i:nth-child(7){background:var(--ohno)}
+.splash-line i{background:linear-gradient(90deg,var(--accent),var(--ohno))}

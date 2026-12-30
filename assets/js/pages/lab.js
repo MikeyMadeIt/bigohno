@@ -17,7 +17,7 @@ import { renderChallenges } from './challenges.js';
 import { renderLearn } from './learn.js';
 import { renderProgress } from './progress-page.js';
 import { CODE_EXTRA } from '../algorithms/code-extra.js';
-import { animateIn, preloadMotion } from '../core/motion.js?v=36';
+import { animateIn, preloadMotion } from '../core/motion.js?v=37';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -1524,7 +1524,7 @@ const router = createRouter({
     const section = document.querySelector(`section[data-page="${page}"]`);
     if (section) {
       // Wait out the splash gate on first load so the entrance is seen.
-      const gateDelay = document.documentElement.classList.contains('splash-gate') ? 1.02 : 0;
+      const gateDelay = document.documentElement.classList.contains('splash-gate') ? 1.42 : 0;
       const targets = page === 'lab'
         ? section.querySelectorAll('.lab-picker, .stage-head, .stage, .explain, .ctl-panel:not([hidden]), .code-card')
         : section.querySelectorAll(
@@ -1568,7 +1568,7 @@ preloadMotion();
   let seen = false;
   try { seen = sessionStorage.getItem('bigohno_splash') === '1'; sessionStorage.setItem('bigohno_splash', '1'); } catch (e) {}
   if (!el || reduced || seen) { document.documentElement.classList.remove('splash-gate'); if (el) el.remove(); return; }
-  setTimeout(() => { el.classList.add('done'); document.documentElement.classList.remove('splash-gate'); setTimeout(() => el.remove(), 400); }, 1080);
+  setTimeout(() => { el.classList.add('done'); setTimeout(() => { document.documentElement.classList.remove('splash-gate'); el.remove(); }, 390); }, 1080);
 })();
 // Mini transport lives on <body>: fixed positioning inside the shell /
 // page sections breaks when entrance animations leave a transform on

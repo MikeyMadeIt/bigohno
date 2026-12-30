@@ -9,7 +9,7 @@ export const config = { runtime: "edge" };
    cannot be used as a general image resizer.
 
    Design: the bars mark from assets/img/icon.svg on the
-   deep petrol — ascending bars into the amber spike. */
+   deep petrol — ascending bars into the crimson ohno spike. */
 
 const ALLOWED = [180, 192, 512];
 const BG = "#0b3d34";
@@ -21,7 +21,7 @@ const BARS = [
   [11, 38, 7, 14, "#1f8a70"],
   [23, 30, 7, 22, "#2a9d84"],
   [35, 22, 7, 30, "#5ec4ae"],
-  [47, 14, 7, 38, "#f5b921"],
+  [47, 14, 7, 38, "#d13a42"],
 ];
 
 function h(type, style, children) {

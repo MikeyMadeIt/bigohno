@@ -9,39 +9,60 @@
 <meta property="og:description" content="A visual laboratory for CS: sorting races, searching, data structures, BSTs, BFS, DFS, Dijkstra and A*. Play, step, scrub, predict, build your own graph.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://bigohno.vercel.app/">
-<meta property="og:image" content="https://bigohno.vercel.app/api/og?v=4">
+<meta property="og:image" content="https://bigohno.vercel.app/api/og?v=5">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="bigohno — See algorithms move">
 <meta name="twitter:description" content="A visual laboratory for CS: sorting races, searching, data structures, BSTs, BFS, DFS, Dijkstra and A*. Play, step, scrub, predict, build your own graph.">
-<meta name="twitter:image" content="https://bigohno.vercel.app/api/og?v=4">
+<meta name="twitter:image" content="https://bigohno.vercel.app/api/og?v=5">
 <meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="assets/img/icon.svg?v=2" type="image/svg+xml">
-<link rel="icon" href="/api/icon?size=192&v=2" sizes="192x192" type="image/png">
-<link rel="icon" href="/api/icon?size=512&v=2" sizes="512x512" type="image/png">
-<link rel="apple-touch-icon" href="/api/icon?size=180&v=2">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/base/base.css?v=36">
-<link rel="stylesheet" href="assets/css/layout/layout.css?v=36">
-<link rel="stylesheet" href="assets/css/components/components.css?v=36">
-<link rel="stylesheet" href="assets/css/pages/lab.css?v=36">
-<link rel="stylesheet" href="assets/css/pages/pages.css?v=36">
+<link rel="icon" href="assets/img/icon.svg?v=3" type="image/svg+xml">
+<link rel="icon" href="/api/icon?size=192&v=3" sizes="192x192" type="image/png">
+<link rel="icon" href="/api/icon?size=512&v=3" sizes="512x512" type="image/png">
+<link rel="apple-touch-icon" href="/api/icon?size=180&v=3">
+<style>
+  /* Critical loading gate — inline so first paint is already gated,
+     before any external CSS/JS arrives. Splash only exists while gated:
+     on reload (splash already seen) it never renders, so the bottom bar
+     can never sit on top of it. */
+  .splash{position:fixed;inset:0;z-index:10000;background:#ffffff}
+  html[data-theme="dark"] .splash{background:#000000}
+  html:not(.splash-gate) .splash{display:none!important}
+  html.splash-gate .shell{opacity:0}
+  html.splash-gate .bottom-nav,html.splash-gate .toast,html.splash-gate .mini-transport{display:none!important}
+</style>
 <script>
-  // Theme/lang before paint (no flash)
+  // Theme/lang/gate before paint (no flash). Runs before stylesheets.
   try {
     var t = localStorage.getItem('bigohno_theme') || localStorage.getItem('swapswap_theme') || localStorage.getItem('algolab_theme');
     if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     document.documentElement.dataset.theme = t;
-    if (!sessionStorage.getItem('bigohno_splash')) document.documentElement.classList.add('splash-gate');
+    var reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reducedMotion && !sessionStorage.getItem('bigohno_splash')) {
+      document.documentElement.classList.add('splash-gate');
+      // Failsafe independent of the module bundle / CDN scripts:
+      // if lab.js never loads, lift the gate anyway.
+      setTimeout(function () {
+        document.documentElement.classList.remove('splash-gate');
+        var s = document.getElementById('splash');
+        if (s) s.remove();
+      }, 2400);
+    }
     var l = localStorage.getItem('bigohno_lang') || localStorage.getItem('swapswap_lang') || localStorage.getItem('algolab_lang');
     document.documentElement.lang = (l === 'en' || l === 'tl') ? l : 'en';
   } catch (e) {}
 </script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/base/base.css?v=37">
+<link rel="stylesheet" href="assets/css/layout/layout.css?v=37">
+<link rel="stylesheet" href="assets/css/components/components.css?v=37">
+<link rel="stylesheet" href="assets/css/pages/lab.css?v=37">
+<link rel="stylesheet" href="assets/css/pages/pages.css?v=37">
 </head>
 <body data-page="home">
 <div class="splash" id="splash" aria-hidden="true">
@@ -517,6 +538,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
-<script type="module" src="assets/js/pages/lab.js?v=36"></script>
+<script type="module" src="assets/js/pages/lab.js?v=37"></script>
 </body>
 </html>

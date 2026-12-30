@@ -267,7 +267,7 @@ export default async function handler() {
           mark(54),
           h("div", { display: "flex", fontSize: 42, fontWeight: 700, letterSpacing: -1, color: LIGHT }, [
             "big",
-            h("span", { display: "flex", color: TEAL }, "ohno"),
+            h("span", { display: "flex", color: "#d13a42" }, "ohno"),
           ]),
         ]),
         h("div", {
