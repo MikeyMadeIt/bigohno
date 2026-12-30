@@ -22,16 +22,16 @@ export function preloadMotion() {
   return motionPromise;
 }
 
-function fallbackIn(elements, { y, stagger, duration }) {
+function fallbackIn(elements, { y, stagger, duration, delay = 0, scale = 0.985 }) {
   elements.forEach((el, i) => {
     el.animate(
       [
-        { opacity: 0, transform: `translateY(${y}px) scale(.985)` },
+        { opacity: 0, transform: `translateY(${y}px) scale(${scale})` },
         { opacity: 1, transform: 'translateY(0) scale(1)' },
       ],
       {
         duration: duration * 1000,
-        delay: i * stagger * 1000,
+        delay: (delay + i * stagger) * 1000,
         easing: 'cubic-bezier(.22,1,.36,1)',
         fill: 'backwards',
       },
@@ -41,22 +41,22 @@ function fallbackIn(elements, { y, stagger, duration }) {
 
 // Staggered fade/rise entrance. Safe to call before Motion has loaded:
 // first paint uses WAAPI immediately, later calls use Motion mini.
-export function animateIn(targets, { y = 10, stagger = 0.035, duration = 0.38 } = {}) {
+export function animateIn(targets, { y = 10, stagger = 0.035, duration = 0.38, delay = 0, scale = 0.985 } = {}) {
   if (reduced) return;
   const elements = [...targets].filter((el) => el && el.isConnected).slice(0, 24);
   if (!elements.length) return;
   if (!motionAnimate) {
     preloadMotion();
-    fallbackIn(elements, { y, stagger, duration });
+    fallbackIn(elements, { y, stagger, duration, delay, scale });
     return;
   }
   try {
     motionAnimate(
       elements,
-      { opacity: [0, 1], y: [y, 0], scale: [0.985, 1] },
-      { duration, delay: (i) => i * stagger, ease: [0.22, 1, 0.36, 1] },
+      { opacity: [0, 1], y: [y, 0], scale: [scale, 1] },
+      { duration, delay: (i) => delay + i * stagger, ease: [0.22, 1, 0.36, 1] },
     );
   } catch {
-    fallbackIn(elements, { y, stagger, duration });
+    fallbackIn(elements, { y, stagger, duration, delay, scale });
   }
 }

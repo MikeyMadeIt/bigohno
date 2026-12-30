@@ -238,3 +238,10 @@ body{padding-bottom:96px}
 /* Footer belongs to Home only; router toggles [hidden] per page. */
 .footer[hidden]{display:none !important}
 body:not([data-page="home"]) .footer{display:none !important}
+
+/* ===== Lab10: less dead space at page end ===== */
+.lab-grid{padding-bottom:.7rem}
+.keys-hint{margin-top:.55rem}
+body{padding-bottom:78px}
+@media(max-width:640px){.footer{padding-bottom:5.4rem}}
+@media(min-width:992px){body{padding-bottom:0}.lab-grid{padding-bottom:1rem}}

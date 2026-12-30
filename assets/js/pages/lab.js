@@ -15,7 +15,7 @@ import { renderChallenges } from './challenges.js';
 import { renderLearn } from './learn.js';
 import { renderProgress } from './progress-page.js';
 import { CODE_EXTRA } from '../algorithms/code-extra.js';
-import { animateIn, preloadMotion } from '../core/motion.js?v=20';
+import { animateIn, preloadMotion } from '../core/motion.js?v=21';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -34,10 +34,50 @@ const state = {
   graphStart: 'A', graphDest: 'G', graph: defaultGraph(),
   builder: { mode: 'run', pick: null },
   race: { a: 'bubble', b: 'quick', values: [], stepsA: [], stepsB: [], idx: 0, playing: false, timer: null },
+  explainLog: [],
   bst: { root: buildBST([50, 30, 70, 20, 40, 60, 80]), path: [], current: null, found: null,
          output: [], outputLabel: '', line: -1, timer: null, busy: false },
 };
 const t = () => STRINGS[state.lang];
+
+/* Step history: last ~4 explanations, current highlighted (not one big line). */
+function renderExplain(entries) {
+  const list = $('#explainHistory'); if (!list) return;
+  const key = entries.map(e => `${e.label}|${e.msg}`).join('\n');
+  if (list._key === key) return;
+  list._key = key;
+  list.replaceChildren(...entries.map((e, i) => {
+    const li = document.createElement('li');
+    li.className = 'explain-item' + (i === entries.length - 1 ? ' current' : '');
+    if (i === entries.length - 1) li.setAttribute('aria-current', 'step');
+    const badge = document.createElement('span');
+    badge.className = 'explain-step mono';
+    badge.textContent = e.label === '' || e.label == null ? '·' : e.label;
+    const msg = document.createElement('span');
+    msg.className = 'explain-msg'; msg.textContent = e.msg;
+    li.append(badge, msg);
+    return li;
+  }));
+}
+function setExplain(msg, label = '') {
+  if (!msg) { state.explainLog = []; renderExplain([]); return; }
+  const log = state.explainLog, last = log[log.length - 1];
+  if (last && last.msg === msg && String(last.label) === String(label)) return;
+  // Stepping/scrubbing backwards (race reset, replay) starts a fresh log.
+  if (typeof label === 'number' && last && typeof last.label === 'number' && label < last.label) log.length = 0;
+  log.push({ label, msg });
+  state.explainLog = log.slice(-4);
+  renderExplain(state.explainLog);
+}
+function clearExplain() { setExplain(''); }
+// Playback history is derived from the steps themselves, so scrubbing is exact.
+function renderStepExplain() {
+  const from = Math.max(0, state.step - 3);
+  const entries = state.steps.slice(from, state.step + 1)
+    .map((s, i) => ({ label: from + i, msg: s.msg[state.lang] || s.msg.en }));
+  state.explainLog = entries;
+  renderExplain(entries);
+}
 
 const GROUPS = {
   sorting: Object.keys(SORT_META),
@@ -75,7 +115,7 @@ function applyLang() {
   $$('[data-i18n-html]').forEach(el => { const v = t()[el.dataset.i18nHtml]; if (v) el.innerHTML = v; });
   ['#langEn','#langEnM'].forEach(id=>$(id)?.setAttribute('aria-pressed', state.lang === 'en'));
   ['#langTl','#langTlM'].forEach(id=>$(id)?.setAttribute('aria-pressed', state.lang === 'tl'));
-  buildPicker(); renderAll(false); refreshPages(); updateTitle();
+  state.explainLog = []; buildPicker(); renderAll(false); refreshPages(); updateTitle();
 }
 function applyTheme() {
   document.documentElement.dataset.theme = state.theme;
@@ -86,12 +126,6 @@ function applyTheme() {
 /* ---------- picker: searchable catalog, no horizontal hunting ---------- */
 const CAT_LABEL = { sorting: 'navSorting', race: 'navRace', searching: 'navSearching', structures: 'navStructures', graphs: 'navGraphs' };
 const CAT_DESC = { sorting: 'catDescSorting', searching: 'catDescSearching', structures: 'catDescStructures', graphs: 'catDescGraphs', race: 'catDescRace' };
-const LEVELS = {
-  bubble: 'levelStart', selection: 'levelStart', insertion: 'levelStart', linear: 'levelStart',
-  array: 'levelStart', stack: 'levelStart', queue: 'levelStart', race: 'levelStart',
-  merge: 'levelCore', binary: 'levelCore', linked: 'levelCore', hash: 'levelCore', bfs: 'levelCore', dfs: 'levelCore',
-  quick: 'levelAdvanced', heap: 'levelAdvanced', bst: 'levelAdvanced', dijkstra: 'levelAdvanced', astar: 'levelAdvanced',
-};
 const lastAlgo = {};
 let pickerQuery = '';
 
@@ -107,7 +141,7 @@ function pickerEntries() {
   return all.filter(({ group, id }) => {
     const m = pickerMeta(group, id);
     const haystack = [algoName(id, group), t()[CAT_LABEL[group]], t()[CAT_DESC[group]],
-      t()[LEVELS[id]], m?.avg, m?.best, m?.worst, id].join(' ').toLowerCase();
+      m?.avg, m?.best, m?.worst, id].join(' ').toLowerCase();
     return q.split(/\s+/).every((word) => haystack.includes(word));
   });
 }
@@ -147,7 +181,7 @@ function buildPicker({ animate = false } = {}) {
       aria-label="${algoName(id, group)}, ${t()[CAT_LABEL[group]]}, ${complexity}">
       <span class="algo-card-top"><strong>${algoName(id, group)}</strong><span class="algo-check" aria-hidden="true">✓</span></span>
       <span class="algo-card-meta">
-        <span>${searching ? t()[CAT_LABEL[group]] : t()[LEVELS[id]]}</span>
+        ${searching ? `<span>${t()[CAT_LABEL[group]]}</span>` : ''}
         ${wasVisited && !selected ? '<span class="algo-visited-dot" aria-hidden="true"></span>' : ''}
         <span class="pill-o">${complexity}</span>
       </span>
@@ -173,7 +207,7 @@ function buildPicker({ animate = false } = {}) {
 }
 function select(group, algo) {
   stop(); stopRace(); stopBst(); stopFx(); fxReset(); state.builder.pick = null;
-  state.group = group; state.algo = algo; state.quizAskedFor = -1; hideQuiz();
+  state.group = group; state.algo = algo; state.quizAskedFor = -1; hideQuiz(); state.explainLog = [];
   buildPicker({ animate: true });
   if (group === 'race') buildRace(!state.race.values.length);
   else if (group !== 'structures') rebuildSteps(true);
@@ -326,8 +360,7 @@ function renderStep() {
       return `<div class="cell ${cls}"><b>${v}</b><small>[${i}]</small></div>`;
     }).join('');
   }
-  const ex = $('#explain'), msg = s.msg[state.lang] || s.msg.en;
-  if (ex.textContent !== msg) { ex.textContent = msg; if (!reduced) { ex.classList.remove('explain-in'); void ex.offsetWidth; ex.classList.add('explain-in'); } }
+  renderStepExplain();
   syncMini();
   setStat($('#statCmp'), s.cmp);
   setStat($('#statSwp'), s.swp);
@@ -462,6 +495,9 @@ function tick() {
   state.timer = setTimeout(() => { state.step++; renderStep(); tick(); }, delay());
 }
 function showQuiz() {
+  const opts = $('#optionsGroup');
+  opts.classList.remove('collapsed');
+  opts.querySelector('.ctl-group-label')?.setAttribute('aria-expanded', 'true');
   $('#quizQ').textContent = t().quizQ;
   $('#quizYes').textContent = t().quizYes;
   $('#quizNo').textContent = t().quizNo;
@@ -555,23 +591,23 @@ function renderRace() {
       ? (tl ? `Tabla! Parehong ${totals[0]} steps.` : `Dead heat — both finished in ${totals[0]} steps.`)
       : (tl ? `${t().winner}: ${name(winner)} — ${totals[winner]} steps laban sa ${totals[1 - winner]}.`
             : `${t().winner}: ${name(winner)} — ${totals[winner]} steps vs ${totals[1 - winner]}.`);
-    $('#explain').textContent = tl
+    setExplain(tl
       ? `Parehong input, parehong orasan. ${name(0)}: ${totals[0]} steps. ${name(1)}: ${totals[1]} steps. I-shuffle at ulitin, o palitan ang matchup.`
-      : `Same input, same clock. ${name(0)}: ${totals[0]} steps. ${name(1)}: ${totals[1]} steps. Shuffle and run it back, or change the matchup.`;
+      : `Same input, same clock. ${name(0)}: ${totals[0]} steps. ${name(1)}: ${totals[1]} steps. Shuffle and run it back, or change the matchup.`, r.idx);
   } else if (done[0] || done[1]) {
     const first = done[0] ? 0 : 1;
     banner.hidden = false;
     banner.textContent = tl
       ? `${name(first)} ang unang natapos sa ${totals[first]} steps — tumatakbo pa ang ${name(1 - first)}…`
       : `${name(first)} finished first in ${totals[first]} steps — ${name(1 - first)} is still sorting…`;
-    $('#explain').textContent = banner.textContent;
+    setExplain(banner.textContent, r.idx);
   } else {
     banner.hidden = true;
-    $('#explain').textContent = r.idx === 0
+    setExplain(r.idx === 0
       ? (tl ? `Parehong values ang dalawa: [${r.values.join(', ')}]. Pindutin ang play — sabay silang gagalaw, isang step bawat tick.`
             : `Both sides get the exact same values: [${r.values.join(', ')}]. Press play — they move together, one step per tick.`)
       : (tl ? `Step ${r.idx}: ${name(0)} ${Math.round((r.idx / totals[0]) * 100)}% · ${name(1)} ${Math.round((r.idx / totals[1]) * 100)}%.`
-            : `Step ${r.idx}: ${name(0)} ${Math.round((r.idx / totals[0]) * 100)}% · ${name(1)} ${Math.round((r.idx / totals[1]) * 100)}%.`);
+            : `Step ${r.idx}: ${name(0)} ${Math.round((r.idx / totals[0]) * 100)}% · ${name(1)} ${Math.round((r.idx / totals[1]) * 100)}%.`), r.idx);
   }
 }
 
@@ -736,30 +772,30 @@ function renderStructure() {
 
   if (!arr.length) {
     box.innerHTML = `<p class="struct-empty">${kind === 'stack' ? t().emptyStack : kind === 'queue' ? t().emptyQueue : t().emptyList}</p>`;
-    $('#explain').textContent = '';
+    clearExplain();
     return;
   }
   if (kind === 'stack') {
     box.innerHTML = `<span class="struct-label">↑ ${t().top}</span><div class="stack-visual">${
       arr.map((v, i) => `<div class="stack-item${i === arr.length - 1 ? ' top' : ''}">${v}</div>`).join('')
     }</div><span class="struct-label">base</span>`;
-    $('#explain').textContent = state.lang === 'tl'
+    setExplain(state.lang === 'tl'
       ? `Stack: ${arr.length} item(s). Ang top ay ${arr[arr.length - 1]} — siya lang ang pwedeng i-pop.`
-      : `Stack: ${arr.length} item(s). Top is ${arr[arr.length - 1]} — only it can be popped.`;
+      : `Stack: ${arr.length} item(s). Top is ${arr[arr.length - 1]} — only it can be popped.`);
   } else if (kind === 'queue') {
     box.innerHTML = `<span class="struct-label">${t().front} →</span><div class="queue-visual">${
       arr.map((v, i) => `<div class="node${i === 0 ? ' head' : ''}">${v}<small>${i === 0 ? t().front : i === arr.length - 1 ? t().back : ''}</small></div>`).join('<span class="arrow">→</span>')
     }</div>`;
-    $('#explain').textContent = state.lang === 'tl'
+    setExplain(state.lang === 'tl'
       ? `Queue: ${arr.length} item(s). Si ${arr[0]} ang susunod na aalis (front).`
-      : `Queue: ${arr.length} item(s). ${arr[0]} leaves next (front).`;
+      : `Queue: ${arr.length} item(s). ${arr[0]} leaves next (front).`);
   } else {
     box.innerHTML = `<span class="struct-label">${t().head} →</span><div class="list-visual">${
       arr.map((v, i) => `<div class="node${i === 0 ? ' head' : ''}">${v}<small>${i === 0 ? t().head : 'node ' + i}</small></div>`).join('<span class="arrow">→</span>')
     }<span class="arrow">→</span><div class="node" style="border-style:dashed">${t().nullNode}</div></div>`;
-    $('#explain').textContent = state.lang === 'tl'
+    setExplain(state.lang === 'tl'
       ? `Linked list: ${arr.length} node(s). Bawat node ay tumuturo sa susunod; ang huli ay tumuturo sa null.`
-      : `Linked list: ${arr.length} node(s). Each node points to the next; the last points to null.`;
+      : `Linked list: ${arr.length} node(s). Each node points to the next; the last points to null.`);
   }
 }
 
@@ -767,8 +803,8 @@ function renderStructure() {
 function stopFx() { clearTimeout(state.fx.timer); state.fx.busy = false; }
 function fxMsg(en, tl) { state.fx.msg = { en, tl }; }
 function fxExplain(fallbackEn, fallbackTl) {
-  $('#explain').textContent = state.fx.msg ? state.fx.msg[state.lang]
-    : (state.lang === 'tl' ? fallbackTl : fallbackEn);
+  setExplain(state.fx.msg ? state.fx.msg[state.lang]
+    : (state.lang === 'tl' ? fallbackTl : fallbackEn));
 }
 // Play frames like bstFrames: each mutates fx/struct state, then re-renders.
 function fxFrames(frames, onDone) {
@@ -1059,7 +1095,7 @@ function renderBST() {
   const b = state.bst, box = $('#structure');
   if (!b.msg) bstMsg('Smaller goes left, bigger goes right. Insert, search, delete, or run a traversal.',
                       'Mas maliit sa kaliwa, mas malaki sa kanan. Mag-insert, mag-search, mag-delete, o mag-traversal.');
-  $('#explain').textContent = b.msg[state.lang];
+  setExplain(b.msg[state.lang]);
   if (!b.root) {
     box.innerHTML = `<p class="struct-empty">${state.lang === 'tl' ? 'Walang laman ang tree — mag-insert ng value (1–99).' : 'Empty tree — insert a value (1–99) to plant the root.'}</p>`;
     return;
@@ -1406,12 +1442,17 @@ const router = createRouter({
     if (page === 'lab') markVisited(`${state.group}:${state.algo}`);
     else if (pageRenderers[page]) pageRenderers[page](ctx);
     const section = document.querySelector(`section[data-page="${page}"]`);
-    if (section && page !== 'lab') {
-      animateIn(section.querySelectorAll(
-        ':scope > .page-head, :scope > .stats-row, :scope > .pg-grid > *, '
-        + ':scope > .challenge-grid > *, :scope > .learn-grid > *, '
-        + ':scope > .progress-block, :scope > .featured-grid > *, :scope > .category-grid > *',
-      ), { y: 12, stagger: 0.04, duration: 0.42 });
+    if (section) {
+      // Wait out the splash gate on first load so the entrance is seen.
+      const gateDelay = document.documentElement.classList.contains('splash-gate') ? 1.02 : 0;
+      const targets = page === 'lab'
+        ? section.querySelectorAll('.lab-picker, .stage-head, .stage, .stage-legend, .explain, .stats-row, .ctl-panel:not([hidden]), .code-card')
+        : section.querySelectorAll(
+          ':scope > .hero, :scope > .section-title, :scope > .section-sub, :scope > .how, '
+          + ':scope > .page-head, :scope > .stats-row, :scope > .pg-grid > *, '
+          + ':scope > .challenge-grid > *, :scope > .learn-grid > *, '
+          + ':scope > .progress-block, :scope > .featured-grid > *, :scope > .category-grid > *');
+      animateIn(targets, { y: 12, stagger: 0.045, duration: 0.46, delay: gateDelay });
     }
     updateTitle();
   },
@@ -1490,6 +1531,7 @@ if ('IntersectionObserver' in window) {
   ['#playerControls', '#raceControls'].forEach(sel => { const el = $(sel); if (el) io.observe(el); });
 }
 document.querySelectorAll('.ctl-group.accordion').forEach(g => {
+  g.classList.add('collapsed'); // default closed on mobile; desktop CSS forces open
   const label = g.querySelector('.ctl-group-label');
   const body = document.createElement('div'); body.className = 'ctl-group-body';
   const inner = document.createElement('div'); inner.className = 'ctl-group-body-inner';
@@ -1498,7 +1540,7 @@ document.querySelectorAll('.ctl-group.accordion').forEach(g => {
 });
 document.querySelectorAll('.ctl-group.accordion .ctl-group-label').forEach(label => {
   label.setAttribute('role', 'button'); label.setAttribute('tabindex', '0');
-  label.setAttribute('aria-expanded', 'true');
+  label.setAttribute('aria-expanded', 'false');
   const toggle = () => {
     if (window.innerWidth > 700) return;
     const g = label.closest('.ctl-group'), open = g.classList.toggle('collapsed') === false;

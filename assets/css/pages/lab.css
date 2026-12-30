@@ -521,3 +521,20 @@ input.range::-webkit-slider-thumb{transition:transform .18s cubic-bezier(.25,.8,
   .race-panel,.struct-panel{grid-template-columns:1fr 1fr}
   #structureOps{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
 }
+
+/* ===== Lab10: step-history log under legend (small, current highlighted) ===== */
+.explain{margin:.55rem 0 0;padding:0;min-height:0;font-size:.8rem}
+.explain-history{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.explain-item{display:flex;align-items:baseline;gap:.55rem;padding:.28rem .55rem;border-radius:9px;
+  font-size:.78rem;line-height:1.45;color:var(--muted);opacity:.62;
+  transition:opacity .25s ease,background .25s ease,color .25s ease}
+.explain-item.current{opacity:1;color:var(--ink);font-weight:600;
+  background:color-mix(in srgb,var(--accent) 9%,transparent);
+  animation:explain-in .3s ease}
+.explain-step{flex:0 0 auto;min-width:2.1em;text-align:center;font-size:.64rem;font-weight:700;
+  color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:.08rem .3rem;
+  font-variant-numeric:tabular-nums;background:var(--surface)}
+.explain-item.current .explain-step{color:#fff;background:var(--accent);border-color:var(--accent)}
+.explain-msg{min-width:0;overflow-wrap:anywhere}
+@media(max-width:560px){.explain-item{font-size:.74rem;padding:.24rem .45rem}}
+@media(prefers-reduced-motion:reduce){.explain-item{transition:none}.explain-item.current{animation:none}}
