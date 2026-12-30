@@ -58,10 +58,10 @@
   background:var(--code-bg); color:var(--code-ink); padding:.4rem 0}
 .CodeMirror-gutters{background:color-mix(in srgb, var(--code-bg) 85%, #fff); border-right:1px solid rgba(255,255,255,.12)}
 .CodeMirror-linenumber{color:#7d93ad}
-.cm-s-default .cm-keyword{color:#5eead4}
+.cm-s-default .cm-keyword{color:#a78bfa}
 .cm-s-default .cm-def,.cm-s-default .cm-variable-2{color:#d7e6f5}
 .cm-s-default .cm-number{color:#facc15}
-.cm-s-default .cm-string{color:#a3e635}
+.cm-s-default .cm-string{color:#f5b921}
 .cm-s-default .cm-comment{color:#7d93ad}
 .pg-message{border:1.5px dashed var(--accent); border-radius:var(--radius); padding:.8rem 1rem; margin:.8rem 0 0; background:color-mix(in srgb, var(--accent) 7%, var(--surface)); font-weight:600}
 .pg-summary{font-weight:700; margin:.9rem 0 .5rem}
@@ -132,3 +132,114 @@
 .cl1{top:38%}.cl0{top:56%}
 .curve-label{background:color-mix(in srgb,var(--surface) 85%,transparent);padding:.1rem .4rem;border-radius:999px;z-index:2}
 .cl2{top:.6rem;right:.7rem}.cl1{top:30%;right:.7rem}.cl0{top:48%;right:.7rem}
+
+/* ===== UI round 3: dot grid only, indigo-violet, small text, flat cards ===== */
+:root{--bg:#ffffff;--surface:#ffffff;--surface-2:#f5f5f7;--shadow:none}
+html[data-theme="dark"]{--bg:#000000;--surface:#0c0c0f;--surface-2:#141419;--shadow:none}
+body{background-color:var(--bg);background-image:radial-gradient(color-mix(in srgb,var(--ink) 10%,transparent) 1px,transparent 1.3px);background-size:24px 24px}
+body::before{content:none}
+.theme-bg,.hero-curves{display:none !important}
+/* small, sakto sa mata */
+body{font-size:14px}
+.brand-name{font-size:1.08rem}
+.side-tag{font-size:.68rem}
+.side-nav button,.side-cats button{font-size:.86rem;padding:.5rem .65rem;border-radius:10px}
+.hero{padding:2.4rem 0 1.3rem}
+@media(min-width:992px){.hero{padding:3rem 0 1.6rem}}
+.kicker{font-size:.66rem;letter-spacing:.16em}
+.hero h1{font-size:clamp(1.85rem,5vw,2.6rem);letter-spacing:-.025em}
+.hero-sub{font-size:.9rem;max-width:560px}
+.o-chip{font-size:.66rem;color:var(--muted) !important;background:var(--surface);box-shadow:none}
+.stat-card{padding:.85rem .5rem;border-radius:14px;box-shadow:none;background:var(--surface)}
+.stat-card .stat-num{font-size:1.35rem}
+.stat-card .stat-label{font-size:.74rem}
+.section-title{font-size:1.05rem;margin:1.6rem 0 .25rem}
+.section-sub{font-size:.86rem}
+.page{padding:1.3rem 0 2.2rem}
+.page-head h2{font-size:clamp(1.25rem,3.4vw,1.55rem)}
+.page-sub{font-size:.88rem}
+.start-copy h3,.feature-card h3,.category-card h3,.learn-card h3,.achievement h3,.challenge-card h3{font-size:.92rem}
+.start-copy p,.feature-card p,.learn-card p,.achievement p,.challenge-card p{font-size:.85rem}
+.how h2{font-size:1.25rem}
+.how article{padding:1rem 0}
+.how h3{font-size:.95rem}
+.how p{font-size:.88rem}
+.how-num{color:var(--accent);font-size:.82rem}
+.footer{padding:1.9rem 0 1.2rem;background:var(--bg)}
+.footer .brand-name{font-size:1.35rem}
+.footer-tag{font-size:.95rem}
+.footer-desc{font-size:.88rem}
+.footer-col button,.footer-col a{font-size:.88rem;padding:.2rem 0}
+.footer-bottom{font-size:.84rem}
+.stage-head h2{font-size:1.2rem}
+.algo-desc{font-size:.87rem}
+.explain{font-size:.9rem}
+.code{font-size:.78rem}
+.quiz-q{font-size:.95rem}
+/* flat cards: thin border, no shadow, gentle hover */
+.feature-card,.category-card,.learn-card,.challenge-card,.achievement,.start-row,.stage-card,.picker,.stat-card{
+  box-shadow:none;border:1px solid var(--border);border-radius:14px;background:var(--surface);
+  transition:border-color .18s ease,transform .18s ease,background .18s ease}
+.feature-card:hover,.category-card:hover,.learn-card:hover,.start-row:hover,.achievement:hover{
+  border-color:color-mix(in srgb,var(--accent) 45%,var(--border));transform:translateY(-1px)}
+.stage{background-color:var(--surface-2);background-image:radial-gradient(color-mix(in srgb,var(--ink) 10%,transparent) 1px,transparent 1.3px);background-size:22px 22px;border-radius:14px}
+.bottom-nav{box-shadow:none}
+.toast{box-shadow:none;font-size:.86rem}
+.quiz-box,.pg-message{border-width:1px}
+/* accent buttons: white text both themes */
+.chip-btn.primary,.t-btn.play,.start-go,.lang-toggle button[aria-pressed="true"],.stack-item{color:var(--on-accent)}
+html[data-theme="dark"] .chip-btn.primary,html[data-theme="dark"] .t-btn.play,html[data-theme="dark"] .start-go,
+html[data-theme="dark"] .lang-toggle button[aria-pressed="true"],html[data-theme="dark"] .stack-item{color:#fff}
+.stack-item.top{background:var(--lime);color:#fff}
+.race-badge{background:var(--accent);color:#fff}
+.race-banner{background:color-mix(in srgb,var(--accent) 9%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 45%,var(--border));font-size:.92rem}
+.race-side.winner{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 28%,transparent)}
+.race-side.winner .race-progress i{background:var(--accent)}
+.brand-mark i:nth-child(2){background:var(--lime)}
+.brand-mark i:nth-child(4){background:var(--bar-hi)}
+.top-curves b{color:var(--accent-strong)}
+/* Lucide consistency */
+svg.lucide{stroke-width:1.9;flex:0 0 auto}
+.side-nav button svg,.side-cats button svg{width:17px;height:17px}
+.bottom-nav button svg{width:19px;height:19px}
+.pick-btn svg{width:15px;height:15px}
+.chip-btn svg{width:15px;height:15px}
+.feature-icon{width:36px;height:36px;border-radius:10px}
+.feature-icon svg{width:18px;height:18px}
+.learn-head h3 svg{width:16px;height:16px}
+.icon-btn{width:38px;height:38px}
+.icon-btn svg{width:17px;height:17px}
+.start-go{width:38px;height:38px}
+.start-go svg{width:17px;height:17px}
+/* animations: page in, staggered cards, micro-interactions */
+@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+[data-page]:not([hidden]){animation:pageIn .32s cubic-bezier(.2,.7,.2,1) both}
+@keyframes cardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.featured-grid>*,.category-grid>*,.learn-grid>*,.achievements-grid>*,.hero-stats>*{animation:cardIn .45s cubic-bezier(.2,.7,.2,1) both}
+.featured-grid>*:nth-child(2),.category-grid>*:nth-child(2),.learn-grid>*:nth-child(2),.hero-stats>*:nth-child(2){animation-delay:.06s}
+.featured-grid>*:nth-child(3),.category-grid>*:nth-child(3),.learn-grid>*:nth-child(3),.hero-stats>*:nth-child(3){animation-delay:.12s}
+.featured-grid>*:nth-child(4),.category-grid>*:nth-child(4),.learn-grid>*:nth-child(4),.hero-stats>*:nth-child(4){animation-delay:.18s}
+.learn-grid>*:nth-child(n+5){animation-delay:.22s}
+button{transition:background .16s ease,color .16s ease,border-color .16s ease,transform .16s ease}
+.chip-btn:active,.pick-btn:active,.t-btn:active,.algo-chip:active,.filter-chip:active{transform:scale(.97)}
+.bar{transition:height .3s cubic-bezier(.2,.7,.2,1),background .18s ease}
+.cell,.node,.chip{transition:transform .2s ease,background .2s ease,border-color .2s ease,opacity .2s ease}
+.side-nav button.active,.bottom-nav button.active,.pick-btn[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.pick-btn[aria-pressed="true"] svg{color:#fff}
+/* loading splash polish */
+.splash{background-color:var(--bg);background-image:radial-gradient(color-mix(in srgb,var(--ink) 10%,transparent) 1px,transparent 1.3px);background-size:24px 24px;gap:.65rem;animation:splash-out .3s ease .8s forwards}
+.splash-bars{height:48px;gap:5px}
+.splash-bars i{width:11px;border-radius:4px 4px 2px 2px;background:var(--bar)}
+.splash-bars i:nth-child(1){height:26px}
+.splash-bars i:nth-child(2){height:42px;background:var(--bar-hi)}
+.splash-bars i:nth-child(3){height:19px;background:var(--lime)}
+.splash-bars i:nth-child(4){height:48px;background:var(--accent)}
+.splash-bars i:nth-child(5){height:34px;background:var(--bar-swap)}
+.splash-name{font-size:1.3rem}
+.splash-line{display:block;width:120px;height:2px;border-radius:2px;background:var(--surface-2);overflow:hidden}
+.splash-line i{display:block;height:100%;width:40%;border-radius:2px;background:var(--accent);animation:splashLine .75s ease-in-out infinite alternate}
+@keyframes splashLine{from{transform:translateX(-10px)}to{transform:translateX(82px)}}
+.splash-tag{margin:0;color:var(--muted);font-size:.68rem;letter-spacing:.14em}
+@media (prefers-reduced-motion: reduce){
+  [data-page]:not([hidden]),.featured-grid>*,.category-grid>*,.learn-grid>*,.achievements-grid>*,.hero-stats>*{animation:none}
+}

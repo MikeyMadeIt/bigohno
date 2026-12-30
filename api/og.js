@@ -9,14 +9,14 @@ export const config = { runtime: "edge" };
    panel caught mid-swap — two bars lifted, tilted toward
    each other, swap arrows overhead; left is the promise. */
 
-const INK = "#0b1626"; // blueprint navy
-const PANEL = "#10233c"; // raised panel navy
-const TEAL = "#2dd4bf";
-const LIME = "#a3e635";
-const YELLOW = "#f2b705";
-const LIGHT = "#eaf2fb";
+const INK = "#101014"; // blueprint navy
+const PANEL = "#1a1a22"; // raised panel navy
+const TEAL = "#8b7cf6";
+const LIME = "#a78bfa";
+const YELLOW = "#f5b921";
+const LIGHT = "#f5f5f7";
 const MUTED = "rgba(234,242,251,0.68)";
-const BAR_IDLE = "#2c4a73"; // unsorted bars
+const BAR_IDLE = "#4b5266"; // unsorted bars
 const GRID = "rgba(45,212,191,0.07)";
 
 function h(type, style, children) {

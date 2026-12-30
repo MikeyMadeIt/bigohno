@@ -12,16 +12,16 @@ export const config = { runtime: "edge" };
    ink-navy blueprint — teal, lime, yellow, light. */
 
 const ALLOWED = [180, 192, 512];
-const BG = "#0b1626";
+const BG = "#101014";
 const GRID = "rgba(45,212,191,0.08)";
 
 /* Bars in a 64 unit square (matches icon.svg exactly):
    x, y, width, height, color. */
 const BARS = [
-  [12, 38, 7, 14, "#2dd4bf"],
-  [23, 24, 7, 28, "#a3e635"],
-  [34, 32, 7, 20, "#f2b705"],
-  [45, 14, 7, 38, "#eaf2fb"],
+  [12, 38, 7, 14, "#8b7cf6"],
+  [23, 24, 7, 28, "#a78bfa"],
+  [34, 32, 7, 20, "#f5b921"],
+  [45, 14, 7, 38, "#f5f5f7"],
 ];
 
 function h(type, style, children) {

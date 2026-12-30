@@ -1192,7 +1192,7 @@ function goLab(group, algo, { predict = false } = {}) {
   let seen = false;
   try { seen = sessionStorage.getItem('bigohno_splash') === '1'; sessionStorage.setItem('bigohno_splash', '1'); } catch (e) {}
   if (!el || reduced || seen) { if (el) el.remove(); return; }
-  setTimeout(() => { el.classList.add('done'); setTimeout(() => el.remove(), 400); }, 900);
+  setTimeout(() => { el.classList.add('done'); setTimeout(() => el.remove(), 400); }, 760);
 })();
 // Populate race / graph selects.
 for (const sel of ['#raceA', '#raceB']) {

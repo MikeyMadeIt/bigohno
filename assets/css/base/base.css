@@ -1,18 +1,20 @@
-/* bigohno base — blueprint lab identity: ink navy + electric teal + signal lime */
+/* bigohno base — clean lab identity: pure white/black, indigo-violet accent, dot grid only */
 :root{
-  --bg:#f4f7fb; --surface:#ffffff; --surface-2:#eaf0f7; --ink:#0b1626; --muted:#52637a;
-  --border:rgba(11,22,38,.13); --accent:#0e7c86; --accent-strong:#0a5f67; --lime:#8fce00;
-  --bar:#33506e; --bar-hi:#f2b705; --bar-swap:#e4572e; --bar-done:#17a398;
-  --code-bg:#0b1626; --code-ink:#d7e6f5; --code-hi:rgba(143,206,0,.22);
-  --shadow:0 10px 30px rgba(11,22,38,.08);
-  --radius:16px;
+  --bg:#ffffff; --surface:#ffffff; --surface-2:#f5f5f7; --ink:#17171c; --muted:#62626e;
+  --border:rgba(23,23,28,.11); --accent:#5a48d7; --accent-strong:#4636b8; --lime:#8b7cf6;
+  --on-accent:#ffffff;
+  --bar:#5b6478; --bar-hi:#e8a100; --bar-swap:#e0524d; --bar-done:#1f9d74;
+  --code-bg:#17171f; --code-ink:#e6e6f0; --code-hi:rgba(139,124,246,.28);
+  --shadow:none;
+  --radius:14px;
 }
 html[data-theme="dark"]{
-  --bg:#05090f; --surface:#0b1420; --surface-2:#101d2e; --ink:#eaf2fb; --muted:#93a7bf;
-  --border:rgba(234,242,251,.15); --accent:#2dd4bf; --accent-strong:#5eead4; --lime:#a3e635;
-  --bar:#7fa6c9; --bar-hi:#facc15; --bar-swap:#fb7185; --bar-done:#2dd4bf;
-  --code-bg:#03070c; --code-ink:#d7e6f5; --code-hi:rgba(163,230,53,.2);
-  --shadow:0 10px 30px rgba(0,0,0,.45);
+  --bg:#000000; --surface:#0c0c0f; --surface-2:#141419; --ink:#f5f5f7; --muted:#a1a1aa;
+  --border:rgba(255,255,255,.14); --accent:#7c6cf0; --accent-strong:#b3a6ff; --lime:#a78bfa;
+  --on-accent:#ffffff;
+  --bar:#9aa3b8; --bar-hi:#f5b921; --bar-swap:#f0716b; --bar-done:#34c48d;
+  --code-bg:#0c0c11; --code-ink:#e6e6f0; --code-hi:rgba(167,139,250,.30);
+  --shadow:none;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -20,17 +22,10 @@ html,body{overflow-x:clip}
 body{
   margin:0; background:var(--bg); color:var(--ink);
   font-family:'Poppins',system-ui,-apple-system,'Segoe UI',sans-serif;
-  font-size:15px; line-height:1.55;
-  background-image:
-    linear-gradient(var(--border) 1px, transparent 1px),
-    linear-gradient(90deg, var(--border) 1px, transparent 1px);
-  background-size:44px 44px;
+  font-size:14px; line-height:1.55;
+  background-image:radial-gradient(color-mix(in srgb,var(--ink) 11%,transparent) 1px,transparent 1.3px);
+  background-size:24px 24px;
   background-position:center top;
-}
-body::before{ /* soften grid so it reads as blueprint paper, not graph paper */
-  content:""; position:fixed; inset:0; pointer-events:none; z-index:-1;
-  background:radial-gradient(900px 500px at 50% -10%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 65%),
-             linear-gradient(var(--bg), color-mix(in srgb, var(--bg) 55%, transparent) 220px, var(--bg) 75%);
 }
 .mono{font-family:'JetBrains Mono',ui-monospace,monospace}
 h1,h2,h3{line-height:1.15; margin:0}
