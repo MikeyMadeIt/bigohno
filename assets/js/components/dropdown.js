@@ -96,7 +96,7 @@ export function enhanceSelect(select) {
 
   function position() {
     const r = btn.getBoundingClientRect();
-    const bottomReserve = window.innerWidth <= 991 ? 84 : 12; // mobile bottom nav
+    const bottomReserve = window.innerWidth <= 959 ? 84 : 12; // mobile bottom nav
     const spaceBelow = window.innerHeight - r.bottom - bottomReserve;
     const spaceAbove = r.top - 12;
     menu.style.left = `${Math.max(8, Math.min(r.left, window.innerWidth - r.width - 8))}px`;

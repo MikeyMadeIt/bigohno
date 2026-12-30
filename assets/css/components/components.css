@@ -3,7 +3,7 @@
 .picker-group h2{font-family:'JetBrains Mono',monospace; font-size:var(--fs-caption); letter-spacing:var(--ls-kicker); text-transform:uppercase; color:var(--muted); margin-bottom:.45rem}
 .picker-list{display:flex; gap:.45rem; overflow-x:auto; padding-bottom:.25rem; scrollbar-width:none}
 .picker-list::-webkit-scrollbar{display:none}
-@media (min-width:992px){
+@media (min-width:960px){
   .picker{position:sticky; top:76px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:1rem; box-shadow:var(--shadow)}
   .picker-list{flex-direction:column; overflow:visible; padding:0}
 }
@@ -314,7 +314,7 @@ input.range:active::-webkit-slider-thumb{transform:scale(1.28)}
 .mini-bar{flex:1;height:6px;border-radius:999px;background:color-mix(in srgb,var(--ink) 13%,transparent);overflow:hidden}
 .mini-bar i{display:block;height:100%;width:0;border-radius:999px;background:var(--accent);transition:width .3s ease}
 .mini-pct{font-size:var(--fs-caption);font-weight:var(--fw-bold);color:var(--accent-strong);min-width:4ch;text-align:right}
-@media(min-width:992px){.mini-transport{bottom:22px}}
+@media(min-width:960px){.mini-transport{bottom:22px}}
 @media(prefers-reduced-motion:reduce){.t-btn.play.is-playing{animation:none}.mini-transport{transition:none}}
 
 /* ===== Picker catalog: search + category tabs + visible algorithm grid ===== */

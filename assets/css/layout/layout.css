@@ -17,7 +17,7 @@
 .top-links button{padding:.45rem .8rem; border-radius:999px; font-weight:var(--fw-semibold); font-size:var(--fs-body); color:var(--muted)}
 .top-links button:hover{color:var(--ink); background:var(--surface-2)}
 .top-actions{display:flex; align-items:center; gap:.5rem; margin-left:auto}
-@media (min-width:992px){.top-actions{margin-left:0}}
+@media (min-width:960px){.top-actions{margin-left:0}}
 .lang-toggle{display:flex; border:1px solid var(--border); border-radius:999px; padding:3px; background:var(--surface); height:40px; align-items:center}
 .lang-toggle button{border-radius:999px; padding:.28rem .7rem; font-size:var(--fs-label); font-weight:var(--fw-bold); color:var(--muted); height:32px}
 .lang-toggle button[aria-pressed="true"]{background:var(--accent); color:#fff}
@@ -31,7 +31,7 @@ html[data-theme="dark"] .lang-toggle button[aria-pressed="true"]{color:#04201d}
 .hero-sub{max-width:640px; margin:.8rem auto 0; color:var(--muted); font-size:var(--fs-lead)}
 
 .lab-grid{display:grid; gap:1rem; align-items:start; padding-bottom:2rem}
-@media (min-width:992px){.lab-grid{grid-template-columns:230px 1fr}}
+@media (min-width:960px){.lab-grid{grid-template-columns:230px 1fr}}
 
 .how{padding:1rem 0 2.6rem}
 .how h2{font-size:var(--fs-h2); font-weight:var(--fw-bold); margin-bottom:1rem}
@@ -81,11 +81,10 @@ html[data-theme="dark"] .theme-bg .skyline rect{opacity:.10}
 .bottom-nav button svg{width:18px;height:18px}
 .bottom-nav button.active{background:var(--ink);color:var(--bg)}
 body{padding-bottom:84px}
-/* Desktop shell only for real pointer devices: a phone in Chrome
-   "Desktop site" mode reports a ~980px+ layout viewport but stays
-   touch (hover:none/pointer:coarse) — it must keep the mobile
-   topbar + bottom nav instead of the sidebar shell. */
-@media(min-width:992px) and (hover:hover) and (pointer:fine){
+/* Responsive by WIDTH only (mobile <768, tablet 768-959, desktop
+   >=960 (covers Chrome Desktop-site ~980px viewport)): Chrome "Desktop site" on a phone reports a desktop-width
+   layout viewport and must get the real desktop sidebar shell. */
+@media(min-width:960px){
   body{padding-bottom:0}
   .bottom-nav,.mobile-brand,.mobile-actions{display:none}
   .top-curves{margin-left:auto}
@@ -104,7 +103,7 @@ body{padding-bottom:84px}
 }
 /* hero */
 .hero{display:grid;gap:1.4rem;text-align:left;padding:2rem 0 1.2rem;align-items:center}
-@media(min-width:992px){.hero{grid-template-columns:1.15fr .85fr;padding:2.6rem 0 1.6rem}}
+@media(min-width:960px){.hero{grid-template-columns:1.15fr .85fr;padding:2.6rem 0 1.6rem}}
 .hero-sub{margin:.8rem 0 0}
 .hero-stats{display:flex;flex-wrap:wrap;gap:.6rem 1.6rem;margin-top:1.3rem;padding-top:1rem;border-top:1px solid var(--border)}
 .hero-stat{display:flex;align-items:baseline;gap:.45rem}
@@ -129,7 +128,7 @@ body{padding-bottom:84px}
 .hero-viz-cap{position:relative;color:var(--muted);font-size:var(--fs-caption);margin:.55rem 0 0}
 /* compact start rows */
 .featured-grid{grid-template-columns:1fr;gap:.55rem}
-@media(min-width:992px){.featured-grid{grid-template-columns:1fr 1fr}}
+@media(min-width:960px){.featured-grid{grid-template-columns:1fr 1fr}}
 .start-row{display:flex;align-items:center;gap:.85rem;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:.8rem .9rem;box-shadow:var(--shadow);min-width:0}
 .start-copy{flex:1;min-width:0}
 .start-copy h3{font-size:var(--fs-lead)}
@@ -170,7 +169,7 @@ body{
 .theme-bg .c2{opacity:.10}.theme-bg .c1{opacity:.12}.theme-bg .c0{opacity:.10}
 /* centered hero, no bars */
 .hero{display:block;position:relative;text-align:center;padding:3rem 0 1.6rem;overflow:hidden}
-@media(min-width:992px){.hero{padding:4rem 0 2rem}}
+@media(min-width:960px){.hero{padding:4rem 0 2rem}}
 .hero-copy{position:relative;z-index:2;max-width:720px;margin-inline:auto}
 .hero h1{font-size:var(--fs-display)}
 .hero-sub{margin:.9rem auto 0;max-width:600px}
@@ -198,7 +197,8 @@ body{
 .stat-card .stat-num{font-size:var(--fs-h2);font-weight:var(--fw-extra);line-height:var(--lh-tight)}
 .stat-card .stat-label{color:var(--muted);font-size:var(--fs-sm)}
 /* how: proofuni numbered rows */
-.how{max-width:860px;margin-inline:auto}
+/* How spans the full content measure, left-aligned like Start here */
+.how{max-width:none;margin-inline:0}
 .how h2{font-size:var(--fs-title);font-weight:var(--fw-extra);letter-spacing:var(--ls-title)}
 .how-grid{display:block}
 .how article{display:grid;grid-template-columns:52px 1fr;gap:1rem;padding:1.15rem 0;border-top:1px solid var(--border)}
@@ -224,7 +224,7 @@ body{
 .bottom-nav button{flex:1 1 0;min-width:0;padding:.5rem .1rem;font-size:var(--fs-micro);gap:2px;border-radius:14px}
 .bottom-nav button svg{width:20px;height:20px}
 body{padding-bottom:96px}
-@media(min-width:992px){body{padding-bottom:0}}
+@media(min-width:960px){body{padding-bottom:0}}
 /* circular theme view transition */
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 ::view-transition-old(root){z-index:1}
@@ -248,4 +248,4 @@ body:not([data-page="home"]) .footer{display:none !important}
 .keys-hint{margin-top:.55rem}
 body{padding-bottom:78px}
 @media(max-width:640px){.footer{padding-bottom:5.4rem}}
-@media(min-width:992px){body{padding-bottom:0}.lab-grid{padding-bottom:1rem}}
+@media(min-width:960px){body{padding-bottom:0}.lab-grid{padding-bottom:1rem}}

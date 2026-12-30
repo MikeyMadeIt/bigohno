@@ -66,7 +66,7 @@ a{color:var(--accent-strong)}
 /* Own container/utilities so layout never depends on the Bootstrap CDN */
 .container-xl{width:100%; max-width:1240px; margin-inline:auto; padding-inline:1rem}
 [hidden]{display:none !important}
-@media (max-width:991.98px){.d-none.d-lg-flex{display:none !important}}
+@media (max-width:959.98px){.d-none.d-lg-flex{display:none !important}}
 
 /* VSCode-style code tokens: light = white editor, dark = black editor */
 :root{
