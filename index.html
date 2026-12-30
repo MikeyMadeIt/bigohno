@@ -26,11 +26,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/base/base.css?v=27">
-<link rel="stylesheet" href="assets/css/layout/layout.css?v=27">
-<link rel="stylesheet" href="assets/css/components/components.css?v=27">
-<link rel="stylesheet" href="assets/css/pages/lab.css?v=27">
-<link rel="stylesheet" href="assets/css/pages/pages.css?v=27">
+<link rel="stylesheet" href="assets/css/base/base.css?v=28">
+<link rel="stylesheet" href="assets/css/layout/layout.css?v=28">
+<link rel="stylesheet" href="assets/css/components/components.css?v=28">
+<link rel="stylesheet" href="assets/css/pages/lab.css?v=28">
+<link rel="stylesheet" href="assets/css/pages/pages.css?v=28">
 <script>
   // Theme/lang before paint (no flash)
   try {
@@ -352,37 +352,55 @@
       <p class="page-sub" data-i18n="pgSub">Write your own sort or search in JavaScript and run it against real test cases — safely, in a sandbox worker.</p>
     </div>
     <div class="pg-grid">
-      <div>
-        <div class="controls-row">
-          <label class="ctl"><span data-i18n="pgMode">Mode</span>
-            <select id="pgMode" aria-label="Playground mode">
-              <option value="sort" data-i18n="pgSortMode">sort(a)</option>
-              <option value="search" data-i18n="pgSearchMode">search(a, target)</option>
-            </select>
-          </label>
-          <button type="button" class="chip-btn primary" id="pgRun" data-i18n="pgRun">Run tests</button>
-          <button type="button" class="chip-btn" id="pgReset" data-i18n="pgResetCode">Reset template</button>
+      <div class="pg-main">
+        <div class="pg-mode" role="tablist" aria-label="Playground mode">
+          <button type="button" role="tab" id="pgModeSort" class="pg-mode-btn active" aria-selected="true">
+            <span class="mono pg-mode-fn">sort(a)</span>
+            <span class="pg-mode-sub" data-i18n="pgSortSub">Sort the array ascending</span>
+          </button>
+          <button type="button" role="tab" id="pgModeSearch" class="pg-mode-btn" aria-selected="false">
+            <span class="mono pg-mode-fn">search(a, target)</span>
+            <span class="pg-mode-sub" data-i18n="pgSearchSub">Return the index, or -1</span>
+          </button>
         </div>
-        <p class="pg-message" id="pgEditorNote" hidden></p>
+        <div class="pg-editor-card">
+          <div class="pg-editor-head">
+            <span class="pg-file mono"><span class="pg-dot" aria-hidden="true"></span><span id="pgFileName">sort.js</span></span>
+            <span class="pg-lang-pill mono">JavaScript</span>
+            <span class="pg-tools">
+              <button type="button" class="pg-tool" id="pgFormat" data-i18n-title="pgFormat" title="Format code" aria-label="Format code"><i data-lucide="wand-sparkles"></i></button>
+              <button type="button" class="pg-tool" id="pgCopy" data-i18n-title="pgCopy" title="Copy code" aria-label="Copy code"><i data-lucide="copy"></i></button>
+              <button type="button" class="pg-tool" id="pgFontDown" title="A−" aria-label="Smaller code font"><i data-lucide="a-arrow-down"></i></button>
+              <button type="button" class="pg-tool" id="pgFontUp" title="A+" aria-label="Larger code font"><i data-lucide="a-arrow-up"></i></button>
+              <button type="button" class="pg-tool" id="pgReset" data-i18n-title="pgResetCode" title="Reset template" aria-label="Reset template"><i data-lucide="rotate-ccw"></i></button>
+            </span>
+          </div>
+          <p class="pg-message" id="pgEditorNote" hidden></p>
+          <textarea class="pg-editor mono" id="pgCode" spellcheck="false" aria-label="Your JavaScript code"></textarea>
+          <div class="pg-runbar">
+            <button type="button" class="chip-btn primary pg-run" id="pgRun"><i data-lucide="play"></i><span data-i18n="pgRun">Run tests</span></button>
+            <span class="pg-hint mono" data-i18n="pgRunHint">Ctrl/⌘ + Enter to run</span>
+          </div>
+        </div>
         <p class="pg-template-note" data-i18n="pgTemplateNote">The template is a complete working example — edit it, break it, make it yours.</p>
-        <textarea class="pg-editor mono" id="pgCode" spellcheck="false" aria-label="Your JavaScript code"></textarea>
         <div id="pgResults" aria-live="polite"></div>
       </div>
-      <div class="challenge-card">
+      <div class="challenge-card pg-tester">
         <h3 data-i18n="pgTesterTitle">Custom-input tester</h3>
         <p data-i18n="pgTesterSub">Type your own values and run a built-in algorithm on them instantly.</p>
-        <label class="ctl grow pg-field"><span data-i18n="pgValues">Values</span>
-          <input type="text" id="pgValues" inputmode="numeric" value="42, 7, 19, 73, 5" aria-label="Values, comma separated">
+        <label class="ctl grow pg-field"><span><b class="pg-step-num">1</b> <span data-i18n="pgValues">Values</span></span>
+          <span class="pg-values-row">
+            <input type="text" id="pgValues" inputmode="numeric" value="42, 7, 19, 73, 5" aria-label="Values, comma separated">
+            <button type="button" class="pg-tool pg-dice" id="pgRandom" data-i18n-title="pgRandom" title="Random values" aria-label="Random values"><i data-lucide="dices"></i></button>
+          </span>
         </label>
-        <label class="ctl grow pg-field"><span data-i18n="pgAlgo">Algorithm</span>
+        <label class="ctl grow pg-field"><span><b class="pg-step-num">2</b> <span data-i18n="pgAlgo">Algorithm</span></span>
           <select id="pgAlgo" aria-label="Built-in algorithm"></select>
         </label>
         <label class="ctl pg-field" id="pgTargetCtl" hidden><span data-i18n="target">Target</span>
           <input type="number" id="pgTarget" value="19" aria-label="Search target">
         </label>
-        <div class="card-actions">
-          <button type="button" class="chip-btn primary" id="pgTesterRun" data-i18n="pgRunBuiltin">Run algorithm</button>
-        </div>
+        <button type="button" class="chip-btn primary pg-tester-run" id="pgTesterRun"><i data-lucide="play"></i><span data-i18n="pgRunBuiltin">Run algorithm</span></button>
         <div id="pgTesterOut" aria-live="polite"></div>
       </div>
     </div>
@@ -491,6 +509,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
-<script type="module" src="assets/js/pages/lab.js?v=27"></script>
+<script type="module" src="assets/js/pages/lab.js?v=28"></script>
 </body>
 </html>

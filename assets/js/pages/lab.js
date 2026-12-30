@@ -119,6 +119,7 @@ function applyLang() {
   document.documentElement.lang = state.lang;
   $$('[data-i18n]').forEach(el => { const v = t()[el.dataset.i18n]; if (v) el.textContent = v; });
   $$('[data-i18n-html]').forEach(el => { const v = t()[el.dataset.i18nHtml]; if (v) el.innerHTML = v; });
+  $$('[data-i18n-title]').forEach(el => { const v = t()[el.dataset.i18nTitle]; if (v) { el.title = v; el.setAttribute('aria-label', v); } });
   ['#langEn','#langEnM'].forEach(id=>$(id)?.setAttribute('aria-pressed', state.lang === 'en'));
   ['#langTl','#langTlM'].forEach(id=>$(id)?.setAttribute('aria-pressed', state.lang === 'tl'));
   state.explainLog = []; buildPicker(); renderAll(false); refreshPages(); updateTitle();

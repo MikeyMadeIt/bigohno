@@ -104,6 +104,18 @@ export function workerSource(mode, code) {
   return `
     self.fetch = undefined; self.importScripts = undefined;
     self.XMLHttpRequest = undefined; self.WebSocket = undefined;
+    const logs = [];
+    const fmt = (v) => { try { return typeof v === 'string' ? v : JSON.stringify(v); } catch { return String(v); } };
+    console.log = console.info = console.warn = console.error = (...args) => {
+      if (logs.length < 50) logs.push(args.map(fmt).join(' ').slice(0, 300));
+    };
+    const errInfo = (err) => {
+      const msg = String(err && err.message || err);
+      const m = /<anonymous>:([0-9]+):[0-9]+/.exec(String(err && err.stack || ''));
+      // new Function adds a 2-line wrapper before user code.
+      return { error: msg, errorKind: err && err.name === 'SyntaxError' ? 'syntax' : 'runtime',
+               errorLine: m ? Math.max(1, Number(m[1]) - 2) : null };
+    };
     const checkSortResult = ${checkSortResult.toString()};
     const checkSearchResult = ${checkSearchResult.toString()};
     const tests = ${JSON.stringify(tests)};
@@ -111,13 +123,13 @@ export function workerSource(mode, code) {
     let fn, loadError = null;
     try {
       fn = new Function(${JSON.stringify(code)} + '\\n;return typeof ${fnName} !== "undefined" ? ${fnName} : undefined;')();
-      if (typeof fn !== 'function') loadError = 'Define function ${fnName}(${mode === 'sort' ? 'a' : 'a, target'}) { ... }';
-    } catch (err) { loadError = String(err && err.message || err); }
+      if (typeof fn !== 'function') loadError = { error: 'Define function ${fnName}(${mode === 'sort' ? 'a' : 'a, target'}) { ... }', errorKind: 'missing', errorLine: null };
+    } catch (err) { loadError = errInfo(err); }
     const results = tests.map((test) => {
       const expected = mode === 'sort'
         ? [...test.input].sort((x, y) => x - y)
         : (test.input.includes(test.target) ? test.input.indexOf(test.target) : -1);
-      if (loadError) return { name: test.name, input: test.input, target: test.target, expected, got: null, pass: false, error: loadError, ms: 0 };
+      if (loadError) return { name: test.name, input: test.input, target: test.target, expected, got: null, pass: false, ...loadError, ms: 0 };
       const a = [...test.input];
       const t0 = performance.now();
       try {
@@ -126,10 +138,10 @@ export function workerSource(mode, code) {
         const pass = mode === 'sort' ? checkSortResult(test.input, got) : checkSearchResult(test.input, test.target, got);
         return { name: test.name, input: test.input, target: test.target, expected, got: got === undefined ? null : got, pass, ms: performance.now() - t0 };
       } catch (err) {
-        return { name: test.name, input: test.input, target: test.target, expected, got: null, pass: false, error: String(err && err.message || err), ms: performance.now() - t0 };
+        return { name: test.name, input: test.input, target: test.target, expected, got: null, pass: false, ...errInfo(err), ms: performance.now() - t0 };
       }
     });
-    self.postMessage({ results });
+    self.postMessage({ results, logs });
   `;
 }
 
@@ -156,9 +168,10 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 let ctxRef = null, editor = null, editorTried = false, bound = false;
 const codeByMode = { sort: TEMPLATES.sort, search: TEMPLATES.search };
-let lastResults = null, lastMode = 'sort';
+let lastResults = null, lastMode = 'sort', currentMode = 'sort';
+let fontSize = 13.5, errorLineHandle = null;
 
-const mode = () => $('#pgMode').value;
+const mode = () => currentMode;
 const getCode = () => (editor ? editor.getValue() : $('#pgCode').value);
 const setCode = (v) => { if (editor) editor.setValue(v); else $('#pgCode').value = v; };
 
@@ -171,27 +184,93 @@ function loadScript(src) {
   });
 }
 
+const CM = 'https://cdn.jsdelivr.net/npm/codemirror@5.65.16';
 async function initEditor() {
   if (editorTried) { if (editor) editor.refresh(); return; }
   editorTried = true;
   try {
     const css = document.createElement('link');
-    css.rel = 'stylesheet';
-    css.href = 'https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.css';
+    css.rel = 'stylesheet'; css.href = `${CM}/lib/codemirror.min.css`;
     document.head.appendChild(css);
-    await loadScript('https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.js');
-    await loadScript('https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/javascript/javascript.min.js');
+    const hintCss = document.createElement('link');
+    hintCss.rel = 'stylesheet'; hintCss.href = `${CM}/addon/hint/show-hint.min.css`;
+    document.head.appendChild(hintCss);
+    await loadScript(`${CM}/lib/codemirror.min.js`);
+    await loadScript(`${CM}/mode/javascript/javascript.min.js`);
+    // Addons are progressive enhancement; editor works without any of them.
+    for (const addon of ['edit/matchbrackets', 'edit/closebrackets', 'selection/active-line',
+                         'hint/show-hint', 'hint/javascript-hint']) {
+      try { await loadScript(`${CM}/addon/${addon}.min.js`); } catch { /* optional */ }
+    }
     if (!window.CodeMirror) throw new Error('no CodeMirror');
     editor = window.CodeMirror.fromTextArea($('#pgCode'), {
       mode: 'javascript', lineNumbers: true, indentUnit: 2, tabSize: 2,
-      viewportMargin: Infinity,
+      // Fixed height + internal scroll: height:auto with viewportMargin
+      // Infinity made the editor grow with content and broke mobile
+      // scrolling / fixed bottom-nav behaviour on this page.
+      viewportMargin: 10,
+      matchBrackets: true, autoCloseBrackets: true, styleActiveLine: true,
+      extraKeys: {
+        Tab: (cm) => cm.somethingSelected() ? cm.indentSelection('add')
+          : cm.replaceSelection('  ', 'end'),
+        'Ctrl-Space': 'autocomplete',
+        'Ctrl-Enter': () => runTests(),
+        'Cmd-Enter': () => runTests(),
+      },
     });
+    editor.setSize(null, 320);
+    editor.getWrapperElement().style.fontSize = `${fontSize}px`;
     editor.setValue($('#pgCode').value || codeByMode[mode()]); // keep edits typed while CDN loaded
+    editor.on('inputRead', (cm, change) => {
+      if (change.text[0] && /[\w.]/.test(change.text[0]) && cm.showHint) {
+        cm.showHint({ completeSingle: false });
+      }
+    });
+    editor.on('change', clearErrorLine);
   } catch {
     editor = null; // textarea fallback stays visible and fully usable
     $('#pgEditorNote').hidden = false;
     $('#pgEditorNote').textContent = ctxRef.t().pgEditorFallback;
   }
+}
+
+function clearErrorLine() {
+  if (editor && errorLineHandle) {
+    editor.removeLineClass(errorLineHandle, 'background', 'pg-error-line');
+    errorLineHandle = null;
+  }
+}
+function markErrorLine(line) {
+  clearErrorLine();
+  if (!editor || !line) return;
+  const idx = Math.min(line - 1, editor.lineCount() - 1);
+  if (idx < 0) return;
+  errorLineHandle = editor.addLineClass(idx, 'background', 'pg-error-line');
+  editor.scrollIntoView({ line: idx, ch: 0 }, 60);
+}
+
+// Syntax errors carry no line in the stack; locate it with acorn, lazily.
+async function locateSyntaxLine(code) {
+  try {
+    const acorn = await import(/* @vite-ignore */ 'https://esm.sh/acorn@8.14.0?bundle');
+    acorn.parse(code, { ecmaVersion: 'latest' });
+  } catch (err) {
+    if (err && err.loc && err.loc.line) return err.loc.line;
+  }
+  return null;
+}
+
+function errorCard(r) {
+  const t = ctxRef.t();
+  const kind = r.errorKind === 'syntax' ? t.pgErrSyntax
+    : r.errorKind === 'missing' ? t.pgErrMissing : t.pgErrRuntime;
+  const hint = r.errorKind === 'syntax' ? t.pgErrHintSyntax
+    : r.errorKind === 'missing' ? t.pgErrHintMissing : '';
+  return `<div class="pg-error-card" role="alert">
+    <strong>${esc(kind)}${r.errorLine ? ` · ${esc(t.pgErrLine)} ${r.errorLine}` : ''}</strong>
+    <span class="mono">${esc(r.error)}</span>
+    ${hint ? `<span class="pg-error-hint">${esc(hint)}</span>` : ''}
+  </div>`;
 }
 
 function renderResults() {
@@ -203,17 +282,25 @@ function renderResults() {
     return;
   }
   const results = lastResults.results;
+  const logs = lastResults.logs || [];
+  const consoleHtml = logs.length
+    ? `<div class="pg-console"><span class="pg-console-head mono">${esc(t.pgConsole)}</span>${
+        logs.map((l) => `<span class="mono">${esc(l)}</span>`).join('')}</div>` : '';
   const passed = results.filter((r) => r.pass).length;
   // One shared load/syntax error: show it once, not as 8 failed rows.
   if (passed === 0 && results.length && results.every((r) => r.error && r.error === results[0].error)) {
     box.innerHTML = `<p class="pg-summary" role="status">0/${results.length} ${esc(t.pgPassed)}</p>
-      <p class="pg-message" role="status">${esc(t.pgSameError)} ${esc(results[0].error)}</p>`;
+      ${errorCard(results[0])}${consoleHtml}`;
+    markErrorLine(results[0].errorLine);
     return;
   }
   const totalMs = results.reduce((s, r) => s + (r.ms || 0), 0);
+  const pct = Math.round((passed / results.length) * 100);
   box.innerHTML = `
     <p class="pg-summary ${passed === results.length ? 'all-pass' : ''}" role="status">
-      ${passed}/${results.length} ${esc(t.pgPassed)} · ${totalMs.toFixed(2)} ms</p>
+      ${passed}/${results.length} ${esc(t.pgPassed)} · ${totalMs.toFixed(2)} ms${
+        passed === results.length ? ` · ${esc(t.pgAllPass)}` : ''}</p>
+    <div class="pg-progress" aria-hidden="true"><i style="width:${pct}%"></i></div>
     <ul class="pg-cases">${results.map((r) => `
       <li class="${r.pass ? 'pass' : 'fail'}">
         <span class="pg-badge" aria-hidden="true">${r.pass ? '✓' : '✗'}</span>
@@ -222,15 +309,19 @@ function renderResults() {
           <span class="mono pg-detail">${esc(t.pgInput)} [${r.input.join(', ')}]${lastMode === 'search' ? `, target ${r.target}` : ''}
           · ${esc(t.pgExpected)} ${esc(lastMode === 'search' && r.expected >= 0 && r.input.filter((v) => v === r.target).length > 1
             ? `${t.pgAnyMatch} (${r.expected}…)` : JSON.stringify(r.expected))} · ${esc(t.pgGot)} ${esc(JSON.stringify(r.got))}
-          · ${(r.ms || 0).toFixed(2)} ms${r.error ? ` · ${esc(t.pgError)}: ${esc(r.error)}` : ''}</span>
+          · ${(r.ms || 0).toFixed(2)} ms</span>
+          ${r.error ? errorCard(r) : ''}
         </div>
-      </li>`).join('')}</ul>`;
+      </li>`).join('')}</ul>${consoleHtml}`;
+  const firstErr = results.find((r) => r.error && r.errorLine);
+  if (firstErr) markErrorLine(firstErr.errorLine); else clearErrorLine();
 }
 
 function runTests() {
   const t = ctxRef.t();
   const m = mode(); lastMode = m;
   codeByMode[m] = getCode();
+  clearErrorLine();
   if (typeof Worker === 'undefined') {
     lastResults = { message: t.pgNoWorker }; renderResults(); return;
   }
@@ -245,10 +336,17 @@ function runTests() {
     worker.terminate();
     lastResults = { message: t.pgTimeout }; renderResults();
   }, 3000);
-  worker.onmessage = (e) => {
+  worker.onmessage = async (e) => {
     clearTimeout(timer); worker.terminate();
-    lastResults = { results: e.data.results };
-    recordScore(`playground-${m}`, e.data.results.filter((r) => r.pass).length);
+    const results = e.data.results;
+    // Fill in the syntax-error line the worker could not report.
+    const syn = results.find((r) => r.errorKind === 'syntax' && !r.errorLine);
+    if (syn) {
+      const line = await locateSyntaxLine(codeByMode[m]);
+      if (line) results.forEach((r) => { if (r.errorKind === 'syntax') r.errorLine = line; });
+    }
+    lastResults = { results, logs: e.data.logs || [] };
+    recordScore(`playground-${m}`, results.filter((r) => r.pass).length);
     renderResults();
   };
   worker.onerror = (e) => {
@@ -257,7 +355,10 @@ function runTests() {
   };
 }
 
-function runTester() {
+const chips = (vals, mark = -1) => `<span class="pg-chips">${vals.map((v, i) =>
+  `<span class="pg-chip mono${i === mark ? ' hit' : ''}">${v}</span>`).join('')}</span>`;
+
+function runTester(scroll = false) {
   const t = ctxRef.t();
   const [group, id] = $('#pgAlgo').value.split(':');
   const values = parseValues($('#pgValues').value);
@@ -277,9 +378,41 @@ function runTester() {
   out.innerHTML = `
     ${id === 'binary' ? `<p class="pg-note">${esc(t.pgBinaryNote)}</p>` : ''}
     <p class="pg-summary" role="status">${esc(t.pgResult)} — ${esc(name)}${foundText ? `: ${esc(foundText)}` : ''}</p>
-    <p class="mono pg-tester-array">[${r.result.join(', ')}]</p>
-    <p class="mono pg-detail">${esc(t.comparisons)} ${r.cmp} · ${esc(t.swaps)} ${r.swp} · ${r.steps} ${esc(t.pgSteps)}</p>`;
+    <span class="pg-io-label mono">${esc(t.pgInputLabel)}</span>${chips(values)}
+    <span class="pg-io-label mono">${esc(t.pgOutputLabel)}</span>${chips(r.result, group === 'searching' ? r.found : -1)}
+    <p class="mono pg-detail">${esc(t.comparisons)} ${r.cmp} · ${esc(t.swaps)} ${r.swp} · ${r.steps} ${esc(t.pgSteps)}</p>
+    <button type="button" class="chip-btn pg-open-lab" data-open-lab="${group}:${id}">${esc(t.pgOpenLab)}</button>`;
   ctxRef.bindOpenLab(out);
+  if (scroll) out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function setMode(next) {
+  if (next === currentMode) return;
+  codeByMode[currentMode] = getCode();
+  currentMode = next; lastMode = next;
+  setCode(codeByMode[next]);
+  $('#pgFileName').textContent = next === 'sort' ? 'sort.js' : 'search.js';
+  for (const [id, m] of [['#pgModeSort', 'sort'], ['#pgModeSearch', 'search']]) {
+    $(id).classList.toggle('active', m === next);
+    $(id).setAttribute('aria-selected', String(m === next));
+  }
+  lastResults = null; renderResults(); clearErrorLine();
+}
+
+async function formatCode() {
+  const t = ctxRef.t();
+  try {
+    if (!window.js_beautify) {
+      await loadScript('https://cdn.jsdelivr.net/npm/js-beautify@1.15.1/js/lib/beautify.min.js');
+    }
+    const out = window.js_beautify(getCode(), { indent_size: 2, end_with_newline: false });
+    const cursor = editor ? editor.getCursor() : null;
+    setCode(out);
+    if (editor && cursor) editor.setCursor(cursor);
+    ctxRef.toast(t.pgFormatted);
+  } catch {
+    ctxRef.toast(t.pgFormatFail);
+  }
 }
 
 export function renderPlayground(ctx) {
@@ -291,22 +424,43 @@ export function renderPlayground(ctx) {
     sel.innerHTML =
       `<optgroup label="${esc(ctx.t().navSorting)}">${Object.entries(SORT_META).map(([id, m]) => `<option value="sorting:${id}">${esc(m.name)}</option>`).join('')}</optgroup>` +
       `<optgroup label="${esc(ctx.t().navSearching)}">${Object.entries(SEARCH_META).map(([id, m]) => `<option value="searching:${id}">${esc(m.name)}</option>`).join('')}</optgroup>`;
-    $('#pgMode').addEventListener('change', () => {
-      const prev = lastMode; codeByMode[prev] = getCode();
-      lastMode = mode(); setCode(codeByMode[lastMode]);
-      lastResults = null; renderResults();
-    });
+    $('#pgModeSort').addEventListener('click', () => setMode('sort'));
+    $('#pgModeSearch').addEventListener('click', () => setMode('search'));
     $('#pgRun').addEventListener('click', runTests);
-    $('#pgReset').addEventListener('click', () => { codeByMode[mode()] = TEMPLATES[mode()]; setCode(TEMPLATES[mode()]); });
+    $('#pgReset').addEventListener('click', () => {
+      codeByMode[mode()] = TEMPLATES[mode()]; setCode(TEMPLATES[mode()]); clearErrorLine();
+    });
+    $('#pgFormat').addEventListener('click', formatCode);
+    $('#pgCopy').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(getCode()); ctxRef.toast(ctxRef.t().pgCopied); } catch { /* clipboard denied */ }
+    });
+    const bumpFont = (d) => {
+      fontSize = Math.min(18, Math.max(11, fontSize + d));
+      if (editor) { editor.getWrapperElement().style.fontSize = `${fontSize}px`; editor.refresh(); }
+      else $('#pgCode').style.fontSize = `${fontSize}px`;
+    };
+    $('#pgFontDown').addEventListener('click', () => bumpFont(-1));
+    $('#pgFontUp').addEventListener('click', () => bumpFont(1));
+    $('#pgCode').addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); runTests(); }
+    });
     $('#pgAlgo').addEventListener('change', () => {
       $('#pgTargetCtl').hidden = !$('#pgAlgo').value.startsWith('searching');
+      runTester();
     });
-    $('#pgTesterRun').addEventListener('click', runTester);
+    $('#pgValues').addEventListener('keydown', (e) => { if (e.key === 'Enter') runTester(true); });
+    $('#pgTarget').addEventListener('keydown', (e) => { if (e.key === 'Enter') runTester(true); });
+    $('#pgRandom').addEventListener('click', () => {
+      const n = 6 + Math.floor(Math.random() * 5);
+      $('#pgValues').value = Array.from({ length: n }, () => 1 + Math.floor(Math.random() * 99)).join(', ');
+      runTester();
+    });
+    $('#pgTesterRun').addEventListener('click', () => runTester(true));
   }
-  $('#pgMode')?.setAttribute('aria-label', ctx.t().pgMode);
   $('#pgAlgo')?.setAttribute('aria-label', ctx.t().pgAlgo);
   const groups = document.querySelectorAll('#pgAlgo optgroup');
   if (groups.length === 2) { groups[0].label = ctx.t().navSorting; groups[1].label = ctx.t().navSearching; }
   initEditor();
   renderResults();
+  runTester(); // show a worked example immediately — no dead tester
 }
