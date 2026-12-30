@@ -250,7 +250,7 @@ function renderArrange(ctx) {
   const puzzle = state.puzzleData;
   const best = loadProgress().scores[`arrange-${state.puzzle}`];
   box.innerHTML = `
-    <div class="chal-seg" role="group" aria-label="${esc(t.arrangeTitle)}">
+    <div class="chal-pills" role="group" aria-label="${esc(t.arrangeTitle)}">
       <button type="button" data-puzzle="complexity" aria-pressed="${state.puzzle === 'complexity'}" class="${state.puzzle === 'complexity' ? 'active' : ''}">${esc(t.arrangeComplexity)}</button>
       <button type="button" data-puzzle="bfs" aria-pressed="${state.puzzle === 'bfs'}" class="${state.puzzle === 'bfs' ? 'active' : ''}">${esc(t.arrangeBfs)}</button>
       <button type="button" data-puzzle="dfs" aria-pressed="${state.puzzle === 'dfs'}" class="${state.puzzle === 'dfs' ? 'active' : ''}">${esc(t.arrangeDfs)}</button>
@@ -261,6 +261,9 @@ function renderArrange(ctx) {
       <span>${esc(t.movesLabel)} ${state.moves}</span>
       ${best !== undefined ? `<span>${esc(t.bestScore)} ${best}/${puzzle.expected.length}</span>` : ''}
       ${state.selected !== null ? `<span class="chal-picked">${esc(t.tilePicked)}</span>` : ''}
+      ${state.puzzle !== 'complexity'
+        ? `<button type="button" class="chal-watch" data-open-lab="graphs:${state.puzzle}"><i data-lucide="flask-conical"></i>${esc(state.puzzle === 'dfs' ? t.watchDfs : t.watchBfs)}</button>`
+        : `<button type="button" class="chal-watch" id="arrangeLearn"><i data-lucide="book-open"></i>${esc(t.openLearn)}</button>`}
     </div>
     <ol class="tiles tiles-${state.puzzle}">${state.order.map((v, i) => {
       const cls = [state.selected === i ? 'selected' : '',
@@ -274,14 +277,11 @@ function renderArrange(ctx) {
       <p class="chal-feedback ${state.checked.perfect ? 'ok' : 'bad'}" role="status">
         <b>${state.checked.correct}/${state.checked.total} ${esc(t.arrangeScore)}${state.checked.perfect ? ` — ${esc(t.perfect)}` : ''}</b>
         ${esc(state.puzzle === 'complexity' ? t.arrangeExplainC : state.puzzle === 'dfs' ? t.arrangeExplainD : t.arrangeExplainB)}</p>` : ''}
-    <div class="card-actions chal-actions">
+    <div class="chal-actions chal-actions-4">
       <button type="button" class="chip-btn primary" id="arrangeCheck"><i data-lucide="check"></i>${esc(t.checkBtn)}</button>
       <button type="button" class="chip-btn" id="arrangeHint"><i data-lucide="lightbulb"></i>${esc(t.hintBtn)}</button>
       <button type="button" class="chip-btn" id="arrangeShuffle"><i data-lucide="shuffle"></i>${esc(t.shuffleBtn)}</button>
       <button type="button" class="chip-btn" id="arrangeNew"><i data-lucide="dices"></i>${esc(t.newPuzzle)}</button>
-      ${state.puzzle !== 'complexity'
-        ? `<button type="button" class="chip-btn" data-open-lab="graphs:${state.puzzle}"><i data-lucide="flask-conical"></i>${esc(state.puzzle === 'dfs' ? t.watchDfs : t.watchBfs)}</button>`
-        : `<button type="button" class="chip-btn" id="arrangeLearn"><i data-lucide="book-open"></i>${esc(t.openLearn)}</button>`}
     </div>`;
   state.swapped = [];
   const resetPuzzle = (order) => {

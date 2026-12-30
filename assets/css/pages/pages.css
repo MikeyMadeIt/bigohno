@@ -830,9 +830,18 @@ body>.CodeMirror-hints .CodeMirror-hint-active{background:var(--accent);color:#f
 .chal-review-ic svg{width:13px;height:13px}
 .chal-review li.ok .chal-review-ic{background:color-mix(in srgb,var(--bar-done) 20%,var(--surface));color:var(--bar-done)}
 .chal-review li.bad .chal-review-ic{background:color-mix(in srgb,var(--bar-swap) 18%,var(--surface));color:var(--bar-swap)}
-.chal-seg{display:grid;grid-template-columns:1fr 1fr;gap:.25rem;padding:.25rem;border:1px solid var(--border);border-radius:999px;margin-bottom:.7rem}
-.chal-seg button{min-height:38px;border-radius:999px;font-weight:700;font-size:.78rem;color:var(--muted);padding:.3rem .5rem;transition:background .2s ease,color .2s ease}
-.chal-seg button.active{background:var(--ink);color:var(--bg)}
+.chal-pills{display:flex;gap:.45rem;margin-bottom:.7rem}
+.chal-pills button{flex:1 1 0;min-width:0;min-height:38px;border:1px solid var(--border);border-radius:999px;background:var(--surface);font-weight:700;font-size:.78rem;color:var(--muted);padding:.3rem .4rem;white-space:nowrap;transition:background .2s ease,color .2s ease,border-color .2s ease,transform .15s ease}
+.chal-pills button:active{transform:scale(.97)}
+.chal-pills button.active{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chal-watch{display:inline-flex;align-items:center;gap:.35rem;margin-left:auto;padding:.15rem 0;font-size:.78rem;font-weight:700;color:var(--accent-strong);white-space:nowrap}
+.chal-watch svg{width:14px;height:14px;flex:0 0 auto}
+.chal-watch:hover{text-decoration:underline}
+.chal-actions-4{display:grid;grid-template-columns:1fr .85fr 1.05fr 1.3fr;gap:.4rem;flex-wrap:nowrap}
+.chal-actions-4 .chip-btn{justify-content:center;min-width:0;padding:.45rem .3rem;font-size:.8rem;gap:.32rem;white-space:nowrap}
+.chal-actions-4 .chip-btn svg{width:14px;height:14px;flex:0 0 auto}
+@media(max-width:430px){.chal-actions-4 .chip-btn{font-size:.74rem;gap:.25rem;padding:.45rem .2rem}.chal-actions-4 .chip-btn svg{width:13px;height:13px}}
+@media(max-width:359px){.chal-pills button{font-size:.72rem;padding:.3rem .2rem}.chal-actions-4{gap:.3rem}.chal-actions-4 .chip-btn{font-size:.7rem}.chal-actions-4 .chip-btn svg{display:none}}
 .tile.just-swapped{animation:tile-pop .3s cubic-bezier(.22,1,.36,1)}
 @keyframes tile-pop{0%{transform:scale(.92)}55%{transform:scale(1.05)}100%{transform:scale(1)}}
 .chal-goal{margin-bottom:.9rem}
@@ -845,7 +854,7 @@ body>.CodeMirror-hints .CodeMirror-hint-active{background:var(--accent);color:#f
 .chal-predict-row p{margin:.1rem 0 0;font-size:.8rem;color:var(--muted)}
 .chal-predict-row .chip-btn{flex:0 0 auto}
 @media(min-width:992px){.chal-panel{max-width:760px}.chal-scores,.chal-tabs{max-width:760px}}
-@media(prefers-reduced-motion:reduce){.tile.just-swapped{animation:none}.chal-tabs button,.chal-seg button{transition:none}}
+@media(prefers-reduced-motion:reduce){.tile.just-swapped{animation:none}.chal-tabs button,.chal-pills button{transition:none}}
 
 /* Bottom bar: taller, fully circular pill, no active dot (highlight is enough). */
 @media(max-width:991.98px){
