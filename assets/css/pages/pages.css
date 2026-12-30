@@ -366,3 +366,12 @@ html:not(.splash-gate) .shell{animation:shell-in .5s cubic-bezier(.22,1,.36,1) b
   .splash.done .splash-bars i,.bottom-nav button.active svg,.side-nav button.active svg{animation:none}
   .splash,.bottom-nav button,.side-nav button,.algo-card,.cat-tab{transition:none}
 }
+
+/* Picker card: name over complexity on the left, check centered on the right */
+.algo-card{display:flex;align-items:center;gap:.5rem;min-height:46px;padding:.42rem .55rem;text-align:left}
+.algo-card-main{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.08rem;line-height:1.15}
+.algo-card-main strong{max-width:100%;font-size:.74rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.algo-card-sub{display:flex;align-items:center;gap:.35rem;min-width:0;line-height:1.15}
+.algo-card-sub .pill-o{margin:0;min-width:0;font-size:.6rem;line-height:1.15;text-align:left}
+.algo-card-sub small{font-size:.6rem;line-height:1.15;color:var(--muted);font-weight:600;white-space:nowrap}
+.algo-card .algo-check{flex:0 0 auto;align-self:center;margin-left:auto}

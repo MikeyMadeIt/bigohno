@@ -178,8 +178,10 @@ function buildPicker({ animate = false } = {}) {
     return `<button type="button" class="algo-pill algo-card${selected ? ' selected' : ''}"
       data-group="${group}" data-algo="${id}" aria-pressed="${selected}"
       aria-label="${algoName(id, group)}, ${t()[CAT_LABEL[group]]}, ${complexity}">
-      <span class="pill-o">${complexity}</span>
-      <span class="algo-card-name"><strong>${algoName(id, group)}</strong>${searching ? `<small>${t()[CAT_LABEL[group]]}</small>` : ''}</span>
+      <span class="algo-card-main">
+        <strong>${algoName(id, group)}</strong>
+        <span class="algo-card-sub"><span class="pill-o">${complexity}</span>${searching ? `<small>${t()[CAT_LABEL[group]]}</small>` : ''}</span>
+      </span>
       <span class="algo-check" aria-hidden="true">✓</span>
     </button>`;
   }).join('') : `<p class="picker-empty">${t().pickNoResults}</p>`;
