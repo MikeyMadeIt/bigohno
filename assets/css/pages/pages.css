@@ -1180,3 +1180,10 @@ html,body{overflow-x:clip}
   .featured-grid,.category-grid{grid-template-columns:1fr 1fr}
   .how-grid{display:block}
 }
+
+/* ===== Splash first-frame fix (?v=47) =====
+   Splash visuals/animations now live inline in index.html (ID
+   selectors) and start on the first painted frame; external CSS
+   loads async so a slow CDN can no longer eat the animation
+   before first paint. Keep legacy rules from fighting the gate. */
+html.splash-gate .shell{opacity:0!important;visibility:hidden!important;animation:none!important}

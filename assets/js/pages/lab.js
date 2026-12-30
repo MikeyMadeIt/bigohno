@@ -1492,7 +1492,7 @@ const router = createRouter({
     if (section) {
       // Wait out the splash gate (every load) so the entrance is seen.
       const gateDelay = document.documentElement.classList.contains('splash-gate')
-        ? Math.max(0, (2080 - performance.now()) / 1000) : 0;
+        ? Math.max(0, ((window.__bigohnoSplashRevealAt || 2520) - performance.now()) / 1000) : 0;
       const targets = page === 'lab'
         ? section.querySelectorAll('.lab-picker, .stage-head, .stage, .explain, .ctl-panel:not([hidden]), .code-card')
         : section.querySelectorAll(
@@ -1529,18 +1529,8 @@ function goLab(group, algo, { predict = false, values = null, target = null } = 
 
 /* ---------- init ---------- */
 preloadMotion();
-// Splash: staircase bars on EVERY load/reload (Michael's call);
-// the gate hides shell + bottom bar until it finishes. Reduced-motion
-// skips it; CSS + inline failsafes mean it can never trap the page.
-(function splash() {
-  const el = $('#splash');
-  if (!el || reduced) { document.documentElement.classList.remove('splash-gate'); if (el) el.remove(); return; }
-  // Exit at a fixed point on the navigation timeline (bars land
-  // ~1.38s, hold, fade .45s) — not 1080ms after this module happens
-  // to execute, which made the splash flash/stretch unpredictably.
-  const wait = Math.max(0, 1620 - performance.now());
-  setTimeout(() => { el.classList.add('done'); setTimeout(() => { document.documentElement.classList.remove('splash-gate'); el.remove(); }, 460); }, wait);
-})();
+// Splash is owned by the inline controller in index.html (first-frame
+// bars, gated reveal on every load/reload) — nothing to do here.
 // Mini transport lives on <body>: fixed positioning inside the shell /
 // page sections breaks when entrance animations leave a transform on
 // an ancestor (it becomes the containing block for fixed elements).
