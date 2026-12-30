@@ -15,7 +15,7 @@ import { renderChallenges } from './challenges.js';
 import { renderLearn } from './learn.js';
 import { renderProgress } from './progress-page.js';
 import { CODE_EXTRA } from '../algorithms/code-extra.js';
-import { animateIn, preloadMotion } from '../core/motion.js?v=19';
+import { animateIn, preloadMotion } from '../core/motion.js?v=20';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -148,7 +148,7 @@ function buildPicker({ animate = false } = {}) {
       <span class="algo-card-top"><strong>${algoName(id, group)}</strong><span class="algo-check" aria-hidden="true">✓</span></span>
       <span class="algo-card-meta">
         <span>${searching ? t()[CAT_LABEL[group]] : t()[LEVELS[id]]}</span>
-        ${wasVisited && !selected ? `<span class="algo-visited">${t().pickVisited}</span>` : ''}
+        ${wasVisited && !selected ? '<span class="algo-visited-dot" aria-hidden="true"></span>' : ''}
         <span class="pill-o">${complexity}</span>
       </span>
     </button>`;
@@ -1436,8 +1436,8 @@ preloadMotion();
   const el = $('#splash');
   let seen = false;
   try { seen = sessionStorage.getItem('bigohno_splash') === '1'; sessionStorage.setItem('bigohno_splash', '1'); } catch (e) {}
-  if (!el || reduced || seen) { if (el) el.remove(); return; }
-  setTimeout(() => { el.classList.add('done'); setTimeout(() => el.remove(), 400); }, 760);
+  if (!el || reduced || seen) { document.documentElement.classList.remove('splash-gate'); if (el) el.remove(); return; }
+  setTimeout(() => { el.classList.add('done'); document.documentElement.classList.remove('splash-gate'); setTimeout(() => el.remove(), 400); }, 1080);
 })();
 // Populate race / graph selects.
 for (const sel of ['#raceA', '#raceB']) {
