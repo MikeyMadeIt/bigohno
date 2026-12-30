@@ -5,19 +5,20 @@ export const config = { runtime: "edge" };
 /* bigohno OG image — 1200x630, generated at the edge.
    No JSX (static site, no build step): elements are plain
    { type, props } objects, which Satori renders directly.
-   Design: ink-navy blueprint lab. Right side is a live sort
+   Design: matches the site system — pure black, crimson accent,
+   dot grid. Right side is a live sort
    panel caught mid-swap — two bars lifted, tilted toward
    each other, swap arrows overhead; left is the promise. */
 
-const INK = "#101014"; // blueprint navy
-const PANEL = "#1a1a22"; // raised panel navy
-const RED = "#d64550";
-const PETROL = "#2a9d84";
-const YELLOW = "#f5b921";
-const LIGHT = "#f5f5f7";
-const MUTED = "rgba(234,242,251,0.68)";
-const BAR_IDLE = "#4b5266"; // unsorted bars
-const GRID = "rgba(217,79,67,0.08)";
+const INK = "#000000"; // site dark bg, pure black
+const PANEL = "#0a0a0a"; // raised panel
+const RED = "#c92a33"; // site dark accent (deep crimson)
+const PETROL = "#14705e"; // sorted state
+const YELLOW = "#e09a3c"; // amber spike / comparing
+const LIGHT = "#ffffff";
+const MUTED = "rgba(255,255,255,0.66)";
+const BAR_IDLE = "#5b6472"; // unsorted slate bars
+const GRID = "rgba(201,42,51,0.10)";
 
 function h(type, style, children) {
   return { type, props: { style, children } };
@@ -246,16 +247,13 @@ export default async function handler() {
       overflow: "hidden",
     },
     [
-      /* blueprint grid over the whole canvas */
-      ...Array.from({ length: 10 }, (_, i) =>
+      /* dot grid over the whole canvas, like the site background */
+      ...Array.from({ length: 30 * 16 }, (_, i) =>
         h("div", {
-          display: "flex", position: "absolute", left: 0, top: 63 * (i + 1),
-          width: 1200, height: 1, backgroundColor: GRID,
-        })),
-      ...Array.from({ length: 18 }, (_, i) =>
-        h("div", {
-          display: "flex", position: "absolute", left: 63 * (i + 1), top: 0,
-          width: 1, height: 630, backgroundColor: GRID,
+          display: "flex", position: "absolute",
+          left: 20 + (i % 30) * 40, top: 20 + Math.floor(i / 30) * 40,
+          width: 3, height: 3, borderRadius: 3,
+          backgroundColor: "rgba(255,255,255,0.10)",
         })),
 
       /* header: bars mark + wordmark + pill */
@@ -267,7 +265,7 @@ export default async function handler() {
           mark(54),
           h("div", { display: "flex", fontSize: 42, fontWeight: 700, letterSpacing: -1, color: LIGHT }, [
             "big",
-            h("span", { display: "flex", color: "#e0524d" }, "ohno"),
+            h("span", { display: "flex", color: "#d93642" }, "ohno"),
           ]),
         ]),
         h("div", {
@@ -314,8 +312,8 @@ export default async function handler() {
         borderTop: "2px solid rgba(234,242,251,0.14)", paddingTop: 18,
       }, [
         stat("6", "SORTING ALGORITHMS", RED),
-        stat("1v1", "RACE MODE", PETROL),
-        stat("20", "VISUALIZERS", YELLOW),
+        stat("1v1", "RACE MODE", YELLOW),
+        stat("20", "VISUALIZERS", "#5ec4ae"),
         stat("EN / TL", "BILINGUAL", LIGHT),
       ]),
     ]

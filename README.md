@@ -9,7 +9,7 @@ English or Tagalog. Free, no account, no build step.
 [![Live site](https://img.shields.io/badge/live-bigohno.vercel.app-b01e28)](https://bigohno.vercel.app)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-![bigohno share card](https://bigohno.vercel.app/api/og?v=6)
+![bigohno share card](https://bigohno.vercel.app/api/og?v=7)
 
 **Live:** [bigohno.vercel.app](https://bigohno.vercel.app)
 
