@@ -4,6 +4,7 @@ import { bfsSteps } from '../algorithms/trees-graphs.js';
 import { buildQuizRun, makeComplexityPuzzle, makeGraphPuzzle } from './quiz-bank.js';
 export { buildQuizRun, makeComplexityPuzzle, makeGraphPuzzle, GENERATORS } from './quiz-bank.js';
 import { recordScore, loadProgress } from '../core/progress.js';
+import { countUpAll } from '../core/motion.js?v=42';
 
 export const QUIZ = [
   { q: { en: 'What is the average time complexity of Bubble Sort?', tl: 'Ano ang average time complexity ng Bubble Sort?' },
@@ -133,6 +134,7 @@ function renderScores(ctx) {
     + cell(t.arrangeComplexityShort, s['arrange-complexity'] !== undefined ? `${s['arrange-complexity']}/6` : '—')
     + cell(t.arrangeBfsShort, s['arrange-bfs'] !== undefined ? `${s['arrange-bfs']}/8` : '—')
     + cell(t.chalPredict, s.predict !== undefined ? `${s.predict}` : '—');
+  countUpAll(box);
 }
 
 function renderTabs(ctx) {

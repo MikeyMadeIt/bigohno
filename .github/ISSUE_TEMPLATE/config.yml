@@ -6,3 +6,6 @@ contact_links:
   - name: Code of Conduct
     url: https://github.com/MikeyMadeIt/bigohno/blob/main/CODE_OF_CONDUCT.md
     about: Be kind — everyone here was confused by recursion once.
+  - name: Security report
+    url: https://github.com/MikeyMadeIt/bigohno/blob/main/SECURITY.md
+    about: Report security issues privately, not as a public issue.

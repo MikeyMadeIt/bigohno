@@ -1,6 +1,8 @@
 // Hash router: #home #lab #playground #challenges #learn #progress.
 // Sections are shown/hidden; ?algo= deep links are handled by lab.js and
 // always land in the lab (they win over the hash on first load).
+import { pageEnter } from '../core/motion.js?v=42';
+
 export const PAGES = ['home', 'lab', 'playground', 'challenges', 'learn', 'progress'];
 
 export function parseHash(hash) {
@@ -25,6 +27,7 @@ export function createRouter({ onShow }) {
       if (active) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
     });
     if (scroll) window.scrollTo({ top: 0, behavior: 'auto' });
+    pageEnter(document.querySelector(`[data-page="${page}"]`), page);
     if (onShow) onShow(page);
   }
   function go(page) {

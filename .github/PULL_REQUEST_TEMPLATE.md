@@ -13,10 +13,11 @@
 
 ## Checklist
 
+- [ ] `npm test` passes
 - [ ] Tested by hand: play/pause, step forward **and back**, scrub to both ends
 - [ ] Checked smallest/largest sizes and custom values (if applicable)
 - [ ] Every new/changed string exists in **both EN and TL**
-- [ ] Looks right in light **and** dark theme, and on a narrow (mobile) viewport
+- [ ] Looks right in light **and** dark theme, on a narrow (mobile) viewport, and on desktop
 - [ ] Keyboard controls still work (Space, ←, →, R); focus stays visible
 - [ ] Counters and highlighted code lines match what the algorithm actually does
 - [ ] No build step or new runtime dependency added; `node_modules/` not committed

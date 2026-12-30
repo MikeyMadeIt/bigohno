@@ -2,6 +2,7 @@
 // reset with inline confirm.
 import { loadProgress, resetProgress, ACHIEVEMENTS, ALL_ALGO_KEYS } from '../core/progress.js';
 import { buildCatalog } from './learn.js';
+import { countUpAll } from '../core/motion.js?v=42';
 
 const ACH_META = {
   'first-steps': { en: ['First steps', 'Visit your first visualizer.'], tl: ['Unang hakbang', 'Bisitahin ang unang visualizer mo.'] },
@@ -52,6 +53,7 @@ export function renderProgress(ctx) {
   ].map(([num, label]) =>
     `<div class="chal-score"><b class="mono">${num}</b><span>${esc(label)}</span></div>`).join('');
   $('#progressMeterFill').style.width = `${pct}%`;
+  countUpAll($('#progressSummary'));
 
   const nextKey = ALL_ALGO_KEYS.find((k) => !p.completed.includes(k));
   $('#progressNext').innerHTML = nextKey

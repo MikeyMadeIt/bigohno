@@ -68,3 +68,44 @@ export function animateIn(targets, { y = 10, stagger = 0.035, duration = 0.38, d
     fallbackIn(elements, { y, stagger, duration, delay, scale });
   }
 }
+
+// Calm count-up for score/summary numbers: ease-out, no overshoot or
+// bounce (Michael's call). Parses the leading number and keeps any
+// suffix ("/20", "%") exactly as rendered. Reduced motion = instant.
+export function countUp(el, { duration = 650 } = {}) {
+  if (!el) return;
+  const m = String(el.textContent).trim().match(/^(\d+)(.*)$/);
+  if (!m) return;
+  const target = Number(m[1]), suffix = m[2] || '';
+  if (reduced || target === 0) { el.textContent = `${target}${suffix}`; return; }
+  const start = performance.now();
+  const tick = (now) => {
+    const p = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = `${Math.round(target * eased)}${suffix}`;
+    if (p < 1 && el.isConnected) requestAnimationFrame(tick);
+    else el.textContent = `${target}${suffix}`;
+  };
+  el.textContent = `0${suffix}`;
+  requestAnimationFrame(tick);
+}
+
+export function countUpAll(root, selector = '.chal-score b') {
+  if (!root) return;
+  root.querySelectorAll(selector).forEach((el, i) => {
+    setTimeout(() => countUp(el), i * 70);
+  });
+}
+
+// Page transition: gentle fade + rise on route change. Lab gets
+// opacity only (its own staggered entrance runs inside, and a
+// transformed ancestor would trap the fixed mini-transport).
+export function pageEnter(section, page) {
+  if (reduced || !section || typeof section.animate !== 'function') return;
+  const frames = page === 'lab'
+    ? [{ opacity: 0 }, { opacity: 1 }]
+    : [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'translateY(0)' }];
+  const anim = section.animate(frames, { duration: 300, easing: 'cubic-bezier(.22,1,.36,1)' });
+  const clear = () => { section.style.removeProperty('transform'); section.style.removeProperty('opacity'); };
+  if (anim.finished?.then) anim.finished.then(clear).catch(clear);
+}

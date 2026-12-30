@@ -64,11 +64,17 @@ Look at an existing sorter before inventing a new shape for steps.
 1. Fork the repo and branch from `main` (`fix/binary-search-range`,
    `feat/heap-visualizer`, …).
 2. Make the smallest change that does the job. One topic per PR.
-3. Test it by hand (there's no test suite yet):
+3. Run the test suite, then test by hand:
+
+   ```bash
+   npm test   # algorithm correctness, quiz generators, snippets, EN/TL parity
+   ```
    - play, pause, step forward **and back**, scrub to both ends;
    - smallest and largest array sizes, plus custom values;
    - EN and TL, light and dark, narrow (mobile) viewport;
-   - deep links still work (`?algo=quick&step=10`, `?lang=tl`, …).
+   - deep links still work (`?algo=quick&step=10`, `?lang=tl`, …);
+   - desktop layout too — mobile and desktop have separate layout layers,
+     so check the one you touched and spot-check the other.
 4. Open a PR using the template. Screenshots or a short screen recording of
    the visualizer mid-run help a lot.
 5. If you're adding a whole algorithm or changing how steps work, open an
