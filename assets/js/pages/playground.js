@@ -30,6 +30,65 @@ function search(a, target) {
 }`,
 };
 
+export const EXAMPLES = {
+  sort: {
+    bubble: TEMPLATES.sort,
+    selection: `function sort(a) {
+  for (let i = 0; i < a.length; i++) {
+    let min = i;
+    for (let j = i + 1; j < a.length; j++)
+      if (a[j] < a[min]) min = j;
+    [a[i], a[min]] = [a[min], a[i]];
+  }
+  return a;
+}`,
+    insertion: `function sort(a) {
+  for (let i = 1; i < a.length; i++) {
+    const key = a[i];
+    let j = i - 1;
+    while (j >= 0 && a[j] > key) { a[j + 1] = a[j]; j--; }
+    a[j + 1] = key;
+  }
+  return a;
+}`,
+    merge: `function sort(a) {
+  if (a.length < 2) return a;
+  const mid = a.length >> 1;
+  const L = sort(a.slice(0, mid)), R = sort(a.slice(mid));
+  const out = [];
+  while (L.length && R.length) out.push(L[0] <= R[0] ? L.shift() : R.shift());
+  return [...out, ...L, ...R];
+}`,
+    quick: `function sort(a) {
+  if (a.length < 2) return a;
+  const pivot = a[a.length - 1];
+  const lo = a.slice(0, -1).filter((x) => x <= pivot);
+  const hi = a.slice(0, -1).filter((x) => x > pivot);
+  return [...sort(lo), pivot, ...sort(hi)];
+}`,
+    blank: `function sort(a) {
+  // your code here — return the array sorted ascending
+  return a;
+}`,
+  },
+  search: {
+    linear: `function search(a, target) {
+  for (let i = 0; i < a.length; i++)
+    if (a[i] === target) return i;
+  return -1;
+}`,
+    binary: TEMPLATES.search,
+    blank: `function search(a, target) {
+  // your code here — return the index of target, or -1
+  return -1;
+}`,
+  },
+};
+export const EXAMPLE_LABELS = {
+  bubble: 'Bubble', selection: 'Selection', insertion: 'Insertion',
+  merge: 'Merge', quick: 'Quick', linear: 'Linear', binary: 'Binary',
+};
+
 export const SORT_TESTS = [
   { name: { en: 'empty array', tl: 'walang laman' }, input: [] },
   { name: { en: 'single element', tl: 'isang element' }, input: [7] },
@@ -170,6 +229,7 @@ let ctxRef = null, editor = null, editorTried = false, bound = false;
 const codeByMode = { sort: TEMPLATES.sort, search: TEMPLATES.search };
 let lastResults = null, lastMode = 'sort', currentMode = 'sort';
 let fontSize = 13.5, errorLineHandle = null;
+let testerSnapshot = null; // last Run result; cleared on any input change
 
 const mode = () => currentMode;
 const getCode = () => (editor ? editor.getValue() : $('#pgCode').value);
@@ -226,7 +286,7 @@ async function initEditor() {
         cm.showHint({ completeSingle: false });
       }
     });
-    editor.on('change', clearErrorLine);
+    editor.on('change', () => { clearErrorLine(); updateEditorStatus(); });
   } catch {
     editor = null; // textarea fallback stays visible and fully usable
     $('#pgEditorNote').hidden = false;
@@ -358,20 +418,17 @@ function runTests() {
 const chips = (vals, mark = -1) => `<span class="pg-chips">${vals.map((v, i) =>
   `<span class="pg-chip mono${i === mark ? ' hit' : ''}">${v}</span>`).join('')}</span>`;
 
-function runTester(scroll = false) {
-  const t = ctxRef.t();
-  const [group, id] = $('#pgAlgo').value.split(':');
-  const values = parseValues($('#pgValues').value);
+function clearTester(changed = false) {
+  testerSnapshot = null;
   const out = $('#pgTesterOut');
-  if (!values || values.some((v) => v < -999 || v > 999)) {
-    out.innerHTML = `<p class="pg-message" role="status">${esc(t.pgBadValues)}</p>`; return;
-  }
-  const rawTarget = $('#pgTarget').value.trim();
-  const target = rawTarget === '' ? NaN : Number(rawTarget);
-  if (group === 'searching' && (!Number.isInteger(target) || target < -999 || target > 999)) {
-    out.innerHTML = `<p class="pg-message" role="status">${esc(t.targetBad)}</p>`; return;
-  }
-  const r = runBuiltIn(group, id, values, target);
+  if (out) out.innerHTML = `<p class="pg-tester-empty" role="status">${esc(changed ? ctxRef.t().pgChangedRun : ctxRef.t().pgPressRun)}</p>`;
+}
+
+function renderTesterResult() {
+  const out = $('#pgTesterOut');
+  if (!testerSnapshot) { clearTester(); return; }
+  const t = ctxRef.t();
+  const { group, id, values, target, r } = testerSnapshot;
   const name = group === 'sorting' ? SORT_META[id].name : SEARCH_META[id].name;
   const foundText = group === 'searching'
     ? (r.found >= 0 ? `${target} ${t.pgFoundAt} ${r.found}` : `${target} ${t.pgNotFound}`) : '';
@@ -381,8 +438,30 @@ function runTester(scroll = false) {
     <span class="pg-io-label mono">${esc(t.pgInputLabel)}</span>${chips(values)}
     <span class="pg-io-label mono">${esc(t.pgOutputLabel)}</span>${chips(r.result, group === 'searching' ? r.found : -1)}
     <p class="mono pg-detail">${esc(t.comparisons)} ${r.cmp} · ${esc(t.swaps)} ${r.swp} · ${r.steps} ${esc(t.pgSteps)}</p>
-    <button type="button" class="chip-btn pg-open-lab" data-open-lab="${group}:${id}">${esc(t.pgOpenLab)}</button>`;
-  ctxRef.bindOpenLab(out);
+    <button type="button" class="chip-btn pg-open-lab" id="pgWatchLab">${esc(t.pgOpenLab)}</button>`;
+  // Exact snapshot from Run time — Lab loads these values + algorithm.
+  $('#pgWatchLab').addEventListener('click', () => {
+    ctxRef.openLabWith(group, id, [...values], target);
+  });
+}
+
+function runTester(scroll = false) {
+  const t = ctxRef.t();
+  const [group, id] = $('#pgAlgo').value.split(':');
+  const values = parseValues($('#pgValues').value);
+  const out = $('#pgTesterOut');
+  if (!values || values.some((v) => v < -999 || v > 999)) {
+    testerSnapshot = null;
+    out.innerHTML = `<p class="pg-message" role="status">${esc(t.pgBadValues)}</p>`; return;
+  }
+  const rawTarget = $('#pgTarget').value.trim();
+  const target = rawTarget === '' ? NaN : Number(rawTarget);
+  if (group === 'searching' && (!Number.isInteger(target) || target < -999 || target > 999)) {
+    testerSnapshot = null;
+    out.innerHTML = `<p class="pg-message" role="status">${esc(t.targetBad)}</p>`; return;
+  }
+  testerSnapshot = { group, id, values, target, r: runBuiltIn(group, id, values, target) };
+  renderTesterResult();
   if (scroll) out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
@@ -396,7 +475,7 @@ function setMode(next) {
     $(id).classList.toggle('active', m === next);
     $(id).setAttribute('aria-selected', String(m === next));
   }
-  lastResults = null; renderResults(); clearErrorLine();
+  lastResults = null; renderResults(); clearErrorLine(); renderExamples(); updateEditorStatus();
 }
 
 async function formatCode() {
@@ -413,6 +492,35 @@ async function formatCode() {
   } catch {
     ctxRef.toast(t.pgFormatFail);
   }
+}
+
+function updateEditorStatus() {
+  const el = $('#pgStatus'); if (!el) return;
+  const code = getCode();
+  el.textContent = `${code.split('\n').length} ${ctxRef.t().pgLines} · ${code.length} ${ctxRef.t().pgChars}`;
+}
+function renderExamples() {
+  const box = $('#pgExamples'); if (!box) return;
+  const blank = ctxRef.t().pgBlank;
+  box.innerHTML = `<span class="pg-examples-label">${esc(ctxRef.t().pgExamples)}</span>` +
+    Object.keys(EXAMPLES[mode()]).map((id) =>
+      `<button type="button" class="pg-example" data-example="${id}">${esc(id === 'blank' ? blank : EXAMPLE_LABELS[id])}</button>`).join('');
+  box.querySelectorAll('[data-example]').forEach((b) => b.addEventListener('click', () => {
+    setCode(EXAMPLES[mode()][b.dataset.example]);
+    codeByMode[mode()] = getCode();
+    clearErrorLine(); updateEditorStatus();
+    ctxRef.toast(ctxRef.t().pgExampleLoaded);
+  }));
+}
+const encodeShare = (modeName, code) =>
+  btoa(unescape(encodeURIComponent(JSON.stringify({ m: modeName, c: code }))))
+    .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+function decodeShare(raw) {
+  try {
+    const obj = JSON.parse(decodeURIComponent(escape(atob(raw.replace(/-/g, '+').replace(/_/g, '/')))));
+    if ((obj.m === 'sort' || obj.m === 'search') && typeof obj.c === 'string' && obj.c.length < 20000) return obj;
+  } catch { /* bad share link: ignore */ }
+  return null;
 }
 
 export function renderPlayground(ctx) {
@@ -446,14 +554,38 @@ export function renderPlayground(ctx) {
     });
     $('#pgAlgo').addEventListener('change', () => {
       $('#pgTargetCtl').hidden = !$('#pgAlgo').value.startsWith('searching');
-      runTester();
+      clearTester(true); // no result until Run is pressed again
     });
+    $('#pgValues').addEventListener('input', () => clearTester(true));
+    $('#pgTarget').addEventListener('input', () => clearTester(true));
+    $('#pgCode').addEventListener('input', updateEditorStatus);
+    $('#pgShare').addEventListener('click', async () => {
+      codeByMode[mode()] = getCode();
+      const url = `${location.origin}${location.pathname}?pg=${encodeShare(mode(), codeByMode[mode()])}#playground`;
+      try { await navigator.clipboard.writeText(url); ctxRef.toast(ctxRef.t().pgShareCopied); }
+      catch { ctxRef.toast(url); }
+    });
+    $('#pgDownload').addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([getCode()], { type: 'text/javascript' }));
+      a.download = mode() === 'sort' ? 'sort.js' : 'search.js';
+      a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+    // Shared code link (?pg=...): load mode + code once.
+    const shared = new URLSearchParams(location.search).get('pg');
+    if (shared) {
+      const obj = decodeShare(shared);
+      if (obj) {
+        codeByMode[obj.m] = obj.c;
+        if (obj.m !== currentMode) setMode(obj.m); else setCode(obj.c);
+      }
+    }
     $('#pgValues').addEventListener('keydown', (e) => { if (e.key === 'Enter') runTester(true); });
     $('#pgTarget').addEventListener('keydown', (e) => { if (e.key === 'Enter') runTester(true); });
     $('#pgRandom').addEventListener('click', () => {
       const n = 6 + Math.floor(Math.random() * 5);
       $('#pgValues').value = Array.from({ length: n }, () => 1 + Math.floor(Math.random() * 99)).join(', ');
-      runTester();
+      clearTester(true); // random fills values only — Run shows the result
     });
     $('#pgTesterRun').addEventListener('click', () => runTester(true));
   }
@@ -462,5 +594,9 @@ export function renderPlayground(ctx) {
   if (groups.length === 2) { groups[0].label = ctx.t().navSorting; groups[1].label = ctx.t().navSearching; }
   initEditor();
   renderResults();
-  runTester(); // show a worked example immediately — no dead tester
+  renderExamples();
+  updateEditorStatus();
+  // NO auto result: show the last Run snapshot only if inputs still match,
+  // otherwise a plain "press Run" hint.
+  if (testerSnapshot) renderTesterResult(); else clearTester();
 }

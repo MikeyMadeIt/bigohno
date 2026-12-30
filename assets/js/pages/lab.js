@@ -17,7 +17,7 @@ import { renderChallenges } from './challenges.js';
 import { renderLearn } from './learn.js';
 import { renderProgress } from './progress-page.js';
 import { CODE_EXTRA } from '../algorithms/code-extra.js';
-import { animateIn, preloadMotion } from '../core/motion.js?v=27';
+import { animateIn, preloadMotion } from '../core/motion.js?v=29';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -1490,6 +1490,10 @@ const pageRenderers = {
 };
 const ctx = {
   lang: () => state.lang, t, toast, icons,
+  // Playground tester "Watch it in the Lab": exact values + algorithm.
+  openLabWith(group, algo, values, target) {
+    goLab(group, algo, { values, target });
+  },
   bindOpenLab(root) {
     if (!root) return;
     root.querySelectorAll('[data-open-lab]').forEach((b) => {
@@ -1533,9 +1537,19 @@ const router = createRouter({
     updateTitle();
   },
 });
-function goLab(group, algo, { predict = false } = {}) {
+function goLab(group, algo, { predict = false, values = null, target = null } = {}) {
   if (parseHash(location.hash) !== 'lab') location.hash = 'lab';
   router.show('lab', { scroll: false });
+  if (Array.isArray(values) && values.length) {
+    state.values = [...values];
+    $('#customInput').value = values.join(', ');
+    $('#size').value = Math.min(40, Math.max(5, values.length)); syncRange($('#size'));
+    if (Number.isInteger(target)) { state.target = target; $('#targetInput').value = target; }
+    // Shareable exact state in the URL (refresh keeps the same bars).
+    const q = new URLSearchParams({ group, algo, values: values.join(',') });
+    if (group === 'searching' && Number.isInteger(target)) q.set('target', target);
+    history.replaceState(null, '', `${location.pathname}?${q}#lab`);
+  }
   select(group, algo);
   if (predict) {
     state.quiz = true; $('#quizToggle').checked = true;
@@ -1586,6 +1600,17 @@ if (params.get('theme') && validTheme(params.get('theme'), null)) {
 if (params.get('lang') && validLang(params.get('lang'), null)) {
   state.lang = params.get('lang');
   localStorage.setItem('bigohno_lang', state.lang);
+}
+// Exact values deep link (Playground Watch / shared): ?values=83,66,82&target=19
+if (params.get('values') && (state.group === 'sorting' || state.group === 'searching')) {
+  const vals = params.get('values').split(',').map(Number);
+  if (vals.length >= 1 && vals.length <= 40 && vals.every(v => Number.isInteger(v) && v >= -999 && v <= 999)) {
+    state.values = vals;
+    $('#customInput').value = vals.join(', ');
+    $('#size').value = Math.min(40, Math.max(5, vals.length));
+    const tg = parseWhole(params.get('target'), -999, 999);
+    if (tg !== null) { state.target = tg; $('#targetInput').value = tg; }
+  }
 }
 if (GRAPH.nodes.some(n => n.id === params.get('start'))) state.graphStart = params.get('start');
 if (GRAPH.nodes.some(n => n.id === params.get('dest'))) state.graphDest = params.get('dest');

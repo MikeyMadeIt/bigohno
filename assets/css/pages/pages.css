@@ -619,3 +619,19 @@ section[data-page]:not([hidden]){animation:pageIn .32s cubic-bezier(.2,.7,.2,1) 
 .pg-chip.hit{border-color:var(--bar-done);background:color-mix(in srgb,var(--bar-done) 16%,var(--surface));
   color:var(--ink)}
 .pg-open-lab{margin-top:.7rem}
+
+/* Play2: passes/errors plain rows (wag puro cards), examples, tester empty */
+.pg-cases{gap:0;border-top:1px solid var(--border)}
+.pg-cases li{border:0;border-bottom:1px solid var(--border);border-radius:0;padding:.5rem .15rem;background:transparent}
+.pg-cases li.pass,.pg-cases li.fail{border-color:var(--border)}
+.pg-error-card{border:0;border-bottom:1px solid var(--border);border-radius:0;background:transparent;padding:.45rem .15rem;margin-top:.35rem}
+.pg-console{border:0;border-top:1px solid var(--border);border-radius:0;background:transparent;padding:.5rem .15rem}
+.pg-message{border:0;border-bottom:1px solid var(--border);border-radius:0;background:transparent;padding:.55rem .15rem}
+.pg-examples{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;padding:.5rem .6rem;border-bottom:1px solid var(--border)}
+.pg-examples-label{font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:.15rem}
+.pg-example{padding:.28rem .6rem;border:1px solid var(--border);border-radius:999px;background:var(--surface);font-size:.74rem;font-weight:600;color:var(--ink)}
+.pg-example:hover{border-color:var(--accent);color:var(--accent-strong)}
+.pg-example:active{transform:scale(.96)}
+.pg-status{margin-left:auto;font-size:.68rem;color:var(--muted);white-space:nowrap}
+@media(max-width:480px){.pg-status{display:none}}
+.pg-tester-empty{margin:.8rem 0 0;padding:.55rem .15rem;border-bottom:1px dashed var(--border);color:var(--muted);font-size:.82rem}

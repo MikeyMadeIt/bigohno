@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { QUIZ, PUZZLES, scoreQuiz, swapTiles, checkArrangement, shuffled, BFS_ORDER } from '../assets/js/pages/challenges.js';
 import { SORT_TESTS, SEARCH_TESTS, TEMPLATES, checkSortResult, checkSearchResult,
-         runCasesLocally, workerSource, parseValues, runBuiltIn } from '../assets/js/pages/playground.js';
+         runCasesLocally, workerSource, parseValues, runBuiltIn, EXAMPLES } from '../assets/js/pages/playground.js';
 import { ALL_ALGO_KEYS, ACHIEVEMENTS, emptyProgress, normalizeProgress, computeAchievements,
          loadProgress, markVisited, markCompleted, recordScore, resetProgress } from '../assets/js/core/progress.js';
 import { parseHash, PAGES } from '../assets/js/pages/router.js';
@@ -145,6 +145,17 @@ test('custom tester: parse + built-ins', () => {
   assert.equal(found.result[found.found], 19);
   const missing = runBuiltIn('searching', 'linear', [1, 2, 3], 9);
   assert.equal(missing.found, -1);
+});
+
+test('playground examples: non-blank pass all cases', () => {
+  for (const [id, code] of Object.entries(EXAMPLES.sort)) {
+    if (id === 'blank') continue;
+    assert.ok(runCasesLocally('sort', new Function(code + '; return sort;')()).every((r) => r.pass), id);
+  }
+  for (const [id, code] of Object.entries(EXAMPLES.search)) {
+    if (id === 'blank') continue;
+    assert.ok(runCasesLocally('search', new Function(code + '; return search;')()).every((r) => r.pass), id);
+  }
 });
 
 test('learn catalog: 19 cards, bilingual, filterable', () => {
