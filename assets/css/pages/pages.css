@@ -443,3 +443,56 @@ section[data-page]:not([hidden]){animation:pageIn .32s cubic-bezier(.2,.7,.2,1) 
 .ctl.pg-field{flex:none;width:100%}
 .ctl.pg-field input{flex:none;height:40px}
 @media(max-width:760px){.cat-tab{flex-basis:114px;padding:.5rem .55rem}.cat-tab-desc{font-size:.6rem}}
+
+/* ===== Lab12: wider category rail + step-history card ===== */
+/* Category cards get real width; the rail scrolls horizontally with a
+   right-edge fade instead of squeezing descriptions into narrow columns. */
+.cat-tabs{
+  display:flex;gap:.55rem;overflow-x:auto;overflow-y:hidden;
+  padding:.15rem 2.75rem .45rem .05rem;scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;
+  -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 46px),transparent 100%);
+          mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 46px),transparent 100%);
+}
+.cat-tabs::-webkit-scrollbar{display:none}
+.cat-tab{
+  flex:0 0 clamp(184px,24vw,212px);min-height:72px;scroll-snap-align:start;
+  padding:.68rem .78rem;border-radius:14px;
+}
+.cat-tab-main{gap:.6rem}
+.cat-tab-main strong{font-size:.84rem;line-height:1.25;white-space:nowrap}
+.cat-tab-desc{margin-top:.32rem;font-size:.68rem;line-height:1.4;overflow-wrap:normal}
+@media(max-width:760px){
+  .cat-tabs{gap:.5rem;padding-right:2.9rem}
+  .cat-tab{flex-basis:188px;min-height:74px;padding:.68rem .76rem}
+  .cat-tab-main strong{font-size:.82rem}
+  .cat-tab-desc{font-size:.67rem}
+}
+
+/* History is its own card below the legend: breathing room, clear boundary,
+   and it never covers the canvas or squeezes against the stats. */
+.explain{
+  margin:.85rem 0 0;padding:.72rem .78rem .62rem;
+  border:1px solid var(--border);border-radius:14px;background:var(--surface);
+  font-size:.8rem;
+}
+.explain-head{
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  padding:0 .18rem .52rem;margin-bottom:.42rem;
+  border-bottom:1px solid color-mix(in srgb,var(--ink) 8%,transparent);
+}
+.explain-title{
+  font-size:.64rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+}
+.explain-count{font-size:.62rem;font-weight:700;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
+.explain-history{gap:.28rem}
+.explain-item{
+  align-items:center;gap:.6rem;padding:.42rem .52rem;border-radius:10px;
+  font-size:.76rem;line-height:1.45;
+}
+.explain-item.current{background:color-mix(in srgb,var(--accent) 10%,var(--bg))}
+.explain-step{min-width:2.35em;padding:.14rem .38rem}
+@media(max-width:560px){
+  .explain{margin-top:.75rem;padding:.66rem .62rem .56rem}
+  .explain-item{font-size:.73rem;padding:.4rem .46rem}
+}

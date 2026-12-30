@@ -17,7 +17,7 @@ import { renderChallenges } from './challenges.js';
 import { renderLearn } from './learn.js';
 import { renderProgress } from './progress-page.js';
 import { CODE_EXTRA } from '../algorithms/code-extra.js';
-import { animateIn, preloadMotion } from '../core/motion.js?v=24';
+import { animateIn, preloadMotion } from '../core/motion.js?v=25';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -49,6 +49,7 @@ function renderExplain(entries) {
   const key = entries.map(e => `${e.label}|${e.msg}`).join('\n');
   if (list._key === key) return;
   list._key = key;
+  const count = $('#explainCount'); if (count) count.textContent = entries.length ? t().stepHistoryLast.replace('{n}', entries.length) : '';
   list.replaceChildren(...entries.map((e, i) => {
     const li = document.createElement('li');
     li.className = 'explain-item' + (i === entries.length - 1 ? ' current' : '');
