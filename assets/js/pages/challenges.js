@@ -1,6 +1,8 @@
 // Challenges: complexity quiz (10 MCQ), arrange puzzles (tap-to-swap),
 // and a Predict-mode entry card. Scores save to progress.
 import { bfsSteps } from '../algorithms/trees-graphs.js';
+import { buildQuizRun, makeComplexityPuzzle, makeGraphPuzzle } from './quiz-bank.js';
+export { buildQuizRun, makeComplexityPuzzle, makeGraphPuzzle, GENERATORS } from './quiz-bank.js';
 import { recordScore, loadProgress } from '../core/progress.js';
 
 export const QUIZ = [
@@ -34,6 +36,24 @@ export const QUIZ = [
   { q: { en: 'Which grows slowest as n gets huge?', tl: 'Alin ang pinakamabagal lumaki habang lumalaki ang n?' },
     options: { en: ['O(n)', 'O(n log n)', 'O(log n)', 'O(2ⁿ)'], tl: ['O(n)', 'O(n log n)', 'O(log n)', 'O(2ⁿ)'] }, answer: 2,
     explain: { en: 'log n barely moves: doubling n adds just one step. 2ⁿ explodes — "big oh no" indeed.', tl: 'Halos hindi gumagalaw ang log n: isang step lang ang dagdag kapag dinoble ang n. Sumasabog ang 2ⁿ — "big oh no" talaga.' } },
+  { q: { en: 'A* differs from Dijkstra because it also uses…', tl: 'Iba ang A* sa Dijkstra dahil gumagamit din ito ng…' },
+    options: { en: ['a heuristic estimate to the goal', 'a stack', 'random pivots', 'sorting first'], tl: ['heuristic estimate papunta sa goal', 'stack', 'random pivots', 'pag-sort muna'] }, answer: 0,
+    explain: { en: 'A* ranks by f = g + h: cost so far plus estimated cost left, so it heads toward the goal.', tl: 'f = g + h ang basehan ng A*: gastos so far plus tantyang natitira, kaya dumidiretso ito sa goal.' } },
+  { q: { en: 'Amortized O(1) append means…', tl: 'Ang amortized O(1) append ay nangangahulugang…' },
+    options: { en: ['every append is O(1)', 'rare O(n) resizes average out to O(1) per append', 'append is O(log n)', 'the array never grows'], tl: ['bawat append ay O(1)', 'ang bihirang O(n) resize ay nag-a-average sa O(1) bawat append', 'O(log n) ang append', 'hindi lumalaki ang array'] }, answer: 1,
+    explain: { en: 'Doubling resizes cost O(n) rarely; spread over n appends that is O(1) each on average.', tl: 'Bihira ang O(n) na doubling resize; ikalat sa n appends, O(1) bawat isa sa average.' } },
+  { q: { en: 'Which sort is stable and O(n log n) worst-case?', tl: 'Aling sort ang stable at O(n log n) worst-case?' },
+    options: { en: ['Quick Sort', 'Heap Sort', 'Merge Sort', 'Selection Sort'], tl: ['Quick Sort', 'Heap Sort', 'Merge Sort', 'Selection Sort'] }, answer: 2,
+    explain: { en: 'Merge Sort keeps equal elements in order and never degrades — at O(n) extra space.', tl: 'Pinapanatili ng Merge Sort ang order ng magkapantay at hindi bumabagsak — kapalit ng O(n) extra space.' } },
+  { q: { en: 'In a binary heap stored in an array, children of index i are at…', tl: 'Sa binary heap na nasa array, ang children ng index i ay nasa…' },
+    options: { en: ['i+1 and i+2', '2i+1 and 2i+2', 'i/2 and i/2+1', '2i and 2i+1'], tl: ['i+1 at i+2', '2i+1 at 2i+2', 'i/2 at i/2+1', '2i at 2i+1'] }, answer: 1,
+    explain: { en: '0-based heap layout: left = 2i+1, right = 2i+2, parent = (i−1)/2.', tl: '0-based heap layout: kaliwa = 2i+1, kanan = 2i+2, parent = (i−1)/2.' } },
+  { q: { en: 'DFS preorder on a tree is the same idea as…', tl: 'Ang DFS preorder sa tree ay kapareho ng ideya ng…' },
+    options: { en: ['level-order traversal', 'inorder traversal', 'stack-based exploration', 'binary search'], tl: ['level-order traversal', 'inorder traversal', 'stack-based exploration', 'binary search'] }, answer: 2,
+    explain: { en: 'DFS dives deep first, exactly what a stack (or recursion) does.', tl: 'Lumalalim muna ang DFS, eksaktong ginagawa ng stack (o recursion).' } },
+  { q: { en: 'Why can a hash table degrade to O(n) lookup?', tl: 'Bakit maaaring bumagsak sa O(n) ang hash table lookup?' },
+    options: { en: ['too many buckets', 'all keys collide into one chain', 'keys are strings', 'the table is sorted'], tl: ['sobrang daming bucket', 'lahat ng key ay nag-collide sa isang chain', 'strings ang keys', 'naka-sort ang table'] }, answer: 1,
+    explain: { en: 'If every key hashes to the same bucket, lookup walks one long chain: O(n).', tl: 'Kung iisang bucket ang bagsak ng lahat ng key, isang mahabang chain ang lalakarin: O(n).' } },
 ];
 
 export const COMPLEXITY_ORDER = ['O(1)', 'O(log n)', 'O(n)', 'O(n log n)', 'O(n²)', 'O(2ⁿ)'];
@@ -74,28 +94,24 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const reducedMotion = () => typeof matchMedia !== 'undefined'
   && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// One quiz run: question order + option order (shuffled on retry so the
-// answers are not memorized by position). answers[i] = original option idx.
-function buildRun(shuffleRun) {
-  const idx = QUIZ.map((_, i) => i);
-  const order = shuffleRun ? shuffled(idx) : idx;
-  return order.map((qi) => ({
-    qi,
-    options: shuffleRun ? shuffled(QUIZ[qi].options.en.map((_, i) => i)) : QUIZ[qi].options.en.map((_, i) => i),
-  }));
-}
+// Quiz runs are generated fresh (quiz-bank.js): new parameters every run.
 const state = {
   tab: 'quiz',
-  run: buildRun(false), quizIdx: 0, answers: [], quizDone: false,
-  puzzle: 'complexity', order: [...PUZZLES.complexity.scramble],
+  run: buildQuizRun(QUIZ), quizIdx: 0, answers: [], quizDone: false,
+  puzzle: 'complexity', puzzleData: makeComplexityPuzzle(),
+  order: null,
   selected: null, checked: null, moves: 0, hint: null, swapped: [],
 };
+state.order = [...state.puzzleData.scramble];
+function newPuzzleData(type) {
+  return type === 'complexity' ? makeComplexityPuzzle() : makeGraphPuzzle(type);
+}
 
 export function streakOf(answers, run) {
   let streak = 0;
   for (let i = 0; i < answers.length; i++) {
     if (answers[i] === undefined) break;
-    streak = answers[i] === QUIZ[run[i].qi].answer ? streak + 1 : 0;
+    streak = answers[i] === run[i].answer ? streak + 1 : 0;
   }
   return streak;
 }
@@ -148,12 +164,12 @@ function renderQuiz(ctx) {
   const t = ctx.t(), lang = ctx.lang(), box = $('#quizCard');
   const best = loadProgress().scores.quiz;
   if (state.quizDone) {
-    const score = state.run.reduce((s, item, i) => s + (state.answers[i] === QUIZ[item.qi].answer ? 1 : 0), 0);
+    const score = state.run.reduce((s, item, i) => s + (state.answers[i] === item.answer ? 1 : 0), 0);
     const verdict = score >= 8 ? t.quizVerdictHigh : score >= 5 ? t.quizVerdictMid : t.quizVerdictLow;
     box.innerHTML = `
       <div class="chal-result">
-        <p class="chal-big mono">${score}<small>/${QUIZ.length}</small></p>
-        <p class="chal-verdict">${esc(verdict)}${best !== undefined ? ` · ${esc(t.bestScore)} ${best}/${QUIZ.length}` : ''}</p>
+        <p class="chal-big mono">${score}<small>/${state.run.length}</small></p>
+        <p class="chal-verdict">${esc(verdict)}${best !== undefined ? ` · ${esc(t.bestScore)} ${best}/${state.run.length}` : ''}</p>
         <div class="card-actions chal-actions">
           <button type="button" class="chip-btn primary" id="quizRestart"><i data-lucide="rotate-ccw"></i>${esc(t.retryShuffle)}</button>
           <button type="button" class="chip-btn" id="quizLearn"><i data-lucide="book-open"></i>${esc(t.openLearn)}</button>
@@ -161,8 +177,8 @@ function renderQuiz(ctx) {
         </div>
       </div>
       <h4 class="chal-review-t">${esc(t.reviewTitle)}</h4>
-      <ol class="chal-review">${state.run.map((item, i) => {
-        const q = QUIZ[item.qi], ok = state.answers[i] === q.answer;
+      <ol class="chal-review">${state.run.map((q, i) => {
+        const ok = state.answers[i] === q.answer;
         return `<li class="${ok ? 'ok' : 'bad'}">
           <span class="chal-review-ic"><i data-lucide="${ok ? 'check' : 'x'}"></i></span>
           <div><p>${esc(q.q[lang])}</p>
@@ -172,7 +188,7 @@ function renderQuiz(ctx) {
           <p class="chal-review-e">${esc(q.explain[lang])}</p></div></li>`;
       }).join('')}</ol>`;
     $('#quizRestart').addEventListener('click', () => {
-      state.run = buildRun(true); state.quizIdx = 0; state.answers = []; state.quizDone = false;
+      state.run = buildQuizRun(QUIZ); state.quizIdx = 0; state.answers = []; state.quizDone = false;
       renderQuiz(ctx); popIn(box);
     });
     $('#quizLearn').addEventListener('click', () => { location.hash = 'learn'; });
@@ -180,26 +196,25 @@ function renderQuiz(ctx) {
     ctx.icons();
     return;
   }
-  const item = state.run[state.quizIdx];
-  const q = QUIZ[item.qi];
+  const q = state.run[state.quizIdx];
   const picked = state.answers[state.quizIdx];
   const answered = state.answers.filter((a) => a !== undefined).length;
-  const scoreSoFar = state.run.reduce((s, it, i) => s + (state.answers[i] === QUIZ[it.qi].answer ? 1 : 0), 0);
+  const scoreSoFar = state.run.reduce((s, it, i) => s + (state.answers[i] === it.answer ? 1 : 0), 0);
   const streak = streakOf(state.answers, state.run);
   box.innerHTML = `
     <div class="chal-meta mono">
-      <span>${esc(t.question)} ${state.quizIdx + 1}/${QUIZ.length}</span>
+      <span>${esc(t.question)} ${state.quizIdx + 1}/${state.run.length}</span>
       <span>${esc(t.scoreSoFar)} ${scoreSoFar}/${answered}</span>
       ${streak >= 2 ? `<span class="chal-streak"><i data-lucide="flame"></i>${streak} ${esc(t.streak)}</span>` : ''}
       ${best !== undefined ? `<span>${esc(t.bestScore)} ${best}/10</span>` : ''}
     </div>
     <div class="chal-segs" aria-hidden="true">${state.run.map((it, i) => {
       const a = state.answers[i];
-      const cls = a === undefined ? (i === state.quizIdx ? 'now' : '') : a === QUIZ[it.qi].answer ? 'ok' : 'bad';
+      const cls = a === undefined ? (i === state.quizIdx ? 'now' : '') : a === it.answer ? 'ok' : 'bad';
       return `<i class="${cls}"></i>`;
     }).join('')}</div>
     <p class="quiz-q">${esc(q.q[lang])}</p>
-    <div class="quiz-options">${item.options.map((oi, pos) => {
+    <div class="quiz-options">${q.options[lang].map((_, oi) => { const pos = oi;
       const cls = picked === undefined ? '' : oi === q.answer ? 'correct' : oi === picked ? 'wrong' : 'dim';
       const mark = picked === undefined ? '' : oi === q.answer
         ? '<i data-lucide="check"></i>' : oi === picked ? '<i data-lucide="x"></i>' : '';
@@ -210,7 +225,7 @@ function renderQuiz(ctx) {
       <p class="chal-feedback ${picked === q.answer ? 'ok' : 'bad'}" role="status">
         <b>${esc(picked === q.answer ? t.correctWord : t.notQuite)}</b> ${esc(q.explain[lang])}</p>
       <div class="card-actions chal-actions">
-        <button type="button" class="chip-btn primary" id="quizNext">${esc(state.quizIdx === QUIZ.length - 1 ? t.seeScore : t.nextQ)}<i data-lucide="arrow-right"></i></button>
+        <button type="button" class="chip-btn primary" id="quizNext">${esc(state.quizIdx === state.run.length - 1 ? t.seeScore : t.nextQ)}<i data-lucide="arrow-right"></i></button>
       </div>` : ''}`;
   box.querySelectorAll('[data-opt]').forEach((b) => b.addEventListener('click', () => {
     state.answers[state.quizIdx] = Number(b.dataset.opt);
@@ -219,9 +234,9 @@ function renderQuiz(ctx) {
   }));
   const next = $('#quizNext');
   if (next) next.addEventListener('click', () => {
-    if (state.quizIdx === QUIZ.length - 1) {
+    if (state.quizIdx === state.run.length - 1) {
       state.quizDone = true;
-      const score = state.run.reduce((s, it, i) => s + (state.answers[i] === QUIZ[it.qi].answer ? 1 : 0), 0);
+      const score = state.run.reduce((s, it, i) => s + (state.answers[i] === it.answer ? 1 : 0), 0);
       recordScore('quiz', score);
       renderScores(ctx);
     } else state.quizIdx++;
@@ -232,14 +247,16 @@ function renderQuiz(ctx) {
 
 function renderArrange(ctx) {
   const t = ctx.t(), box = $('#arrangeCard');
-  const puzzle = PUZZLES[state.puzzle];
+  const puzzle = state.puzzleData;
   const best = loadProgress().scores[`arrange-${state.puzzle}`];
   box.innerHTML = `
     <div class="chal-seg" role="group" aria-label="${esc(t.arrangeTitle)}">
       <button type="button" data-puzzle="complexity" aria-pressed="${state.puzzle === 'complexity'}" class="${state.puzzle === 'complexity' ? 'active' : ''}">${esc(t.arrangeComplexity)}</button>
       <button type="button" data-puzzle="bfs" aria-pressed="${state.puzzle === 'bfs'}" class="${state.puzzle === 'bfs' ? 'active' : ''}">${esc(t.arrangeBfs)}</button>
+      <button type="button" data-puzzle="dfs" aria-pressed="${state.puzzle === 'dfs'}" class="${state.puzzle === 'dfs' ? 'active' : ''}">${esc(t.arrangeDfs)}</button>
     </div>
-    <p class="page-sub chal-hint">${esc(state.puzzle === 'complexity' ? t.arrangeHintC : t.arrangeHintB)}</p>
+    <p class="page-sub chal-hint">${esc(state.puzzle === 'complexity' ? t.arrangeHintC
+      : (state.puzzle === 'dfs' ? t.arrangeHintD : t.arrangeHintB).replace('{start}', puzzle.start || 'A'))}</p>
     <div class="chal-meta mono">
       <span>${esc(t.movesLabel)} ${state.moves}</span>
       ${best !== undefined ? `<span>${esc(t.bestScore)} ${best}/${puzzle.expected.length}</span>` : ''}
@@ -256,13 +273,14 @@ function renderArrange(ctx) {
     ${state.checked ? `
       <p class="chal-feedback ${state.checked.perfect ? 'ok' : 'bad'}" role="status">
         <b>${state.checked.correct}/${state.checked.total} ${esc(t.arrangeScore)}${state.checked.perfect ? ` — ${esc(t.perfect)}` : ''}</b>
-        ${esc(state.puzzle === 'complexity' ? t.arrangeExplainC : t.arrangeExplainB)}</p>` : ''}
+        ${esc(state.puzzle === 'complexity' ? t.arrangeExplainC : state.puzzle === 'dfs' ? t.arrangeExplainD : t.arrangeExplainB)}</p>` : ''}
     <div class="card-actions chal-actions">
       <button type="button" class="chip-btn primary" id="arrangeCheck"><i data-lucide="check"></i>${esc(t.checkBtn)}</button>
       <button type="button" class="chip-btn" id="arrangeHint"><i data-lucide="lightbulb"></i>${esc(t.hintBtn)}</button>
       <button type="button" class="chip-btn" id="arrangeShuffle"><i data-lucide="shuffle"></i>${esc(t.shuffleBtn)}</button>
-      ${state.puzzle === 'bfs'
-        ? `<button type="button" class="chip-btn" data-open-lab="graphs:bfs"><i data-lucide="flask-conical"></i>${esc(t.watchBfs)}</button>`
+      <button type="button" class="chip-btn" id="arrangeNew"><i data-lucide="dices"></i>${esc(t.newPuzzle)}</button>
+      ${state.puzzle !== 'complexity'
+        ? `<button type="button" class="chip-btn" data-open-lab="graphs:${state.puzzle}"><i data-lucide="flask-conical"></i>${esc(state.puzzle === 'dfs' ? t.watchDfs : t.watchBfs)}</button>`
         : `<button type="button" class="chip-btn" id="arrangeLearn"><i data-lucide="book-open"></i>${esc(t.openLearn)}</button>`}
     </div>`;
   state.swapped = [];
@@ -273,7 +291,8 @@ function renderArrange(ctx) {
   box.querySelectorAll('[data-puzzle]').forEach((b) => b.addEventListener('click', () => {
     if (state.puzzle === b.dataset.puzzle) return;
     state.puzzle = b.dataset.puzzle;
-    resetPuzzle([...PUZZLES[state.puzzle].scramble]);
+    state.puzzleData = newPuzzleData(state.puzzle);
+    resetPuzzle([...state.puzzleData.scramble]);
   }));
   box.querySelectorAll('[data-tile]').forEach((b) => b.addEventListener('click', () => {
     const i = Number(b.dataset.tile);
@@ -299,6 +318,10 @@ function renderArrange(ctx) {
     renderArrange(ctx);
   });
   $('#arrangeShuffle').addEventListener('click', () => resetPuzzle(shuffled(puzzle.expected)));
+  $('#arrangeNew').addEventListener('click', () => {
+    state.puzzleData = newPuzzleData(state.puzzle);
+    resetPuzzle([...state.puzzleData.scramble]);
+  });
   const learn = $('#arrangeLearn');
   if (learn) learn.addEventListener('click', () => { location.hash = 'learn'; });
   ctx.bindOpenLab(box);
@@ -312,7 +335,9 @@ function renderPredict(ctx) {
   const rows = [
     ['sorting:bubble', 'Bubble Sort', t.predictBubble],
     ['sorting:insertion', 'Insertion Sort', t.predictInsertion],
+    ['sorting:selection', 'Selection Sort', t.predictSelection],
     ['sorting:quick', 'Quick Sort', t.predictQuick],
+    ['sorting:heap', 'Heap Sort', t.predictHeap],
   ];
   box.innerHTML = `
     <p class="page-sub chal-hint">${esc(t.predictCard)}</p>

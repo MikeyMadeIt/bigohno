@@ -1,7 +1,7 @@
 // Phase 3 pages: quiz / puzzle / progress / playground / router / catalog.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { QUIZ, PUZZLES, scoreQuiz, swapTiles, checkArrangement, shuffled, BFS_ORDER, streakOf } from '../assets/js/pages/challenges.js';
+import { QUIZ, PUZZLES, scoreQuiz, swapTiles, checkArrangement, shuffled, BFS_ORDER, streakOf, buildQuizRun, makeComplexityPuzzle, makeGraphPuzzle, GENERATORS } from '../assets/js/pages/challenges.js';
 import { SORT_TESTS, SEARCH_TESTS, TEMPLATES, checkSortResult, checkSearchResult,
          runCasesLocally, workerSource, parseValues, runBuiltIn, EXAMPLES,
          PY_TEMPLATES, PY_EXAMPLES, pythonWorkerSource } from '../assets/js/pages/playground.js';
@@ -28,8 +28,8 @@ test('router parses page hashes only', () => {
   assert.equal(parseHash(null), null);
 });
 
-test('quiz: 10 bilingual MCQ, scoring', () => {
-  assert.equal(QUIZ.length, 10);
+test('quiz: concept bank bilingual MCQ, scoring', () => {
+  assert.ok(QUIZ.length >= 16);
   for (const q of QUIZ) {
     for (const lang of ['en', 'tl']) {
       assert.ok(q.q[lang] && q.explain[lang]);
@@ -37,7 +37,7 @@ test('quiz: 10 bilingual MCQ, scoring', () => {
     }
     assert.ok(q.answer >= 0 && q.answer < 4);
   }
-  assert.equal(scoreQuiz(QUIZ.map((q) => q.answer)), 10);
+  assert.equal(scoreQuiz(QUIZ.map((q) => q.answer)), QUIZ.length);
   assert.equal(scoreQuiz(QUIZ.map((q) => (q.answer + 1) % 4)), 0);
   assert.equal(scoreQuiz([]), 0);
 });
@@ -192,9 +192,81 @@ test('i18n EN/TL key parity', () => {
 });
 
 test('challenges: streak counts trailing correct answers', () => {
-  const run = QUIZ.map((_, qi) => ({ qi, options: [0, 1, 2, 3] }));
+  const run = QUIZ.map((q) => ({ ...q }));
   const right = QUIZ.map((q) => q.answer);
-  assert.equal(streakOf(right, run), 10);
+  assert.equal(streakOf(right, run), QUIZ.length);
   assert.equal(streakOf([right[0], (right[1] + 1) % 4, right[2], right[3]], run), 2);
   assert.equal(streakOf([], run), 0);
+});
+
+test('generated quiz: fresh questions every run, valid options', () => {
+  assert.ok(GENERATORS.length >= 18);
+  const runs = new Set();
+  for (let i = 0; i < 120; i++) {
+    const run = buildQuizRun(QUIZ);
+    assert.equal(run.length, 10);
+    assert.equal(new Set(run.map((q) => q.q.en)).size, 10, 'no dup questions in a run');
+    assert.ok(run.filter((q) => q.kind !== 'concept').length >= 7, 'mostly generated');
+    for (const q of run) {
+      for (const lang of ['en', 'tl']) {
+        assert.ok(q.q[lang] && q.explain[lang]);
+        assert.equal(q.options[lang].length, 4);
+        assert.equal(new Set(q.options[lang]).size, 4, q.q.en);
+      }
+      assert.ok(q.answer >= 0 && q.answer < 4);
+    }
+    runs.add(run.map((q) => q.q.en).join('|'));
+  }
+  assert.ok(runs.size >= 115, `runs differ (${runs.size}/120 unique)`);
+});
+
+test('generated answers: brute-force spot checks', () => {
+  // Deterministic rng so failures reproduce.
+  let seed = 42;
+  const rng = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  let checked = 0;
+  for (let i = 0; i < 400 && checked < 60; i++) {
+    const run = buildQuizRun(QUIZ, rng);
+    for (const q of run) {
+      const ans = q.options.en[q.answer];
+      let m;
+      if ((m = q.q.en.match(/^Hash table with h\(k\) = k mod (\d+): which bucket does key (\d+)/))) {
+        assert.equal(Number(ans), Number(m[2]) % Number(m[1]), q.q.en); checked++;
+      } else if ((m = q.q.en.match(/^Linear Search for (\d+) in \[([\d, ]+)\]/))) {
+        const a = m[2].split(',').map(Number), idx = a.indexOf(Number(m[1]));
+        assert.equal(Number(ans), idx === -1 ? a.length : idx + 1, q.q.en); checked++;
+      } else if ((m = q.q.en.match(/^Insert ([\d, ]+) into a max-heap/))) {
+        assert.equal(Number(ans), Math.max(...m[1].split(',').map(Number)), q.q.en); checked++;
+      } else if ((m = q.q.en.match(/^Selection Sort on (\d+) elements/))) {
+        const n = Number(m[1]); assert.equal(Number(ans), (n * (n - 1)) / 2, q.q.en); checked++;
+      } else if ((m = q.q.en.match(/pivot = last element \((\d+)\)/))) {
+        const a = q.q.en.match(/\[([\d, ]+)\]/)[1].split(',').map(Number);
+        assert.equal(Number(ans), a.filter((v) => v < Number(m[1])).length, q.q.en); checked++;
+      }
+    }
+  }
+  assert.ok(checked >= 25, `brute-checked ${checked} generated answers`);
+});
+
+test('arrange variants: complexity subsets + graph starts differ', () => {
+  const ladder = ['O(1)', 'O(log n)', 'O(√n)', 'O(n)', 'O(n log n)', 'O(n²)', 'O(n³)', 'O(2ⁿ)', 'O(n!)'];
+  const variants = new Set(), starts = new Set();
+  for (let i = 0; i < 80; i++) {
+    const c = makeComplexityPuzzle();
+    assert.equal(c.expected.length, 6);
+    const idx = c.expected.map((x) => ladder.indexOf(x));
+    assert.ok(idx.every((v, j) => j === 0 || v > idx[j - 1]), 'ladder order');
+    assert.equal(checkArrangement(c.scramble, c.expected).perfect, false);
+    variants.add(c.expected.join(','));
+    for (const kind of ['bfs', 'dfs']) {
+      const g = makeGraphPuzzle(kind);
+      assert.equal(g.expected.length, 8);
+      assert.equal(g.expected[0], g.start);
+      assert.equal(new Set(g.expected).size, 8);
+      assert.equal(checkArrangement(g.scramble, g.expected).perfect, false);
+      starts.add(g.start);
+    }
+  }
+  assert.ok(variants.size > 20, `complexity variants ${variants.size}`);
+  assert.ok(starts.size >= 6, `graph starts ${[...starts]}`);
 });
