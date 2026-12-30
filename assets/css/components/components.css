@@ -211,3 +211,50 @@ input.range:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px color-mix(i
 .code .ln{flex:0 0 2ch;text-align:right;color:rgba(230,230,240,.34);user-select:none;font-size:.72rem;line-height:inherit}
 .code .line.hl{border-radius:0;background:var(--code-hi)}
 .code .line.hl .ln{color:var(--lime)}
+
+/* ===== Lab round 2: picker hierarchy, player panel, VSCode code ===== */
+.lab-picker{gap:.55rem;border:1px solid var(--border);border-radius:16px;padding:.8rem .9rem;background:var(--surface)}
+.picker-row{display:grid;grid-template-columns:104px 1fr;align-items:center;gap:.6rem;min-width:0}
+.picker-label{display:flex;align-items:center;gap:.45rem;font-size:.66rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+.picker-label b{display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--accent);color:#fff;font-size:.66rem;letter-spacing:0}
+.picker-row .pill-scroll{padding-bottom:.15rem}
+.cat-pill .pill-count{font-family:'JetBrains Mono',monospace;font-size:.64rem;font-weight:700;margin-left:.45rem;
+  padding:.08rem .38rem;border-radius:999px;background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.cat-pill[aria-selected="true"] .pill-count{background:rgba(255,255,255,.24)}
+@media(max-width:560px){.picker-row{grid-template-columns:1fr;gap:.3rem}.lab-picker{padding:.7rem .75rem}}
+.crumb{margin:0 0 .25rem;font-size:.72rem;font-weight:600;letter-spacing:.04em;color:var(--muted)}
+.crumb b{color:var(--accent-strong)}
+
+/* control panel: transport + scrub + sliders + actions in one place */
+.ctl-panel{margin-top:.9rem;border:1px solid var(--border);border-radius:16px;padding:.85rem .95rem 1rem;background:var(--surface)}
+.ctl-panel .transport{margin-top:0}
+.ctl-panel .controls-row{margin-top:.85rem}
+.scrub-row{display:flex;align-items:center;gap:.7rem;margin-top:.45rem}
+.scrub-row .scrub{flex:1}
+.scrub-pct{font-size:.74rem;font-weight:700;color:var(--accent-strong);min-width:4ch;text-align:right}
+input.range{height:26px}
+input.range::-webkit-slider-runnable-track{height:6px}
+input.range::-webkit-slider-thumb{width:20px;height:20px;margin-top:-7px;border-width:2.5px;transition:transform .14s,box-shadow .14s}
+input.range:active::-webkit-slider-thumb{transform:scale(1.22);box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 22%,transparent)}
+.scrub.range{height:28px}
+.scrub.range::-webkit-slider-runnable-track{height:7px}
+.scrub.range::-webkit-slider-thumb{width:22px;height:22px;margin-top:-7.5px;background:var(--accent);border-color:var(--surface);box-shadow:0 1px 6px rgba(0,0,0,.25)}
+.slider-ctl{flex:1 1 150px}
+.slider-ctl input.range{flex:1;width:auto;min-width:70px}
+#customRow .ctl.grow{flex:1 1 220px}
+@media(max-width:560px){
+  .ctl-panel{padding:.75rem .8rem .9rem}
+  .slider-ctl{flex:1 1 42%}
+  #mainCtlRow{gap:.7rem .8rem}
+}
+
+/* code: VSCode light/dark */
+.code-card{background:var(--code-bg)}
+.code-head{background:var(--code-bg);border-bottom:1px solid var(--border)}
+.code{background:var(--code-bg);color:var(--code-ink)}
+.code .ln{color:color-mix(in srgb,var(--code-ink) 38%,transparent)}
+.code .line.hl{background:var(--code-hi)}
+.code .line.hl .ln{color:var(--accent-strong);font-weight:700}
+.tok-kw{color:var(--tok-kw)} .tok-ctl{color:var(--tok-ctl)} .tok-str{color:var(--tok-str)}
+.tok-num{color:var(--tok-num)} .tok-fn{color:var(--tok-fn)} .tok-type{color:var(--tok-type)}
+.tok-com{color:var(--tok-com);font-style:italic} .tok-var{color:var(--tok-var)} .tok-prop{color:var(--tok-prop)}

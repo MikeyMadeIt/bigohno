@@ -111,13 +111,13 @@ function quick(input) {
     if (lo > hi) return;
     if (lo === hi) { sorted.add(lo); return; }
     const pivot = a[hi]; let i = lo;
-    steps.push(snap(a, { hi: [hi], sorted: [...sorted], cmp, swp, line: { py: 9, js: 9 }, msg: { en: `Pivot = ${pivot}. Smaller values go left, bigger go right.`, tl: `Pivot = ${pivot}. Mas maliliit sa kaliwa, mas malalaki sa kanan.` } }));
+    steps.push(snap(a, { hi: [hi], pivot: hi, sorted: [...sorted], cmp, swp, line: { py: 9, js: 9 }, msg: { en: `Pivot = ${pivot}. Smaller values go left, bigger go right.`, tl: `Pivot = ${pivot}. Mas maliliit sa kaliwa, mas malalaki sa kanan.` } }));
     for (let j = lo; j < hi; j++) {
       cmp++;
-      steps.push(snap(a, { hi: [j, hi], sorted: [...sorted], kind: 'compare', cmp, swp, line: { py: 12, js: 12 }, msg: { en: `Is ${a[j]} < pivot ${pivot}?`, tl: `Mas maliit ba ang ${a[j]} sa pivot ${pivot}?` } }));
+      steps.push(snap(a, { hi: [j, hi], pivot: hi, sorted: [...sorted], kind: 'compare', cmp, swp, line: { py: 12, js: 12 }, msg: { en: `Is ${a[j]} < pivot ${pivot}?`, tl: `Mas maliit ba ang ${a[j]} sa pivot ${pivot}?` } }));
       if (a[j] < pivot) {
         if (i !== j) { [a[i], a[j]] = [a[j], a[i]]; swp++;
-          steps.push(snap(a, { hi: [i, j], sorted: [...sorted], kind: 'swap', cmp, swp, line: { py: 13, js: 13 }, msg: { en: `Yes — swap ${a[i]} to the left side.`, tl: `Oo — ilipat ang ${a[i]} sa kaliwang panig.` } }));
+          steps.push(snap(a, { hi: [i, j], pivot: hi, sorted: [...sorted], kind: 'swap', cmp, swp, line: { py: 13, js: 13 }, msg: { en: `Yes — swap ${a[i]} to the left side.`, tl: `Oo — ilipat ang ${a[i]} sa kaliwang panig.` } }));
         }
         i++;
       }

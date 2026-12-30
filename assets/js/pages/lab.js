@@ -88,7 +88,7 @@ const lastAlgo = {};
 function buildPicker() {
   lastAlgo[state.group] = state.algo;
   $('#catScroll').innerHTML = Object.keys(GROUPS).map(g =>
-    `<button type="button" class="cat-pill" role="tab" data-cat="${g}" aria-selected="${state.group === g}">${t()[CAT_LABEL[g]]}</button>`).join('');
+    `<button type="button" class="cat-pill" role="tab" data-cat="${g}" aria-selected="${state.group === g}">${t()[CAT_LABEL[g]]}<span class="pill-count">${GROUPS[g].length}</span></button>`).join('');
   $('#algoScroll').innerHTML = GROUPS[state.group].map(id => {
     const m = state.group === 'structures' ? STRUCT_META[id]
       : state.group === 'race' ? null
@@ -148,6 +148,14 @@ function renderAll(animate) {
   const m = meta(), isStruct = state.group === 'structures', isRace = state.group === 'race',
         isGraph = state.group === 'graphs';
   $('#algoTitle').textContent = algoName(state.algo, state.group);
+  $('#crumb').innerHTML = `${t()[CAT_LABEL[state.group]]} <span aria-hidden="true">›</span> <b>${algoName(state.algo, state.group)}</b>`;
+  const legend = $('#stageLegend');
+  legend.hidden = state.group !== 'sorting';
+  if (!legend.hidden) {
+    legend.innerHTML = `<span><i class="lg lg-compare"></i>${t().legendCompare}</span><span><i class="lg lg-swap"></i>${t().legendSwap}</span>`
+      + (state.algo === 'quick' ? `<span><i class="lg lg-pivot"></i>${t().legendPivot}</span>` : '')
+      + `<span><i class="lg lg-sorted"></i>${t().legendSorted}</span>`;
+  }
   $('#algoDesc').textContent = m.desc[state.lang];
   $('#complexity').innerHTML = isRace
     ? `<span>${SORT_META[state.race.a].name} <b>${t().algoA.slice(-1)}</b></span><span>${SORT_META[state.race.b].name} <b>${t().algoB.slice(-1)}</b></span>`
@@ -167,6 +175,7 @@ function renderAll(animate) {
   $('#quizCtl').style.display = state.group === 'sorting' ? '' : 'none';
   $('#sizeCtl').style.display = isGraph ? 'none' : '';
   $('#shuffleBtn').style.display = isGraph ? 'none' : '';
+  $('#randomBtn').style.display = isGraph ? 'none' : '';
   $('#customRow').style.display = isGraph ? 'none' : '';
   $('#graphRow').hidden = !isGraph;
   $('#builderRow').hidden = !isGraph;
@@ -224,8 +233,12 @@ function renderBarsInto(box, step) {
     wrap.style.transform = `translateX(${pos * 100}%)`;
     wrap.style.zIndex = step.hi.includes(pos) ? 2 : 1;
     bar.style.height = `${Math.max(4, (v / max) * 88)}%`;
-    bar.className = 'bar ' + (step.sorted?.includes(pos) ? 'done' : step.hi.includes(pos) ? (step.kind === 'swap' ? 'swap' : 'hi') : '');
+    const barCls = step.sorted?.includes(pos) ? 'done'
+      : pos === step.pivot ? 'pivot'
+      : step.hi.includes(pos) ? (step.kind === 'swap' ? 'swap' : 'hi') : '';
+    bar.className = 'bar ' + barCls;
     wrap.children[1].textContent = v;
+    wrap.children[1].className = 'bar-val' + (barCls ? ' on ' + barCls : '');
   });
   box._vals = [...step.a]; box._elem = order;
 }
@@ -250,6 +263,7 @@ function renderStep() {
   setStat($('#statStep'), state.step);
   setStat($('#statProg'), `${state.steps.length > 1 ? Math.round((state.step / (state.steps.length - 1)) * 100) : 0}%`);
   $('#stepCount').textContent = `${state.step} / ${state.steps.length - 1}`;
+  $('#scrubPct').textContent = `${state.steps.length > 1 ? Math.round((state.step / (state.steps.length - 1)) * 100) : 0}%`;
   $('#scrub').value = state.step; syncRange($('#scrub'));
   renderCode(s.line);
   if (state.steps.length > 1 && state.step === state.steps.length - 1) {
@@ -263,6 +277,40 @@ function codeLines() {
   if (state.codeLang === 'py' || state.codeLang === 'js') return meta().code[state.codeLang];
   return CODE_EXTRA[`${state.group}:${state.algo}`]?.[state.codeLang] || meta().code.py;
 }
+// VSCode-style syntax colors (token classes styled per theme in CSS).
+const CODE_KEYWORDS = {
+  py: ['def','return','if','elif','else','for','while','in','not','and','or','None','True','False','len','range','class','import','from','break','continue','pass','is'],
+  js: ['function','return','if','else','for','while','const','let','var','new','null','undefined','true','false','break','continue','of','in','class','this'],
+  java: ['public','private','static','void','int','long','double','boolean','class','new','return','if','else','for','while','null','true','false','break','continue','this','final'],
+  cpp: ['int','long','double','bool','void','auto','class','struct','return','if','else','for','while','nullptr','true','false','break','continue','const','using','namespace','std','include','vector','queue','stack','priority_queue','pair','size_t'],
+};
+const CODE_CONTROL = new Set(['if','elif','else','for','while','return','break','continue','in','of']);
+function highlightCode(line, lang) {
+  const esc = (x) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const kw = new Set(CODE_KEYWORDS[lang] || []);
+  const re = /(#[^\n]*|\/\/[^\n]*)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)/g;
+  let out = '', last = 0, m;
+  while ((m = re.exec(line))) {
+    out += esc(line.slice(last, m.index));
+    const [tok, comment, str, num, word] = m;
+    if (comment && (lang === 'py' ? tok.startsWith('#') : tok.startsWith('//'))) out += `<span class="tok-com">${esc(tok)}</span>`;
+    else if (comment && lang === 'cpp' && tok.startsWith('#')) out += `<span class="tok-ctl">${esc(tok.split(' ')[0])}</span>${esc(tok.slice(tok.split(' ')[0].length))}`;
+    else if (comment) out += esc(tok);
+    else if (str) out += `<span class="tok-str">${esc(tok)}</span>`;
+    else if (num) out += `<span class="tok-num">${esc(tok)}</span>`;
+    else if (word) {
+      const next = line.slice(re.lastIndex).match(/^\s*(\()?/);
+      const prev = line.slice(0, m.index).trimEnd().slice(-1);
+      if (kw.has(word)) out += `<span class="${CODE_CONTROL.has(word) ? 'tok-ctl' : 'tok-kw'}">${word}</span>`;
+      else if (next && next[1]) out += `<span class="tok-fn">${word}</span>`;
+      else if (/^[A-Z]/.test(word)) out += `<span class="tok-type">${word}</span>`;
+      else if (prev === '.') out += `<span class="tok-prop">${word}</span>`;
+      else out += `<span class="tok-var">${word}</span>`;
+    }
+    last = re.lastIndex;
+  }
+  return out + esc(line.slice(last));
+}
 function renderCode(lineObj) {
   const lines = codeLines();
   let hl = -1;
@@ -270,9 +318,8 @@ function renderCode(lineObj) {
     if (state.codeLang === 'py' || state.codeLang === 'js') hl = lineObj[state.codeLang] ?? -1;
     else hl = CODE_EXTRA[`${state.group}:${state.algo}`]?.map?.[state.codeLang]?.[lineObj.py] ?? -1;
   }
-  const esc = (x) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   $('#codePre').innerHTML = lines.map((l, i) =>
-    `<span class="line${i === hl ? ' hl' : ''}"><span class="ln">${i + 1}</span><span>${esc(l) || ' '}</span></span>`).join('');
+    `<span class="line${i === hl ? ' hl' : ''}"><span class="ln">${i + 1}</span><span class="src">${highlightCode(l, state.codeLang) || ' '}</span></span>`).join('');
   const base = algoName(state.algo, state.group).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
   $('#codeFile').textContent = `${base}.${CODE_FILE[state.codeLang]}`;
   const pre = $('#codePre'), hlEl = pre.querySelector('.hl');
@@ -1077,6 +1124,19 @@ $('#prevBtn').addEventListener('click', () => { stop(); if (state.step > 0) { st
 $('#resetBtn').addEventListener('click', () => { stop(); state.step = 0; state.quizAskedFor = -1; hideQuiz(); renderStep(); });
 $('#scrub').addEventListener('input', (e) => { stop(); state.step = Number(e.target.value); renderStep(); });
 $('#shuffleBtn').addEventListener('click', shuffle);
+$('#randomBtn').addEventListener('click', () => {
+  const vals = randomValues(Number($('#size').value));
+  $('#customInput').value = vals.join(', ');
+  stop(); hideQuiz(); state.quizAskedFor = -1;
+  state.values = vals;
+  if (state.group === 'searching') {
+    $('#targetInput').value = Math.random() < 0.6
+      ? vals[Math.floor(Math.random() * vals.length)]
+      : 5 + Math.floor(Math.random() * 91);
+  }
+  rebuildSteps(true); renderAll();
+  toast(state.lang === 'tl' ? 'Random values — pwede mong i-edit sa Custom values.' : 'Random values — edit them in Custom values if you like.');
+});
 $('#size').addEventListener('change', shuffle);
 $('#targetInput').addEventListener('change', () => { stop(); rebuildSteps(true); renderStep(); });
 $('#customBtn').addEventListener('click', () => {
