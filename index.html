@@ -26,11 +26,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/base/base.css?v=6">
-<link rel="stylesheet" href="assets/css/layout/layout.css?v=6">
-<link rel="stylesheet" href="assets/css/components/components.css?v=6">
-<link rel="stylesheet" href="assets/css/pages/lab.css?v=6">
-<link rel="stylesheet" href="assets/css/pages/pages.css?v=6">
+<link rel="stylesheet" href="assets/css/base/base.css?v=7">
+<link rel="stylesheet" href="assets/css/layout/layout.css?v=7">
+<link rel="stylesheet" href="assets/css/components/components.css?v=7">
+<link rel="stylesheet" href="assets/css/pages/lab.css?v=7">
+<link rel="stylesheet" href="assets/css/pages/pages.css?v=7">
 <script>
   // Theme/lang before paint (no flash)
   try {
@@ -46,44 +46,83 @@
   <div class="splash-bars"><i></i><i></i><i></i><i></i><i></i></div>
   <p class="splash-name">big<em>ohno</em></p>
 </div>
+<div class="theme-bg" aria-hidden="true">
+  <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice">
+    <path class="curve c2" d="M-40 880 Q 520 860 900 420 T 1500 -80"/>
+    <path class="curve c1" d="M-40 880 Q 700 820 1500 260"/>
+    <path class="curve c0" d="M-40 880 Q 500 640 1500 560"/>
+    <path class="swap-arc" d="M180 760 Q 300 640 420 740"/>
+    <path class="swap-arc" d="M1020 800 Q 1140 680 1260 780"/>
+    <g class="skyline"></g>
+  </svg>
+</div>
+<div class="shell">
+<aside class="sidebar">
+  <a class="brand" href="#home" aria-label="bigohno home">
+    <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span class="brand-name">big<em>ohno</em></span>
+  </a>
+  <p class="side-tag mono">O(n²) happens.</p>
+  <nav class="side-nav" aria-label="Pages">
+    <button type="button" data-route="home"><i data-lucide="house"></i><span data-i18n="navHome">Home</span></button>
+    <button type="button" data-route="lab"><i data-lucide="flask-conical"></i><span data-i18n="navLab">Lab</span></button>
+    <button type="button" data-route="playground"><i data-lucide="code-2"></i><span data-i18n="navPlayground">Playground</span></button>
+    <button type="button" data-route="challenges"><i data-lucide="trophy"></i><span data-i18n="navChallenges">Challenges</span></button>
+    <button type="button" data-route="learn"><i data-lucide="book-open"></i><span data-i18n="navLearn">Learn</span></button>
+    <button type="button" data-route="progress"><i data-lucide="chart-no-axes-column"></i><span data-i18n="navProgress">Progress</span></button>
+  </nav>
+  <p class="side-label mono" data-i18n="categoriesTitle">Browse by category</p>
+  <nav class="side-cats" aria-label="Categories">
+    <button type="button" data-open-lab="sorting:bubble"><i data-lucide="arrow-up-narrow-wide"></i><span data-i18n="navSorting">Sorting</span><span class="mono side-o">O(n²)</span></button>
+    <button type="button" data-open-lab="searching:binary"><i data-lucide="scan-search"></i><span data-i18n="navSearching">Searching</span><span class="mono side-o">O(log n)</span></button>
+    <button type="button" data-open-lab="structures:bst"><i data-lucide="layers"></i><span data-i18n="navStructures">Structures</span><span class="mono side-o">O(1)</span></button>
+    <button type="button" data-open-lab="graphs:dijkstra"><i data-lucide="network"></i><span data-i18n="navGraphs">Graphs</span><span class="mono side-o">O(E log V)</span></button>
+    <button type="button" data-open-lab="race:race"><i data-lucide="flag"></i><span data-i18n="navRace">Race</span><span class="mono side-o">1v1</span></button>
+  </nav>
+  <div class="side-foot">
+    <div class="lang-toggle" role="group" aria-label="Language / Wika">
+      <button type="button" id="langEn" aria-pressed="true">EN</button>
+      <button type="button" id="langTl" aria-pressed="false">TL</button>
+    </div>
+    <button type="button" class="icon-btn" id="themeBtn" aria-label="Toggle theme"><i data-lucide="moon"></i></button>
+  </div>
+</aside>
+<div class="maincol">
 <header class="topbar">
-  <div class="container-xl topbar-in">
-    <a class="brand" href="#home" id="brandHome" aria-label="bigohno home">
+  <div class="topbar-in">
+    <a class="brand mobile-brand" href="#home" aria-label="bigohno home">
       <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
       <span class="brand-name">big<em>ohno</em></span>
     </a>
-    <nav class="page-links d-none d-lg-flex" aria-label="Pages">
-      <button type="button" data-route="home" data-i18n="navHome">Home</button>
-      <button type="button" data-route="lab" data-i18n="navLab">Lab</button>
-      <button type="button" data-route="playground" data-i18n="navPlayground">Playground</button>
-      <button type="button" data-route="challenges" data-i18n="navChallenges">Challenges</button>
-      <button type="button" data-route="learn" data-i18n="navLearn">Learn</button>
-      <button type="button" data-route="progress" data-i18n="navProgress">Progress</button>
-    </nav>
-    <div class="top-actions">
+    <span class="top-curves mono" aria-hidden="true">O(log n) · O(n log n) · <b>O(n²)</b></span>
+    <div class="top-actions mobile-actions">
       <div class="lang-toggle" role="group" aria-label="Language / Wika">
-        <button type="button" id="langEn" aria-pressed="true">EN</button>
-        <button type="button" id="langTl" aria-pressed="false">TL</button>
+        <button type="button" id="langEnM" aria-pressed="true">EN</button>
+        <button type="button" id="langTlM" aria-pressed="false">TL</button>
       </div>
-      <button type="button" class="icon-btn" id="themeBtn" aria-label="Toggle theme"><i data-lucide="moon"></i></button>
+      <button type="button" class="icon-btn" id="themeBtnM" aria-label="Toggle theme"><i data-lucide="moon"></i></button>
     </div>
   </div>
-  <nav class="mobile-nav" aria-label="Pages">
-    <button type="button" data-route="home" data-i18n="navHome">Home</button>
-    <button type="button" data-route="lab" data-i18n="navLab">Lab</button>
-    <button type="button" data-route="playground" data-i18n="navPlayground">Playground</button>
-    <button type="button" data-route="challenges" data-i18n="navChallenges">Challenges</button>
-    <button type="button" data-route="learn" data-i18n="navLearn">Learn</button>
-    <button type="button" data-route="progress" data-i18n="navProgress">Progress</button>
-  </nav>
 </header>
-
 <main class="container-xl">
   <section data-page="home" id="page-home">
   <section class="hero">
-    <p class="kicker" data-i18n="kicker">A visual laboratory for computer science</p>
-    <h1 data-i18n-html="heroTitle">See algorithms <span class="accent">move.</span></h1>
-    <p class="hero-sub" data-i18n="heroSub">Don't just read that Bubble Sort compares neighbours — watch the comparisons, swaps, and searches happen. Play it, step it, scrub it, predict it.</p>
+    <div class="hero-copy">
+      <p class="kicker" data-i18n="kicker">A visual laboratory for computer science</p>
+      <h1 data-i18n-html="heroTitle">See algorithms <span class="accent">move.</span></h1>
+      <p class="hero-sub" data-i18n="heroSub">Don't just read that Bubble Sort compares neighbours — watch the comparisons, swaps, and searches happen. Play it, step it, scrub it, predict it.</p>
+      <div class="hero-stats" id="homeStats"></div>
+    </div>
+    <div class="hero-viz" aria-hidden="true">
+      <svg class="hero-curves" viewBox="0 0 420 240" preserveAspectRatio="none">
+        <path class="curve c2" d="M10 230 Q 200 225 410 10"/>
+        <path class="curve c1" d="M10 230 Q 240 200 410 90"/>
+        <path class="curve c0" d="M10 230 Q 180 150 410 135"/>
+      </svg>
+      <span class="curve-label mono cl2">O(n²)</span><span class="curve-label mono cl1">O(n log n)</span><span class="curve-label mono cl0">O(log n)</span>
+      <div class="hero-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <p class="hero-viz-cap mono">swap · swap · sorted-ish</p>
+    </div>
   </section>
     <h2 class="section-title" data-i18n="featuredTitle">Start here</h2>
     <p class="section-sub" data-i18n="featuredSub">Four ways in — pick one and watch it move.</p>
@@ -91,7 +130,6 @@
     <h2 class="section-title" data-i18n="categoriesTitle">Browse by category</h2>
     <p class="section-sub"></p>
     <div class="category-grid" id="categoryGrid"></div>
-    <div class="stats-row home-stats" id="homeStats"></div>
   <section class="how">
     <h2 data-i18n="howTitle">How to use the lab</h2>
     <div class="how-grid">
@@ -371,27 +409,49 @@
 </main>
 
 <footer class="footer">
-  <div class="container-xl footer-in">
-    <div>
-      <p class="brand-name">big<em>ohno</em></p>
-      <p class="footer-tag" data-i18n="footerTag">See algorithms move — big oh no, it's O(n²). A visual laboratory for computer science — free, no account.</p>
+  <div class="container-xl">
+    <div class="footer-grid">
+      <div>
+        <p class="brand-name">big<em>ohno</em></p>
+        <p class="footer-tag" data-i18n="footerTag">See algorithms move — big oh no, it's O(n²).</p>
+        <p class="footer-desc" data-i18n="footerDesc">A visual laboratory for computer science: watch sorting, searching, structures, and graph algorithms actually move. Free, no account, English or Tagalog.</p>
+      </div>
+      <nav class="footer-col" aria-label="Explore">
+        <h3 data-i18n="footerExplore">Explore</h3>
+        <button type="button" data-route="home" data-i18n="navHome">Home</button>
+        <button type="button" data-route="lab" data-i18n="navLab">Lab</button>
+        <button type="button" data-route="playground" data-i18n="navPlayground">Playground</button>
+        <button type="button" data-route="challenges" data-i18n="navChallenges">Challenges</button>
+        <button type="button" data-route="learn" data-i18n="navLearn">Learn</button>
+        <button type="button" data-route="progress" data-i18n="navProgress">Progress</button>
+      </nav>
+      <nav class="footer-col" aria-label="Project">
+        <h3 data-i18n="footerProject">Project</h3>
+        <a href="https://github.com/MikeyMadeIt/bigohno" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/MikeyMadeIt/bigohno/issues" target="_blank" rel="noopener" data-i18n="footerIssues">Report a bug</a>
+        <a href="https://github.com/MikeyMadeIt/bigohno/discussions" target="_blank" rel="noopener" data-i18n="footerDiscuss">Discuss ideas</a>
+        <a href="https://proofuni.vercel.app" target="_blank" rel="noopener">proofuni</a>
+      </nav>
     </div>
-    <nav class="footer-links" aria-label="Footer">
-      <button type="button" data-route="home" data-i18n="navHome">Home</button>
-      <button type="button" data-route="lab" data-i18n="navLab">Lab</button>
-      <button type="button" data-route="playground" data-i18n="navPlayground">Playground</button>
-      <button type="button" data-route="challenges" data-i18n="navChallenges">Challenges</button>
-      <button type="button" data-route="learn" data-i18n="navLearn">Learn</button>
-      <button type="button" data-route="progress" data-i18n="navProgress">Progress</button>
-      <a href="https://github.com/MikeyMadeIt/bigohno" target="_blank" rel="noopener">GitHub</a>
-    </nav>
-    <p class="footer-built">Built by <a href="https://github.com/MikeyMadeIt" target="_blank" rel="noopener"><strong>MikeyMadeIt</strong></a> · <span data-i18n="footerNote">Progress and preferences stay on your device.</span></p>
+    <div class="footer-bottom">
+      <p>© 2026 bigohno · <span data-i18n="footerNote">Progress and preferences stay on your device.</span></p>
+      <p>Built by <a href="https://github.com/MikeyMadeIt" target="_blank" rel="noopener"><strong>MikeyMadeIt</strong></a></p>
+    </div>
   </div>
 </footer>
-
+</div>
+</div>
+<nav class="bottom-nav" aria-label="Pages">
+  <button type="button" data-route="home"><i data-lucide="house"></i><span data-i18n="navHome">Home</span></button>
+  <button type="button" data-route="lab"><i data-lucide="flask-conical"></i><span data-i18n="navLab">Lab</span></button>
+  <button type="button" data-route="playground"><i data-lucide="code-2"></i><span data-i18n="navPlayground">Playground</span></button>
+  <button type="button" data-route="challenges"><i data-lucide="trophy"></i><span data-i18n="navChallenges">Challenges</span></button>
+  <button type="button" data-route="learn"><i data-lucide="book-open"></i><span data-i18n="navLearn">Learn</span></button>
+  <button type="button" data-route="progress"><i data-lucide="chart-no-axes-column"></i><span data-i18n="navProgress">Progress</span></button>
+</nav>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
-<script type="module" src="assets/js/pages/lab.js?v=6"></script>
+<script type="module" src="assets/js/pages/lab.js?v=7"></script>
 </body>
 </html>

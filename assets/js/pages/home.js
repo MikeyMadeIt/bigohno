@@ -17,13 +17,11 @@ export function renderHome(ctx) {
     { icon: 'git-fork', title: t.featBstT, body: t.featBst, open: 'structures:bst' },
   ];
   document.querySelector('#featuredGrid').innerHTML = featured.map((f) => `
-    <article class="feature-card">
+    <article class="start-row">
       <span class="feature-icon"><i data-lucide="${f.icon}"></i></span>
-      <h3>${esc(f.title)}</h3><p>${esc(f.body)}</p>
-      <div class="card-actions">
-        <button type="button" class="chip-btn primary" data-open-lab="${f.open}"${f.predict ? ' data-predict="1"' : ''}>${esc(t.tryIt)}</button>
-        ${f.extra ? `<button type="button" class="chip-btn" data-open-lab="${f.extra}">${esc(f.extraLabel)}</button>` : ''}
-      </div>
+      <div class="start-copy"><h3>${esc(f.title)}</h3><p>${esc(f.body)}</p></div>
+      ${f.extra ? `<button type="button" class="chip-btn start-extra" data-open-lab="${f.extra}">${esc(f.extraLabel)}</button>` : ''}
+      <button type="button" class="start-go" data-open-lab="${f.open}"${f.predict ? ' data-predict="1"' : ''} aria-label="${esc(t.tryIt)}: ${esc(f.title)}"><i data-lucide="arrow-right"></i></button>
     </article>`).join('');
 
   document.querySelector('#categoryGrid').innerHTML = CATEGORIES.map(({ id: group }) => {
@@ -45,7 +43,7 @@ export function renderHome(ctx) {
     [`${p.visited.length}/${ALL_ALGO_KEYS.length}`, t.statVisited],
   ];
   document.querySelector('#homeStats').innerHTML = stats.map(([n, label]) =>
-    `<div class="stat"><span class="stat-num mono">${esc(n)}</span><span class="stat-label">${esc(label)}</span></div>`).join('');
+    `<div class="hero-stat"><span class="stat-num mono">${esc(n)}</span><span class="stat-label">${esc(label)}</span></div>`).join('');
 
   ctx.bindOpenLab(document.querySelector('#page-home'));
   ctx.icons();

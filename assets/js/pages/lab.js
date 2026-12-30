@@ -71,14 +71,14 @@ function applyLang() {
   document.documentElement.lang = state.lang;
   $$('[data-i18n]').forEach(el => { const v = t()[el.dataset.i18n]; if (v) el.textContent = v; });
   $$('[data-i18n-html]').forEach(el => { const v = t()[el.dataset.i18nHtml]; if (v) el.innerHTML = v; });
-  $('#langEn').setAttribute('aria-pressed', state.lang === 'en');
-  $('#langTl').setAttribute('aria-pressed', state.lang === 'tl');
+  ['#langEn','#langEnM'].forEach(id=>$(id)?.setAttribute('aria-pressed', state.lang === 'en'));
+  ['#langTl','#langTlM'].forEach(id=>$(id)?.setAttribute('aria-pressed', state.lang === 'tl'));
   buildPicker(); renderAll(false); refreshPages(); updateTitle();
 }
 function applyTheme() {
   document.documentElement.dataset.theme = state.theme;
   localStorage.setItem('bigohno_theme', state.theme);
-  $('#themeBtn').innerHTML = state.theme === 'dark' ? SVG.sun : SVG.moon;
+  ['#themeBtn','#themeBtnM'].forEach(id=>{const el=$(id); if(el) el.innerHTML = state.theme === 'dark' ? SVG.sun : SVG.moon;});
 }
 
 /* ---------- picker ---------- */
@@ -1100,11 +1100,13 @@ $('#graphStage').addEventListener('keydown', (e) => {
   const nodeEl = e.target.closest && e.target.closest('[data-node]');
   if (nodeEl && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); graphNodeTap(nodeEl.dataset.node); }
 });
-$('#themeBtn').addEventListener('click', () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; applyTheme(); });
-$('#langEn').addEventListener('click', () => { state.lang = 'en'; localStorage.setItem('bigohno_lang', 'en'); applyLang(); });
-$('#langTl').addEventListener('click', () => { state.lang = 'tl'; localStorage.setItem('bigohno_lang', 'tl'); applyLang(); });
+['#themeBtn','#themeBtnM'].forEach(id=>$(id)?.addEventListener('click', () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; applyTheme(); }));
+['#langEn','#langEnM'].forEach(id=>$(id)?.addEventListener('click', () => { state.lang = 'en'; localStorage.setItem('bigohno_lang', 'en'); applyLang(); }));
+['#langTl','#langTlM'].forEach(id=>$(id)?.addEventListener('click', () => { state.lang = 'tl'; localStorage.setItem('bigohno_lang', 'tl'); applyLang(); }));
+// complexity-skyline bars (deterministic heights)
+(()=>{const g=document.querySelector('.theme-bg .skyline'); if(!g) return; const hs=[70,150,95,210,130,260,110,190,85,240,160,120,285,100,175,230,90,145,205,115,255,135,180,105,220,155,80,195,125,265]; g.innerHTML=hs.map((h,i)=>`<rect x="${i*50+6}" y="${900-h}" width="30" height="${h}" rx="5"/>`).join('');})();
 $$('[data-goto]').forEach(b => b.addEventListener('click', () => goLab(b.dataset.goto, GROUPS[b.dataset.goto][0])));
-$('#brandHome').addEventListener('click', (e) => { e.preventDefault(); router.go('home'); });
+$$('.brand').forEach(b=>b.addEventListener('click', (e) => { e.preventDefault(); router.go('home'); }));
 
 document.addEventListener('keydown', (e) => {
   if (document.body.dataset.page !== 'lab') return;
@@ -1147,6 +1149,7 @@ function updateTitle() {
   const key = 'title' + page[0].toUpperCase() + page.slice(1);
   if (t()[key]) document.title = t()[key];
 }
+ctx.bindOpenLab(document.querySelector('.sidebar'));
 function refreshPages() {
   for (const page of shownPages) if (pageRenderers[page]) pageRenderers[page](ctx);
 }

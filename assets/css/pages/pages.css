@@ -123,3 +123,12 @@
 .chip-btn.danger{background:var(--bar-swap); border-color:var(--bar-swap); color:#fff}
 .progress-block{margin-top:1.6rem}
 .progress-block h3{font-size:1.05rem; margin-bottom:.7rem}
+
+/* UI round overrides (after base page rules) */
+.featured-grid{grid-template-columns:1fr}
+@media(min-width:1100px){.featured-grid{grid-template-columns:1fr 1fr}}
+.theme-bg .c2{opacity:.09}.theme-bg .c1{opacity:.10}.theme-bg .c0{opacity:.09}
+.hero-bars{gap:9px;height:150px}
+.cl1{top:38%}.cl0{top:56%}
+.curve-label{background:color-mix(in srgb,var(--surface) 85%,transparent);padding:.1rem .4rem;border-radius:999px;z-index:2}
+.cl2{top:.6rem;right:.7rem}.cl1{top:30%;right:.7rem}.cl0{top:48%;right:.7rem}
