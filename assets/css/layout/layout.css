@@ -1,0 +1,56 @@
+/* Header, hero, lab grid, footer */
+.topbar{
+  position:sticky; top:0; z-index:50;
+  background:color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+}
+.topbar-in{display:flex; align-items:center; gap:1rem; height:60px}
+.brand{display:flex; align-items:center; gap:.55rem; text-decoration:none; color:var(--ink)}
+.brand-mark{display:inline-flex; align-items:flex-end; gap:2.5px; height:22px}
+.brand-mark i{display:block; width:5px; border-radius:2px 2px 0 0; background:var(--accent)}
+.brand-mark i:nth-child(1){height:9px}.brand-mark i:nth-child(2){height:16px;background:var(--lime)}
+.brand-mark i:nth-child(3){height:12px}.brand-mark i:nth-child(4){height:21px;background:var(--bar-hi)}
+.brand-name{font-weight:800; font-size:1.25rem; letter-spacing:-.02em}
+.brand-name em{font-style:normal; color:var(--accent)}
+.top-links{display:flex; gap:.25rem; margin-inline:auto}
+.top-links button{padding:.45rem .8rem; border-radius:999px; font-weight:600; font-size:.9rem; color:var(--muted)}
+.top-links button:hover{color:var(--ink); background:var(--surface-2)}
+.top-actions{display:flex; align-items:center; gap:.5rem; margin-left:auto}
+@media (min-width:992px){.top-actions{margin-left:0}}
+.lang-toggle{display:flex; border:1px solid var(--border); border-radius:999px; padding:3px; background:var(--surface); height:40px; align-items:center}
+.lang-toggle button{border-radius:999px; padding:.28rem .7rem; font-size:.78rem; font-weight:700; color:var(--muted); height:32px}
+.lang-toggle button[aria-pressed="true"]{background:var(--accent); color:#fff}
+html[data-theme="dark"] .lang-toggle button[aria-pressed="true"]{color:#04201d}
+.icon-btn{width:40px; height:40px; border-radius:50%; border:1px solid var(--border); background:var(--surface); display:grid; place-items:center}
+.icon-btn svg{width:18px; height:18px}
+
+.hero{padding:2.2rem 0 1.4rem; text-align:center}
+.kicker{font-family:'JetBrains Mono',monospace; font-size:.72rem; letter-spacing:.18em; text-transform:uppercase; color:var(--accent-strong); margin:0 0 .6rem}
+.hero h1{font-size:clamp(2rem,6vw,3.4rem); font-weight:800; letter-spacing:-.03em}
+.hero-sub{max-width:640px; margin:.8rem auto 0; color:var(--muted); font-size:.98rem}
+
+.lab-grid{display:grid; gap:1rem; align-items:start; padding-bottom:2rem}
+@media (min-width:992px){.lab-grid{grid-template-columns:230px 1fr}}
+
+.how{padding:1rem 0 2.6rem}
+.how h2{font-size:1.35rem; font-weight:700; margin-bottom:1rem}
+.how-grid{display:grid; gap:.8rem}
+@media (min-width:768px){.how-grid{grid-template-columns:repeat(3,1fr)}}
+.how article{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:1.1rem; box-shadow:var(--shadow)}
+.how-num{color:var(--accent); font-weight:700; font-size:.8rem}
+.how h3{font-size:1rem; margin:.35rem 0 .3rem}
+.how p{margin:0; color:var(--muted); font-size:.9rem}
+
+.footer{border-top:1px solid var(--border); background:var(--surface); padding:1.8rem 0 2.2rem}
+.footer-in{display:grid; gap:.8rem}
+@media (min-width:768px){.footer-in{grid-template-columns:1.4fr 1fr; align-items:start}}
+.footer .brand-name{margin:0}
+.footer-tag{color:var(--muted); font-size:.9rem; margin:.3rem 0 0; max-width:420px}
+.footer-links{display:flex; flex-wrap:wrap; gap:.4rem 1.1rem}
+.footer-links button,.footer-links a{font-weight:600; font-size:.9rem; color:var(--muted); text-decoration:none; padding:.2rem 0}
+.footer-links button:hover,.footer-links a:hover{color:var(--accent-strong)}
+.footer-built{color:var(--muted); font-size:.88rem; margin:0}
+@media (min-width:768px){.footer-built{grid-column:1/-1}}
+.lab-grid>*{min-width:0}
+.picker,.stage-card{min-width:0; max-width:100%}
