@@ -1100,11 +1100,22 @@ $('#graphStage').addEventListener('keydown', (e) => {
   const nodeEl = e.target.closest && e.target.closest('[data-node]');
   if (nodeEl && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); graphNodeTap(nodeEl.dataset.node); }
 });
-['#themeBtn','#themeBtnM'].forEach(id=>$(id)?.addEventListener('click', () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; applyTheme(); }));
+['#themeBtn','#themeBtnM'].forEach(id=>$(id)?.addEventListener('click', (e) => {
+  const flip = () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; applyTheme(); };
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!document.startViewTransition || reduced) { flip(); return; }
+  const r = e.currentTarget.getBoundingClientRect();
+  const x = r.left + r.width / 2, y = r.top + r.height / 2;
+  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const vt = document.startViewTransition(flip);
+  vt.ready.then(() => {
+    document.documentElement.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+      { duration: 550, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)' });
+  }).catch(() => {});
+}));
 ['#langEn','#langEnM'].forEach(id=>$(id)?.addEventListener('click', () => { state.lang = 'en'; localStorage.setItem('bigohno_lang', 'en'); applyLang(); }));
 ['#langTl','#langTlM'].forEach(id=>$(id)?.addEventListener('click', () => { state.lang = 'tl'; localStorage.setItem('bigohno_lang', 'tl'); applyLang(); }));
-// complexity-skyline bars (deterministic heights)
-(()=>{const g=document.querySelector('.theme-bg .skyline'); if(!g) return; const hs=[70,150,95,210,130,260,110,190,85,240,160,120,285,100,175,230,90,145,205,115,255,135,180,105,220,155,80,195,125,265]; g.innerHTML=hs.map((h,i)=>`<rect x="${i*50+6}" y="${900-h}" width="30" height="${h}" rx="5"/>`).join('');})();
 $$('[data-goto]').forEach(b => b.addEventListener('click', () => goLab(b.dataset.goto, GROUPS[b.dataset.goto][0])));
 $$('.brand').forEach(b=>b.addEventListener('click', (e) => { e.preventDefault(); router.go('home'); }));
 
