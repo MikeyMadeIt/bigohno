@@ -470,3 +470,54 @@ input.range::-webkit-slider-thumb{transition:transform .18s cubic-bezier(.25,.8,
   #dataGroup.ctl-group.collapsed .ctl-group-label::after,
   #optionsGroup.ctl-group.collapsed .ctl-group-label::after{transform:rotate(-45deg) translate(-1px,1px)}
 }
+
+/* ===== Lab9: graphs + race controls, equal grids, audit all categories ===== */
+/* graphs DATA */
+#graphRow.graph-nodes{display:grid;grid-template-columns:1fr;gap:.55rem .8rem;margin-top:0}
+#graphRow.graph-nodes:has(#graphDestCtl:not([hidden])){grid-template-columns:1fr 1fr}
+#graphRow .ctl{flex-direction:column;align-items:stretch;gap:.35rem;min-width:0}
+#graphRow .ctl select{width:100%;height:40px}
+#builderRow{margin-top:.7rem}
+.builder-ctl{display:grid;grid-template-columns:1fr 1fr;gap:.55rem .8rem;margin-top:0;align-items:end}
+.builder-ctl .chip-btn{width:100%;justify-content:center;min-height:40px}
+.builder-ctl .weight-ctl{flex-direction:column;align-items:stretch;gap:.35rem;min-width:0}
+.builder-ctl .weight-ctl input[type="number"]{width:100%;height:40px}
+.builder-ctl .builder-reset{grid-column:1/-1}
+.builder-hint{font-size:.72rem;line-height:1.55;margin-top:.6rem}
+/* race panel grouped like lab */
+.race-panel,.struct-panel{grid-template-columns:1fr}
+.race-panel .transport{margin:0 auto}
+.race-selects{display:grid;grid-template-columns:1fr 1fr;gap:.55rem .8rem;margin-top:0}
+.race-selects .ctl{flex-direction:column;align-items:stretch;gap:.35rem;min-width:0}
+.race-selects select{width:100%;height:40px}
+.race-actions{display:grid;grid-template-columns:1fr;margin-top:.65rem}
+.race-actions .chip-btn{width:100%;justify-content:center;min-height:40px}
+.race-side{padding:.85rem .85rem .7rem;gap:.55rem}
+.race-head h3{font-size:.9rem}
+.race-counters{font-size:.7rem;padding-top:.55rem;border-top:1px solid var(--border);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.race-progress{height:6px}
+/* structures audit */
+#structureOps{display:grid;grid-template-columns:repeat(2,1fr);gap:.55rem;margin-top:0}
+#structureOps .chip-btn{width:100%;justify-content:center;min-height:40px}
+.struct-data{display:grid;grid-template-columns:1fr;gap:.55rem .8rem;margin-top:0}
+.struct-data:has(#structIndexCtl:not([hidden])){grid-template-columns:1fr 1fr}
+.struct-data .ctl{flex-direction:column;align-items:stretch;gap:.35rem;min-width:0}
+.struct-data .ctl input{width:100%;height:40px}
+.struct-panel .ops-log{margin-top:.7rem}
+/* searching audit: target aligned full row, equal height */
+#targetCtl{flex-direction:column;align-items:stretch;gap:.35rem}
+#targetCtl input{width:100%;height:40px}
+#customRow .chip-btn{min-height:40px}
+/* generalized accordion (race/struct data too) */
+@media(max-width:700px){
+  .ctl-group.accordion .ctl-group-label{cursor:pointer;padding:.15rem 0;-webkit-tap-highlight-color:transparent}
+  .ctl-group.accordion .ctl-group-label::after{
+    content:"";flex:none;width:9px;height:9px;margin-left:auto;background:none;
+    border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);
+    transform:rotate(45deg) translate(-1px,-1px);transition:transform .32s cubic-bezier(.25,.8,.3,1),border-color .2s}
+  .ctl-group.accordion.collapsed .ctl-group-label::after{transform:rotate(-45deg) translate(-1px,1px)}
+}
+@media(min-width:900px){
+  .race-panel,.struct-panel{grid-template-columns:1fr 1fr}
+  #structureOps{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+}

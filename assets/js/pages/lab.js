@@ -1406,14 +1406,14 @@ if ('IntersectionObserver' in window) {
   }, { rootMargin: '-40px 0px' });
   ['#playerControls', '#raceControls'].forEach(sel => { const el = $(sel); if (el) io.observe(el); });
 }
-document.querySelectorAll('#dataGroup, #optionsGroup').forEach(g => {
+document.querySelectorAll('.ctl-group.accordion').forEach(g => {
   const label = g.querySelector('.ctl-group-label');
   const body = document.createElement('div'); body.className = 'ctl-group-body';
   const inner = document.createElement('div'); inner.className = 'ctl-group-body-inner';
   [...g.children].filter(el => el !== label).forEach(el => inner.appendChild(el));
   body.appendChild(inner); g.appendChild(body);
 });
-document.querySelectorAll('#dataGroup .ctl-group-label, #optionsGroup .ctl-group-label').forEach(label => {
+document.querySelectorAll('.ctl-group.accordion .ctl-group-label').forEach(label => {
   label.setAttribute('role', 'button'); label.setAttribute('tabindex', '0');
   label.setAttribute('aria-expanded', 'true');
   const toggle = () => {

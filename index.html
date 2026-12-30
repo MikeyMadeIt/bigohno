@@ -26,11 +26,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/base/base.css?v=16">
-<link rel="stylesheet" href="assets/css/layout/layout.css?v=16">
-<link rel="stylesheet" href="assets/css/components/components.css?v=16">
-<link rel="stylesheet" href="assets/css/pages/lab.css?v=16">
-<link rel="stylesheet" href="assets/css/pages/pages.css?v=16">
+<link rel="stylesheet" href="assets/css/base/base.css?v=17">
+<link rel="stylesheet" href="assets/css/layout/layout.css?v=17">
+<link rel="stylesheet" href="assets/css/components/components.css?v=17">
+<link rel="stylesheet" href="assets/css/pages/lab.css?v=17">
+<link rel="stylesheet" href="assets/css/pages/pages.css?v=17">
 <script>
   // Theme/lang before paint (no flash)
   try {
@@ -189,7 +189,7 @@
             </label>
           </div>
         </div>
-        <div class="ctl-group" id="dataGroup">
+        <div class="ctl-group accordion" id="dataGroup">
           <span class="ctl-group-label mono" data-i18n="ctlData">Data</span>
           <div class="controls-row ctl-grid" id="mainCtlRow">
             <label class="ctl slider-ctl" id="sizeCtl"><span data-i18n="size">Size</span>
@@ -207,7 +207,7 @@
               <input type="number" id="targetInput" value="42" aria-label="Search target">
             </label>
           </div>
-          <div class="controls-row" id="graphRow" hidden>
+          <div class="controls-row graph-nodes" id="graphRow" hidden>
             <label class="ctl"><span data-i18n="startNode">Start node</span>
               <select id="graphStart" aria-label="Start node"></select>
             </label>
@@ -219,16 +219,16 @@
             <div class="controls-row builder-ctl">
               <button type="button" class="chip-btn" id="builderAdd"><i data-lucide="circle-plus"></i><span data-i18n="builderAdd">Add node</span></button>
               <button type="button" class="chip-btn" id="builderConnect" aria-pressed="false"><i data-lucide="spline"></i><span data-i18n="builderConnect">Connect</span></button>
-              <label class="ctl"><span data-i18n="edgeWeight">Edge weight</span>
+              <label class="ctl weight-ctl"><span data-i18n="edgeWeight">Edge weight</span>
                 <input type="number" id="edgeWeight" value="3" min="1" max="99" aria-label="Edge weight">
               </label>
               <button type="button" class="chip-btn" id="builderDelete" aria-pressed="false"><i data-lucide="eraser"></i><span data-i18n="builderDelete">Delete</span></button>
-              <button type="button" class="chip-btn" id="builderReset"><i data-lucide="rotate-ccw"></i><span data-i18n="builderReset">Reset graph</span></button>
+              <button type="button" class="chip-btn builder-reset" id="builderReset"><i data-lucide="rotate-ccw"></i><span data-i18n="builderReset">Reset graph</span></button>
             </div>
             <p class="builder-hint" id="builderHint"></p>
           </div>
         </div>
-        <div class="ctl-group" id="optionsGroup">
+        <div class="ctl-group accordion" id="optionsGroup">
           <span class="ctl-group-label mono" data-i18n="ctlOptions">Options</span>
           <div class="controls-row ctl-grid">
             <label class="ctl quiz-ctl switch-ctl" id="quizCtl">
@@ -249,45 +249,60 @@
       </div>
 
       <!-- Structure controls -->
-      <div id="structureControls" class="ctl-panel" hidden>
-        <div class="controls-row" id="structureOps"></div>
-        <div class="controls-row">
-          <label class="ctl grow"><span id="structValueLabel" data-i18n="value">Value</span>
-            <input type="number" id="structValue" value="42" aria-label="Value">
-          </label>
-          <label class="ctl" id="structIndexCtl" hidden><span data-i18n="index">Index</span>
-            <input type="number" id="structIndex" value="1" min="0" aria-label="Index">
-          </label>
+      <div id="structureControls" class="ctl-panel struct-panel" hidden>
+        <div class="ctl-group">
+          <span class="ctl-group-label mono" data-i18n="ctlOptions">Options</span>
+          <div class="controls-row" id="structureOps"></div>
         </div>
-        <div class="ops-log mono" id="opsLog" aria-label="Operations log"></div>
+        <div class="ctl-group accordion">
+          <span class="ctl-group-label mono" data-i18n="ctlData">Data</span>
+          <div class="controls-row struct-data">
+            <label class="ctl grow"><span id="structValueLabel" data-i18n="value">Value</span>
+              <input type="number" id="structValue" value="42" aria-label="Value">
+            </label>
+            <label class="ctl" id="structIndexCtl" hidden><span data-i18n="index">Index</span>
+              <input type="number" id="structIndex" value="1" min="0" aria-label="Index">
+            </label>
+          </div>
+          <div class="ops-log mono" id="opsLog" aria-label="Operations log"></div>
+        </div>
       </div>
 
       <!-- Race controls -->
-      <div id="raceControls" class="ctl-panel" hidden>
-        <div class="controls-row race-selects">
-          <label class="ctl grow"><span data-i18n="algoA">Algorithm A</span>
-            <select id="raceA" aria-label="Algorithm A"></select>
-          </label>
-          <label class="ctl grow"><span data-i18n="algoB">Algorithm B</span>
-            <select id="raceB" aria-label="Algorithm B"></select>
-          </label>
+      <div id="raceControls" class="ctl-panel race-panel" hidden>
+        <div class="ctl-group">
+          <span class="ctl-group-label mono" data-i18n="ctlPlayback">Playback</span>
+          <div class="transport">
+            <button type="button" class="t-btn" id="raceResetBtn" aria-label="Reset race"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+            <button type="button" class="t-btn play" id="racePlayBtn" aria-label="Play or pause race"></button>
+            <span class="step-count mono" id="raceStepCount">0 / 0</span>
+          </div>
+          <div class="controls-row">
+            <label class="ctl slider-ctl"><span data-i18n="speed">Speed</span>
+              <input type="range" class="range" id="raceSpeed" min="1" max="10" value="5" step="1" aria-label="Race speed"><output class="range-val mono" id="raceSpeedVal" aria-hidden="true"></output>
+            </label>
+          </div>
         </div>
-        <div class="transport">
-          <button type="button" class="t-btn" id="raceResetBtn" aria-label="Reset race"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
-          <button type="button" class="t-btn play" id="racePlayBtn" aria-label="Play or pause race"></button>
-          <button type="button" class="chip-btn" id="raceShuffleBtn"><i data-lucide="shuffle"></i><span data-i18n="shuffle">Shuffle</span></button>
-          <span class="step-count mono" id="raceStepCount">0 / 0</span>
-        </div>
-        <div class="controls-row">
-          <label class="ctl slider-ctl"><span data-i18n="speed">Speed</span>
-            <input type="range" class="range" id="raceSpeed" min="1" max="10" value="5" step="1" aria-label="Race speed"><output class="range-val mono" id="raceSpeedVal" aria-hidden="true"></output>
-          </label>
-          <label class="ctl slider-ctl"><span data-i18n="size">Size</span>
-            <input type="range" class="range" id="raceSize" min="5" max="24" value="14" step="1" aria-label="Race array size"><output class="range-val mono" id="raceSizeVal" aria-hidden="true"></output>
-          </label>
+        <div class="ctl-group accordion" id="raceDataGroup">
+          <span class="ctl-group-label mono" data-i18n="ctlData">Data</span>
+          <div class="controls-row race-selects">
+            <label class="ctl grow"><span data-i18n="algoA">Algorithm A</span>
+              <select id="raceA" aria-label="Algorithm A"></select>
+            </label>
+            <label class="ctl grow"><span data-i18n="algoB">Algorithm B</span>
+              <select id="raceB" aria-label="Algorithm B"></select>
+            </label>
+          </div>
+          <div class="controls-row">
+            <label class="ctl slider-ctl"><span data-i18n="size">Size</span>
+              <input type="range" class="range" id="raceSize" min="5" max="24" value="14" step="1" aria-label="Race array size"><output class="range-val mono" id="raceSizeVal" aria-hidden="true"></output>
+            </label>
+          </div>
+          <div class="controls-row race-actions">
+            <button type="button" class="chip-btn" id="raceShuffleBtn"><i data-lucide="shuffle"></i><span data-i18n="shuffle">Shuffle</span></button>
+          </div>
         </div>
       </div>
-
 
       <div class="mini-transport" id="miniTransport" hidden>
         <button type="button" class="mini-play" id="miniPlayBtn" aria-label="Play or pause"></button>
@@ -457,6 +472,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
-<script type="module" src="assets/js/pages/lab.js?v=16"></script>
+<script type="module" src="assets/js/pages/lab.js?v=17"></script>
 </body>
 </html>
