@@ -106,19 +106,63 @@ export function bstLayout(root) {
 }
 
 export const BST_CODE = {
-  py: ['def insert(root, val):', '    if not root: return Node(val)', '    if val < root.val:', '        root.left = insert(root.left, val)', '    elif val > root.val:', '        root.right = insert(root.right, val)', '    return root', '',
-       'def search(root, val):', '    while root and root.val != val:', '        root = root.left if val < root.val else root.right', '    return root', '',
-       'def inorder(root, out):', '    if not root: return', '    inorder(root.left, out)', '    out.append(root.val)', '    inorder(root.right, out)'],
-  js: ['function insert(root, val) {', '  if (!root) return new Node(val);', '  if (val < root.val)', '    root.left = insert(root.left, val);', '  else if (val > root.val)', '    root.right = insert(root.right, val);', '  return root;', '}', '',
-       'function search(root, val) {', '  while (root && root.val !== val)', '    root = val < root.val ? root.left : root.right;', '  return root;', '}', '',
-       'function inorder(root, out) {', '  if (!root) return;', '  inorder(root.left, out);', '  out.push(root.val);', '  inorder(root.right, out);', '}'],
+  py: ['class Node:', '    def __init__(self, val):', '        self.val = val',
+       '        self.left = self.right = None', '',
+       'def insert(root, val):', '    if not root: return Node(val)',
+       '    if val < root.val:', '        root.left = insert(root.left, val)',
+       '    elif val > root.val:', '        root.right = insert(root.right, val)',
+       '    return root', '',
+       'def search(root, val):', '    while root and root.val != val:',
+       '        root = root.left if val < root.val else root.right', '    return root', '',
+       'def delete(root, val):', '    if not root: return None',
+       '    if val < root.val: root.left = delete(root.left, val)',
+       '    elif val > root.val: root.right = delete(root.right, val)',
+       '    elif not root.left: return root.right',
+       '    elif not root.right: return root.left',
+       '    else:', '        succ = root.right',
+       '        while succ.left: succ = succ.left',
+       '        root.val = succ.val',
+       '        root.right = delete(root.right, succ.val)',
+       '    return root', '',
+       'def inorder(root, out):', '    if not root: return',
+       '    inorder(root.left, out)', '    out.append(root.val)', '    inorder(root.right, out)', '',
+       'def preorder(root, out):', '    if not root: return',
+       '    out.append(root.val)', '    preorder(root.left, out)', '    preorder(root.right, out)', '',
+       'def postorder(root, out):', '    if not root: return',
+       '    postorder(root.left, out)', '    postorder(root.right, out)', '    out.append(root.val)'],
+  js: ['class Node {', '  constructor(val) {', '    this.val = val;',
+       '    this.left = this.right = null;', '  }', '}', '',
+       'function insert(root, val) {', '  if (!root) return new Node(val);',
+       '  if (val < root.val)', '    root.left = insert(root.left, val);',
+       '  else if (val > root.val)', '    root.right = insert(root.right, val);',
+       '  return root;', '}', '',
+       'function search(root, val) {', '  while (root && root.val !== val)',
+       '    root = val < root.val ? root.left : root.right;', '  return root;', '}', '',
+       'function remove(root, val) { // delete is a keyword', '  if (!root) return null;',
+       '  if (val < root.val) root.left = remove(root.left, val);',
+       '  else if (val > root.val) root.right = remove(root.right, val);',
+       '  else if (!root.left) return root.right;',
+       '  else if (!root.right) return root.left;',
+       '  else {', '    let succ = root.right;',
+       '    while (succ.left) succ = succ.left;',
+       '    root.val = succ.val;',
+       '    root.right = remove(root.right, succ.val);', '  }',
+       '  return root;', '}', '',
+       'function inorder(root, out) {', '  if (!root) return;',
+       '  inorder(root.left, out);', '  out.push(root.val);', '  inorder(root.right, out);', '}', '',
+       'function preorder(root, out) {', '  if (!root) return;',
+       '  out.push(root.val);', '  preorder(root.left, out);', '  preorder(root.right, out);', '}', '',
+       'function postorder(root, out) {', '  if (!root) return;',
+       '  postorder(root.left, out);', '  postorder(root.right, out);', '  out.push(root.val);', '}'],
 };
 // Code-line hints per BST action (py/js indexes into BST_CODE).
 export const BST_LINES = {
-  insert: { py: 2, js: 2 }, insertDone: { py: 1, js: 1 },
-  search: { py: 9, js: 10 }, searchDone: { py: 11, js: 12 },
-  delete: { py: 9, js: 10 }, deleteDone: { py: 6, js: 6 },
-  inorder: { py: 16, js: 18 }, preorder: { py: 15, js: 17 }, postorder: { py: 17, js: 19 },
+  insertLeft: { py: 7, js: 9 }, insertRight: { py: 9, js: 11 }, insertEqual: { py: 11, js: 13 },
+  insertDone: { py: 6, js: 8 }, insertDuplicate: { py: 11, js: 13 },
+  search: { py: 14, js: 17 }, searchDone: { py: 16, js: 19 },
+  deleteLeft: { py: 20, js: 24 }, deleteRight: { py: 21, js: 25 }, deleteEqual: { py: 22, js: 26 },
+  deleteDone: { py: 29, js: 34 }, deleteSuccessor: { py: 27, js: 31 }, deleteChild: { py: 22, js: 26 },
+  inorder: { py: 34, js: 40 }, preorder: { py: 39, js: 46 }, postorder: { py: 47, js: 55 },
 };
 
 /* ---------------- Graphs: BFS / DFS ---------------- */
@@ -142,19 +186,21 @@ export const cloneGraph = (g) => ({
 export const defaultGraph = () => cloneGraph(GRAPH);
 
 export const adjacency = (graph = GRAPH) => {
-  const adj = Object.fromEntries(graph.nodes.map(n => [n.id, []]));
-  for (const [a, b] of graph.edges) if (adj[a] && adj[b]) { adj[a].push(b); adj[b].push(a); }
-  for (const k of Object.keys(adj)) adj[k].sort();
-  return adj;
+  const sets = Object.fromEntries(graph.nodes.map(n => [n.id, new Set()]));
+  for (const [a, b] of graph.edges) if (sets[a] && sets[b] && a !== b) { sets[a].add(b); sets[b].add(a); }
+  return Object.fromEntries(Object.entries(sets).map(([k, v]) => [k, [...v].sort()]));
 };
 // id -> [{to, w}] sorted by neighbour id, for Dijkstra / A*.
 export const weightedAdjacency = (graph = GRAPH) => {
-  const adj = Object.fromEntries(graph.nodes.map(n => [n.id, []]));
-  for (const [a, b, w] of graph.edges) if (adj[a] && adj[b]) {
-    adj[a].push({ to: b, w }); adj[b].push({ to: a, w });
+  const best = Object.fromEntries(graph.nodes.map(n => [n.id, new Map()]));
+  for (const [a, b, w] of graph.edges) if (best[a] && best[b] && a !== b) {
+    // Duplicate edges collapse to the cheapest weight per neighbour.
+    if (!best[a].has(b) || w < best[a].get(b)) best[a].set(b, w);
+    if (!best[b].has(a) || w < best[b].get(a)) best[b].set(a, w);
   }
-  for (const k of Object.keys(adj)) adj[k].sort((x, y) => x.to.localeCompare(y.to));
-  return adj;
+  return Object.fromEntries(Object.entries(best).map(([k, m]) => [
+    k, [...m.entries()].map(([to, w]) => ({ to, w })).sort((x, y) => x.to.localeCompare(y.to)),
+  ]));
 };
 
 /* ---- Graph builder helpers (pure; UI owns the live copy) ---- */
@@ -169,18 +215,24 @@ export function nextNodeId(graph) {
 export function addGraphNode(graph, x, y) {
   if (graph.nodes.length >= MAX_GRAPH_NODES) return { graph, id: null, full: true };
   const id = nextNodeId(graph);
+  if (!id) return { graph, id: null, full: true };
+  const cx = Number.isFinite(x) ? x : 325; // NaN coords land in the middle
+  const cy = Number.isFinite(y) ? y : 210;
   const next = cloneGraph(graph);
-  next.nodes.push({ id, x: Math.round(Math.max(34, Math.min(616, x))), y: Math.round(Math.max(34, Math.min(386, y))) });
+  next.nodes.push({ id, x: Math.round(Math.max(34, Math.min(616, cx))), y: Math.round(Math.max(34, Math.min(386, cy))) });
   return { graph: next, id, full: false };
 }
 export function addGraphEdge(graph, a, b, w) {
   const next = cloneGraph(graph);
-  if (a === b) return { graph: next, added: false, updated: false };
-  const weight = Math.max(1, Math.min(99, Math.round(w) || 1));
+  const weight = Math.max(1, Math.min(99, Math.round(Number(w)) || 1));
+  const ids = new Set(graph.nodes.map(n => n.id));
+  if (a === b || !ids.has(a) || !ids.has(b)) {
+    return { graph: next, added: false, updated: false, weight };
+  }
   const hit = next.edges.find(e => (e[0] === a && e[1] === b) || (e[0] === b && e[1] === a));
-  if (hit) { hit[2] = weight; return { graph: next, added: false, updated: true }; }
+  if (hit) { hit[2] = weight; return { graph: next, added: false, updated: true, weight }; }
   next.edges.push([a, b, weight]);
-  return { graph: next, added: true, updated: false };
+  return { graph: next, added: true, updated: false, weight };
 }
 export function removeGraphNode(graph, id) {
   return {
@@ -198,23 +250,23 @@ export const GRAPH_META = {
   bfs: { name: 'Breadth-First Search', best: 'O(V+E)', avg: 'O(V+E)', worst: 'O(V+E)', space: 'O(V)',
     desc: { en: 'Explore level by level with a queue: every neighbour of the current node before going deeper. Finds shortest paths in unweighted graphs.',
             tl: 'Mag-explore level by level gamit ang queue: lahat ng kapitbahay ng current node bago lumalim. Nakakahanap ito ng shortest path sa unweighted graph.' },
-    code: { py: ['from collections import deque', 'def bfs(graph, start):', '    seen = {start}', '    q = deque([start])', '    while q:', '        node = q.popleft()', '        visit(node)', '        for nb in graph[node]:', '            if nb not in seen:', '                seen.add(nb)', '                q.append(nb)'],
-            js: ['function bfs(graph, start) {', '  const seen = new Set([start]);', '  const q = [start];', '  while (q.length) {', '    const node = q.shift();', '    visit(node);', '    for (const nb of graph[node])', '      if (!seen.has(nb)) {', '        seen.add(nb);', '        q.push(nb);', '      }', '  }', '}'] } },
+    code: { py: ['from collections import deque', 'def bfs(graph, start):', '    seen = {start}', '    q = deque([start])', '    while q:', '        node = q.popleft()', '        print(node)', '        for nb in graph[node]:', '            if nb not in seen:', '                seen.add(nb)', '                q.append(nb)'],
+            js: ['function bfs(graph, start) {', '  const seen = new Set([start]);', '  const q = [start];', '  let head = 0; // dequeue by index: O(1), no shift()', '  while (head < q.length) {', '    const node = q[head++];', '    console.log(node);', '    for (const nb of graph[node])', '      if (!seen.has(nb)) {', '        seen.add(nb);', '        q.push(nb);', '      }', '  }', '}'] } },
   dfs: { name: 'Depth-First Search', best: 'O(V+E)', avg: 'O(V+E)', worst: 'O(V+E)', space: 'O(V)',
     desc: { en: 'Dive down one path as far as it goes with a stack, then backtrack. Great for mazes, cycles, and exploring everything reachable.',
             tl: 'Sumisid sa isang path hanggang dulo gamit ang stack, tapos mag-backtrack. Magaling ito sa maze, cycles, at pag-explore ng lahat ng mararating.' },
-    code: { py: ['def dfs(graph, start):', '    seen = set()', '    stack = [start]', '    while stack:', '        node = stack.pop()', '        if node in seen: continue', '        seen.add(node)', '        visit(node)', '        for nb in reversed(graph[node]):', '            if nb not in seen:', '                stack.append(nb)'],
-            js: ['function dfs(graph, start) {', '  const seen = new Set();', '  const stack = [start];', '  while (stack.length) {', '    const node = stack.pop();', '    if (seen.has(node)) continue;', '    seen.add(node);', '    visit(node);', '    for (const nb of [...graph[node]].reverse())', '      if (!seen.has(nb))', '        stack.push(nb);', '  }', '}'] } },
+    code: { py: ['def dfs(graph, start):', '    seen = set()', '    stack = [start]', '    while stack:', '        node = stack.pop()', '        if node in seen: continue', '        seen.add(node)', '        print(node)', '        for nb in reversed(graph[node]):', '            if nb not in seen:', '                stack.append(nb)'],
+            js: ['function dfs(graph, start) {', '  const seen = new Set();', '  const stack = [start];', '  while (stack.length) {', '    const node = stack.pop();', '    if (seen.has(node)) continue;', '    seen.add(node);', '    console.log(node);', '    for (const nb of [...graph[node]].reverse())', '      if (!seen.has(nb))', '        stack.push(nb);', '  }', '}'] } },
   dijkstra: { name: 'Dijkstra', best: 'O(E log V)', avg: 'O(E log V)', worst: 'O(E log V)', space: 'O(V)',
     desc: { en: 'Shortest paths on a weighted graph: always settle the closest unsettled node next, then relax its edges. A priority queue keeps the cheapest frontier node on top.',
             tl: 'Shortest path sa weighted graph: laging i-settle ang pinakamalapit na hindi pa settled na node, tapos i-relax ang mga edge niya. Priority queue ang nagpapanatili ng pinakamurang frontier node sa ibabaw.' },
     code: { py: ['import heapq', 'def dijkstra(graph, start):', '    dist = {start: 0}', '    pq = [(0, start)]', '    while pq:', '        d, node = heapq.heappop(pq)', '        if d > dist.get(node, 1e9): continue', '        for nb, w in graph[node]:', '            nd = d + w', '            if nd < dist.get(nb, 1e9):', '                dist[nb] = nd', '                heapq.heappush(pq, (nd, nb))', '    return dist'],
-            js: ['function dijkstra(graph, start) {', '  const dist = { [start]: 0 };', '  const pq = [[0, start]]; // priority queue', '  while (pq.length) {', '    const [d, node] = popMin(pq);', '    if (d > (dist[node] ?? Infinity)) continue;', '    for (const [nb, w] of graph[node]) {', '      const nd = d + w;', '      if (nd < (dist[nb] ?? Infinity)) {', '        dist[nb] = nd;', '        pq.push([nd, nb]);', '      }', '    }', '  }', '  return dist;', '}'] } },
+            js: ['function pushMin(pq, item) { // binary min-heap by item[0]', '  pq.push(item);', '  let i = pq.length - 1;', '  while (i > 0) {', '    const p = (i - 1) >> 1;', '    if (pq[p][0] <= pq[i][0]) break;', '    [pq[p], pq[i]] = [pq[i], pq[p]]; i = p;', '  }', '}', 'function popMin(pq) {', '  const top = pq[0], last = pq.pop();', '  if (pq.length) {', '    pq[0] = last;', '    let i = 0;', '    for (;;) {', '      let c = 2 * i + 1;', '      if (c + 1 < pq.length && pq[c + 1][0] < pq[c][0]) c++;', '      if (c >= pq.length || pq[c][0] >= pq[i][0]) break;', '      [pq[i], pq[c]] = [pq[c], pq[i]]; i = c;', '    }', '  }', '  return top;', '}', '', 'function dijkstra(graph, start) {', '  const dist = { [start]: 0 };', '  const pq = [[0, start]]; // priority queue', '  while (pq.length) {', '    const [d, node] = popMin(pq);', '    if (d > (dist[node] ?? Infinity)) continue;', '    for (const [nb, w] of graph[node]) {', '      const nd = d + w;', '      if (nd < (dist[nb] ?? Infinity)) {', '        dist[nb] = nd;', '        pushMin(pq, [nd, nb]);', '      }', '    }', '  }', '  return dist;', '}'] } },
   astar: { name: 'A* Search', best: 'O(E)', avg: 'O(E log V)', worst: 'O(E log V)', space: 'O(V)',
     desc: { en: 'Dijkstra with a sense of direction: rank frontier nodes by f = g + h, where g is the cost so far and h estimates the rest (straight-line distance to the goal). Same shortest path, usually far fewer nodes settled.',
             tl: 'Dijkstra na may sense of direction: i-rank ang frontier nodes gamit ang f = g + h, kung saan ang g ay gastos so far at ang h ay tantiya ng natitira (straight-line distance papunta sa goal). Parehong shortest path, kadalasang mas kaunting nodes ang kailangang i-settle.' },
-    code: { py: ['import heapq', 'def astar(graph, start, goal, h):', '    g = {start: 0}', '    pq = [(h(start), start)]  # f = g + h', '    while pq:', '        f, node = heapq.heappop(pq)', '        if node == goal: return g[node]', '        for nb, w in graph[node]:', '            ng = g[node] + w', '            if ng < g.get(nb, 1e9):', '                g[nb] = ng', '                heapq.heappush(pq, (ng + h(nb), nb))'],
-            js: ['function astar(graph, start, goal, h) {', '  const g = { [start]: 0 };', '  const pq = [[h(start), start]]; // f = g + h', '  while (pq.length) {', '    const [f, node] = popMin(pq);', '    if (node === goal) return g[node];', '    for (const [nb, w] of graph[node]) {', '      const ng = g[node] + w;', '      if (ng < (g[nb] ?? Infinity)) {', '        g[nb] = ng;', '        pq.push([ng + h(nb), nb]);', '      }', '    }', '  }', '}'] } },
+    code: { py: ['import heapq', 'def astar(graph, start, goal, h):', '    g = {start: 0}', '    pq = [(h(start), start)]  # f = g + h', '    while pq:', '        f, node = heapq.heappop(pq)', '        if node == goal: return g[node]', '        for nb, w in graph[node]:', '            ng = g[node] + w', '            if ng < g.get(nb, 1e9):', '                g[nb] = ng', '                heapq.heappush(pq, (ng + h(nb), nb))', '    return -1  # unreachable'],
+            js: ['function pushMin(pq, item) { // binary min-heap by item[0]', '  pq.push(item);', '  let i = pq.length - 1;', '  while (i > 0) {', '    const p = (i - 1) >> 1;', '    if (pq[p][0] <= pq[i][0]) break;', '    [pq[p], pq[i]] = [pq[i], pq[p]]; i = p;', '  }', '}', 'function popMin(pq) {', '  const top = pq[0], last = pq.pop();', '  if (pq.length) {', '    pq[0] = last;', '    let i = 0;', '    for (;;) {', '      let c = 2 * i + 1;', '      if (c + 1 < pq.length && pq[c + 1][0] < pq[c][0]) c++;', '      if (c >= pq.length || pq[c][0] >= pq[i][0]) break;', '      [pq[i], pq[c]] = [pq[c], pq[i]]; i = c;', '    }', '  }', '  return top;', '}', '', 'function astar(graph, start, goal, h) {', '  const g = { [start]: 0 };', '  const pq = [[h(start), start]]; // f = g + h', '  while (pq.length) {', '    const [f, node] = popMin(pq);', '    if (node === goal) return g[node];', '    for (const [nb, w] of graph[node]) {', '      const ng = g[node] + w;', '      if (ng < (g[nb] ?? Infinity)) {', '        g[nb] = ng;', '        pushMin(pq, [ng + h(nb), nb]);', '      }', '    }', '  }', '  return -1; // unreachable', '}'] } },
 };
 
 const gsnap = (o) => ({ current: null, from: null, visited: [], frontier: [], seen: [], kind: 'info',
@@ -233,13 +285,15 @@ export function bfsSteps(start = 'A', graph = GRAPH) {
     const fresh = adj[node].filter(nb => !seen.has(nb));
     for (const nb of fresh) { seen.add(nb); q.push(nb); }
     steps.push(gsnap({ current: node, visited: [...visited], frontier: [...q], seen: [...seen], kind: 'visit', cmp: visited.length,
-      line: fresh.length ? { py: 10, js: 9 } : { py: 5, js: 4 },
+      line: fresh.length ? { py: 10, js: 10 } : { py: 5, js: 5 },
       msg: fresh.length
         ? { en: `Visit ${node}. Enqueue its unseen neighbours: ${fresh.join(', ')}. Queue: [${q.join(', ')}].`, tl: `Bisitahin si ${node}. I-enqueue ang hindi pa nakikitang kapitbahay: ${fresh.join(', ')}. Queue: [${q.join(', ')}].` }
         : { en: `Visit ${node}. No new neighbours — the queue decides who is next.`, tl: `Bisitahin si ${node}. Walang bagong kapitbahay — ang queue ang magsasabi kung sino ang susunod.` } }));
   }
-  steps.push(gsnap({ visited: [...visited], seen: [...seen], kind: 'done', cmp: visited.length, line: { py: 4, js: 3 },
-    msg: { en: `Queue empty. BFS order: ${visited.join(' → ')}.`, tl: `Walang laman ang queue. BFS order: ${visited.join(' → ')}.` } }));
+  const unvisited = graph.nodes.map(n => n.id).filter(id => !seen.has(id));
+  steps.push(gsnap({ visited: [...visited], seen: [...seen], kind: 'done', cmp: visited.length, line: { py: 4, js: 4 },
+    msg: { en: `Queue empty. BFS order: ${visited.join(' → ')}.${unvisited.length ? ` Not reachable from ${start}: ${unvisited.join(', ')} — BFS only visits the connected part.` : ''}`,
+           tl: `Walang laman ang queue. BFS order: ${visited.join(' → ')}.${unvisited.length ? ` Hindi mararating mula ${start}: ${unvisited.join(', ')} — ang konektadong bahagi lang ang binibisita ng BFS.` : ''}` } }));
   return steps;
 }
 
@@ -266,8 +320,10 @@ export function dfsSteps(start = 'A', graph = GRAPH) {
         ? { en: `Visit ${node}. Push unseen neighbours ${fresh.join(', ')} — ${fresh[0]} is on top, so we dive there next.`, tl: `Bisitahin si ${node}. I-push ang hindi pa nakikita: ${fresh.join(', ')} — si ${fresh[0]} ang nasa ibabaw, kaya doon tayo sisid.` }
         : { en: `Visit ${node}. Dead end — backtrack to whatever is on top of the stack.`, tl: `Bisitahin si ${node}. Dead end — mag-backtrack sa nasa ibabaw ng stack.` } }));
   }
+  const unvisited = graph.nodes.map(n => n.id).filter(id => !seen.has(id));
   steps.push(gsnap({ visited: [...visited], seen: [...seen], kind: 'done', cmp: visited.length, line: { py: 3, js: 3 },
-    msg: { en: `Stack empty. DFS order: ${visited.join(' → ')}.`, tl: `Walang laman ang stack. DFS order: ${visited.join(' → ')}.` } }));
+    msg: { en: `Stack empty. DFS order: ${visited.join(' → ')}.${unvisited.length ? ` Not reachable from ${start}: ${unvisited.join(', ')} — DFS only visits the connected part.` : ''}`,
+           tl: `Walang laman ang stack. DFS order: ${visited.join(' → ')}.${unvisited.length ? ` Hindi mararating mula ${start}: ${unvisited.join(', ')} — ang konektadong bahagi lang ang binibisita ng DFS.` : ''}` } }));
   return steps;
 }
 export const GRAPHERS = { bfs: bfsSteps, dfs: dfsSteps, dijkstra: dijkstraSteps, astar: astarSteps };
@@ -306,8 +362,8 @@ function weightedSteps(start, dest, graph, useH) {
   const { h } = useH ? astarHeuristic(graph, dest) : { h: Object.fromEntries(ids.map(id => [id, 0])) };
   const name = useH ? 'A*' : 'Dijkstra';
   const L = useH
-    ? { init: { py: 3, js: 2 }, settle: { py: 5, js: 4 }, improve: { py: 10, js: 9 }, noImprove: { py: 9, js: 8 }, done: { py: 6, js: 5 } }
-    : { init: { py: 3, js: 2 }, settle: { py: 5, js: 4 }, improve: { py: 10, js: 9 }, noImprove: { py: 9, js: 8 }, done: { py: 12, js: 14 } };
+    ? { init: { py: 3, js: 26 }, settle: { py: 5, js: 28 }, improve: { py: 10, js: 33 }, noImprove: { py: 9, js: 32 }, done: { py: 6, js: 29 }, noPath: { py: 12, js: 38 } }
+    : { init: { py: 3, js: 26 }, settle: { py: 5, js: 28 }, improve: { py: 10, js: 33 }, noImprove: { py: 9, js: 32 }, done: { py: 12, js: 38 }, noPath: { py: 12, js: 38 } };
   const dist = Object.fromEntries(ids.map(id => [id, Infinity]));
   const prev = {};
   const settled = [], settledSet = new Set();
@@ -357,16 +413,38 @@ function weightedSteps(start, dest, graph, useH) {
       }
     }
   }
+  // The search stops when dest settles, but the final Distances row
+  // must show true final distances — finish Dijkstra silently for it.
+  const fullDist = { ...dist };
+  {
+    const doneSet = new Set(settled);
+    for (;;) {
+      let node = null;
+      for (const id of ids) {
+        if (!doneSet.has(id) && Number.isFinite(fullDist[id])
+            && (node === null || fullDist[id] < fullDist[node])) node = id;
+      }
+      if (node === null) break;
+      doneSet.add(node);
+      for (const { to, w } of adj[node]) {
+        if (fullDist[node] + w < fullDist[to]) fullDist[to] = fullDist[node] + w;
+      }
+    }
+  }
   const reachable = Number.isFinite(dist[dest]);
   const path = [];
   if (reachable) {
     let cur = dest;
     while (cur !== undefined) { path.unshift(cur); if (cur === start) break; cur = prev[cur]; }
   }
-  steps.push(base({ current: reachable ? dest : null, kind: 'done', path, line: L.done,
+  steps.push(base({ current: reachable ? dest : null, kind: 'done', path,
+    line: reachable ? L.done : L.noPath, frontier: [],
+    dist: Object.fromEntries(ids.map(id => [id, Number.isFinite(fullDist[id]) ? fullDist[id] : null])),
+    scores: useH ? Object.fromEntries(ids.filter(id => Number.isFinite(fullDist[id]))
+      .map(id => [id, { g: fullDist[id], h: h[id], f: Math.round((fullDist[id] + h[id]) * 10) / 10 }])) : null,
     msg: reachable
-      ? { en: `Shortest path ${start} → ${dest}: ${path.join(' → ')} with total cost ${dist[dest]}. Settled ${settled.length} of ${ids.length} nodes.`,
-          tl: `Shortest path ${start} → ${dest}: ${path.join(' → ')} na may kabuuang cost ${dist[dest]}. Na-settle ang ${settled.length} sa ${ids.length} nodes.` }
+      ? { en: `Shortest path ${start} → ${dest}: ${path.join(' → ')} with total cost ${dist[dest]}. Settled ${settled.length} of ${ids.length} nodes; the Distances row now shows final distances to every reachable node.`,
+          tl: `Shortest path ${start} → ${dest}: ${path.join(' → ')} na may kabuuang cost ${dist[dest]}. Na-settle ang ${settled.length} sa ${ids.length} nodes; final distances na sa bawat mararating na node ang nasa Distances row.` }
       : { en: `No path from ${start} to ${dest} — the frontier ran dry. Connect the graph and try again.`,
           tl: `Walang path mula ${start} papuntang ${dest} — naubos ang frontier. Ikonekta ang graph at subukan ulit.` } }));
   return steps;
@@ -380,6 +458,8 @@ export function astarSteps(start = 'A', dest = 'G', graph = GRAPH) {
 }
 // Convenience for tests / callers that only need the answer.
 export function shortestPath(start, dest, graph = GRAPH, useH = false) {
+  const ids = new Set(graph.nodes.map(n => n.id));
+  if (!ids.has(start) || !ids.has(dest)) return { path: [], cost: null, settled: [] };
   const steps = weightedSteps(start, dest, graph, useH);
   const last = steps[steps.length - 1];
   return { path: last.path, cost: last.path.length ? last.dist[dest] : null, settled: last.visited };

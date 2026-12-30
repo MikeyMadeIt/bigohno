@@ -22,7 +22,7 @@ function linear(input, target) {
       steps.push(snap(a, { hi: [i], found: i, kind: 'done', cmp, line: { py: 3, js: 3 }, msg: { en: `Found ${target} at index ${i} after ${cmp} checks.`, tl: `Nahanap ang ${target} sa index ${i} pagkatapos ng ${cmp} checks.` } }));
       return steps;
     }
-    steps.push(snap(a, { hi: [i], range: [i + 1, a.length - 1], kind: 'compare', cmp, line: { py: 2, js: 2 }, msg: { en: `a[${i}] = ${a[i]} — not ${target}. Keep going.`, tl: `a[${i}] = ${a[i]} — hindi ${target}. Tuloy lang.` } }));
+    steps.push(snap(a, { hi: [i], range: i + 1 <= a.length - 1 ? [i + 1, a.length - 1] : [], kind: 'compare', cmp, line: { py: 2, js: 2 }, msg: { en: `a[${i}] = ${a[i]} — not ${target}. Keep going.`, tl: `a[${i}] = ${a[i]} — hindi ${target}. Tuloy lang.` } }));
   }
   steps.push(snap(a, { kind: 'done', cmp, line: { py: 4, js: 4 }, msg: { en: `${target} is not in the array (${cmp} checks).`, tl: `Wala ang ${target} sa array (${cmp} checks).` } }));
   return steps;
@@ -30,17 +30,17 @@ function linear(input, target) {
 
 function binary(input, target) {
   const a = [...input].sort((x, y) => x - y), steps = []; let cmp = 0;
-  steps.push(snap(a, { range: [0, a.length - 1], msg: { en: `Binary search needs a sorted array, so we sorted it first. Target: ${target}.`, tl: `Kailangan ng binary search ng naka-sort na array, kaya sinort muna natin. Target: ${target}.` } }));
+  steps.push(snap(a, { range: a.length ? [0, a.length - 1] : [], msg: { en: `Binary search needs a sorted array, so we sorted it first. Target: ${target}.`, tl: `Kailangan ng binary search ng naka-sort na array, kaya sinort muna natin. Target: ${target}.` } }));
   let lo = 0, hi = a.length - 1;
   while (lo <= hi) {
     const mid = (lo + hi) >> 1; cmp++;
-    steps.push(snap(a, { hi: [mid], range: [lo, hi], kind: 'compare', cmp, line: { py: 3, js: 3 }, msg: { en: `Middle of [${lo}..${hi}] is index ${mid}: a[${mid}] = ${a[mid]}.`, tl: `Gitna ng [${lo}..${hi}] ay index ${mid}: a[${mid}] = ${a[mid]}.` } }));
+    steps.push(snap(a, { hi: [mid], range: [lo, hi], kind: 'compare', cmp, line: { py: 4, js: 4 }, msg: { en: `Middle of [${lo}..${hi}] is index ${mid}: a[${mid}] = ${a[mid]}.`, tl: `Gitna ng [${lo}..${hi}] ay index ${mid}: a[${mid}] = ${a[mid]}.` } }));
     if (a[mid] === target) {
       steps.push(snap(a, { hi: [mid], range: [lo, hi], found: mid, kind: 'done', cmp, line: { py: 4, js: 4 }, msg: { en: `Found ${target} at index ${mid} in only ${cmp} checks.`, tl: `Nahanap ang ${target} sa index ${mid} sa ${cmp} checks lang.` } }));
       return steps;
     }
-    if (a[mid] < target) { steps.push(snap(a, { hi: [mid], range: [mid + 1, hi], cmp, line: { py: 5, js: 5 }, msg: { en: `${a[mid]} < ${target} — throw away the left half.`, tl: `${a[mid]} < ${target} — itapon ang kaliwang kalahati.` } })); lo = mid + 1; }
-    else { steps.push(snap(a, { hi: [mid], range: [lo, mid - 1], cmp, line: { py: 6, js: 6 }, msg: { en: `${a[mid]} > ${target} — throw away the right half.`, tl: `${a[mid]} > ${target} — itapon ang kanang kalahati.` } })); hi = mid - 1; }
+    if (a[mid] < target) { steps.push(snap(a, { hi: [mid], range: mid + 1 <= hi ? [mid + 1, hi] : [], cmp, line: { py: 5, js: 5 }, msg: { en: `${a[mid]} < ${target} — throw away the left half.`, tl: `${a[mid]} < ${target} — itapon ang kaliwang kalahati.` } })); lo = mid + 1; }
+    else { steps.push(snap(a, { hi: [mid], range: lo <= mid - 1 ? [lo, mid - 1] : [], cmp, line: { py: 6, js: 6 }, msg: { en: `${a[mid]} > ${target} — throw away the right half.`, tl: `${a[mid]} > ${target} — itapon ang kanang kalahati.` } })); hi = mid - 1; }
   }
   steps.push(snap(a, { kind: 'done', cmp, line: { py: 7, js: 8 }, msg: { en: `${target} is not in the array (${cmp} checks).`, tl: `Wala ang ${target} sa array (${cmp} checks).` } }));
   return steps;

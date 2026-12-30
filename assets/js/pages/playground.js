@@ -6,7 +6,8 @@ import { SEARCHERS, SEARCH_META } from '../algorithms/searching.js';
 import { recordScore } from '../core/progress.js';
 
 export const TEMPLATES = {
-  sort: `// Return the array sorted ascending (or sort it in place).
+  sort: `// Complete working example — edit it, break it, make it yours.
+// Return the array sorted ascending (or sort it in place).
 function sort(a) {
   // your code here — try bubble sort first!
   for (let i = 0; i < a.length; i++)
@@ -14,7 +15,8 @@ function sort(a) {
       if (a[j] > a[j + 1]) [a[j], a[j + 1]] = [a[j + 1], a[j]];
   return a;
 }`,
-  search: `// a is sorted ascending. Return the index of target, or -1.
+  search: `// Complete working example — edit it, break it, make it yours.
+// a is sorted ascending. Return the index of target, or -1.
 function search(a, target) {
   // your code here — try binary search!
   let lo = 0, hi = a.length - 1;
@@ -63,9 +65,10 @@ export function checkSortResult(input, output) {
 }
 
 export function checkSearchResult(input, target, output) {
-  const out = output === null || output === undefined ? -1 : output;
-  if (!Number.isInteger(out)) return false;
-  return input.includes(target) ? input[out] === target : out === -1;
+  // Strict: return the index, or exactly -1 when absent.
+  // null/undefined do not count as -1.
+  if (!Number.isInteger(output)) return false;
+  return input.includes(target) ? input[output] === target : output === -1;
 }
 
 export function expectedFor(mode, test) {
@@ -201,6 +204,12 @@ function renderResults() {
   }
   const results = lastResults.results;
   const passed = results.filter((r) => r.pass).length;
+  // One shared load/syntax error: show it once, not as 8 failed rows.
+  if (passed === 0 && results.length && results.every((r) => r.error && r.error === results[0].error)) {
+    box.innerHTML = `<p class="pg-summary" role="status">0/${results.length} ${esc(t.pgPassed)}</p>
+      <p class="pg-message" role="status">${esc(t.pgSameError)} ${esc(results[0].error)}</p>`;
+    return;
+  }
   const totalMs = results.reduce((s, r) => s + (r.ms || 0), 0);
   box.innerHTML = `
     <p class="pg-summary ${passed === results.length ? 'all-pass' : ''}" role="status">
@@ -211,7 +220,8 @@ function renderResults() {
         <div>
           <strong>${esc(r.name[lang] || r.name.en)}</strong>
           <span class="mono pg-detail">${esc(t.pgInput)} [${r.input.join(', ')}]${lastMode === 'search' ? `, target ${r.target}` : ''}
-          · ${esc(t.pgExpected)} ${esc(JSON.stringify(r.expected))} · ${esc(t.pgGot)} ${esc(JSON.stringify(r.got))}
+          · ${esc(t.pgExpected)} ${esc(lastMode === 'search' && r.expected >= 0 && r.input.filter((v) => v === r.target).length > 1
+            ? `${t.pgAnyMatch} (${r.expected}…)` : JSON.stringify(r.expected))} · ${esc(t.pgGot)} ${esc(JSON.stringify(r.got))}
           · ${(r.ms || 0).toFixed(2)} ms${r.error ? ` · ${esc(t.pgError)}: ${esc(r.error)}` : ''}</span>
         </div>
       </li>`).join('')}</ul>`;
@@ -255,12 +265,17 @@ function runTester() {
   if (!values || values.some((v) => v < -999 || v > 999)) {
     out.innerHTML = `<p class="pg-message" role="status">${esc(t.pgBadValues)}</p>`; return;
   }
-  const target = Number($('#pgTarget').value) || 0;
+  const rawTarget = $('#pgTarget').value.trim();
+  const target = rawTarget === '' ? NaN : Number(rawTarget);
+  if (group === 'searching' && (!Number.isInteger(target) || target < -999 || target > 999)) {
+    out.innerHTML = `<p class="pg-message" role="status">${esc(t.targetBad)}</p>`; return;
+  }
   const r = runBuiltIn(group, id, values, target);
   const name = group === 'sorting' ? SORT_META[id].name : SEARCH_META[id].name;
   const foundText = group === 'searching'
     ? (r.found >= 0 ? `${target} ${t.pgFoundAt} ${r.found}` : `${target} ${t.pgNotFound}`) : '';
   out.innerHTML = `
+    ${id === 'binary' ? `<p class="pg-note">${esc(t.pgBinaryNote)}</p>` : ''}
     <p class="pg-summary" role="status">${esc(t.pgResult)} — ${esc(name)}${foundText ? `: ${esc(foundText)}` : ''}</p>
     <p class="mono pg-tester-array">[${r.result.join(', ')}]</p>
     <p class="mono pg-detail">${esc(t.comparisons)} ${r.cmp} · ${esc(t.swaps)} ${r.swp} · ${r.steps} ${esc(t.pgSteps)}</p>`;
@@ -288,6 +303,8 @@ export function renderPlayground(ctx) {
     });
     $('#pgTesterRun').addEventListener('click', runTester);
   }
+  $('#pgMode')?.setAttribute('aria-label', ctx.t().pgMode);
+  $('#pgAlgo')?.setAttribute('aria-label', ctx.t().pgAlgo);
   const groups = document.querySelectorAll('#pgAlgo optgroup');
   if (groups.length === 2) { groups[0].label = ctx.t().navSorting; groups[1].label = ctx.t().navSearching; }
   initEditor();

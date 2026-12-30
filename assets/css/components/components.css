@@ -407,3 +407,36 @@ input.range:active::-webkit-slider-thumb{transform:scale(1.28)}
 .algo-card-name small{font-size:.6rem;color:var(--muted);font-weight:600}
 .algo-card .algo-check{margin-left:auto}
 .algo-visited-dot{display:none}
+
+/* ===== Custom dropdown (replaces native select UI) ===== */
+.dd-native{display:none !important}
+.dd{display:flex;flex:1 1 auto;min-width:0}
+.dd-btn{display:flex;align-items:center;justify-content:space-between;gap:.5rem;width:100%;min-width:0;
+  height:40px;padding:.45rem .7rem .45rem .8rem;border-radius:11px;border:1px solid var(--border);
+  background:var(--surface);color:var(--ink);font-size:.82rem;font-weight:600;text-align:left;cursor:pointer;
+  transition:border-color .16s,box-shadow .16s}
+.dd-btn:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--border))}
+.dd-btn:focus-visible{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.dd-btn:disabled{opacity:.55;cursor:default}
+.dd-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dd-chev{width:15px;height:15px;flex:0 0 auto;color:var(--muted);transition:transform .18s ease}
+.dd-open .dd-chev{transform:rotate(180deg)}
+.dd-open .dd-btn{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+.dd-menu{position:fixed;z-index:120;overflow-y:auto;overscroll-behavior:contain;padding:.3rem;
+  border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--ink);
+  box-shadow:0 12px 32px color-mix(in srgb,var(--ink) 16%,transparent);
+  animation:dd-in .16s cubic-bezier(.25,.8,.3,1)}
+.dd-menu.dd-up{animation-name:dd-in-up}
+@keyframes dd-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes dd-in-up{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.dd-group{padding:.45rem .6rem .2rem;font-size:.62rem;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--muted)}
+.dd-option{display:flex;align-items:center;justify-content:space-between;gap:.6rem;min-height:38px;
+  padding:.42rem .6rem;border-radius:8px;font-size:.82rem;font-weight:550;cursor:pointer;outline:none}
+.dd-option:hover,.dd-option:focus{background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
+.dd-option.selected{color:var(--accent-strong);font-weight:700}
+.dd-option[aria-disabled="true"]{opacity:.45;cursor:default}
+.dd-check{flex:0 0 auto;color:var(--accent);font-size:.78rem;font-weight:800;opacity:0}
+.dd-option.selected .dd-check{opacity:1}
+@media(max-width:700px){.dd-btn{height:42px}.dd-option{min-height:42px}}
+@media(prefers-reduced-motion:reduce){.dd-menu{animation:none}.dd-chev{transition:none}}

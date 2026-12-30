@@ -14,7 +14,7 @@ export const CATEGORIES = [
 // "How it works" + "use it when" per algorithm, EN/TL. The "what" text and
 // complexity/code come from the existing meta objects.
 export const LEARN_EXTRA = {
-  'sorting:bubble': { how: { en: 'Sweep left to right comparing neighbours; swap any pair that is out of order. Each sweep parks the largest remaining value at the end.', tl: 'Mag-sweep kaliwa-pakanan habang kinukumpara ang magkatabi; pagpalitin ang maling ayos. Bawat sweep, napupunta sa dulo ang pinakamalaking natitira.' },
+  'sorting:bubble': { how: { en: 'Sweep left to right comparing neighbours; swap any pair that is out of order. Each sweep parks the largest remaining value at the end, and a sweep with no swaps stops early — O(n) on sorted data.', tl: 'Mag-sweep kaliwa-pakanan habang kinukumpara ang magkatabi; pagpalitin ang maling ayos. Bawat sweep, napupunta sa dulo ang pinakamalaking natitira, at ang sweep na walang swap ay humihinto nang maaga — O(n) sa naka-sort nang data.' },
     use: { en: 'Teaching, tiny inputs, or nearly-sorted data where few swaps happen.', tl: 'Pagtuturo, maliliit na input, o halos naka-sort nang data na kaunti lang ang swap.' } },
   'sorting:selection': { how: { en: 'Scan the unsorted part for the minimum, swap it into the next slot, repeat. At most one swap per position.', tl: 'Hanapin ang pinakamaliit sa hindi pa ayos, ilagay sa susunod na pwesto, ulitin. Pinakamarami nang isang swap bawat pwesto.' },
     use: { en: 'When writes are expensive — it swaps far less than bubble sort.', tl: 'Kapag mahal ang writes — mas kaunti ang swap nito kaysa bubble sort.' } },

@@ -82,7 +82,7 @@ function renderQuiz(ctx) {
   if (state.quizDone) {
     const score = scoreQuiz(state.answers);
     box.innerHTML = `
-      <p class="pg-summary ${score >= 8 ? 'all-pass' : ''}" role="status">${esc(t.yourScore)}: ${score}/${QUIZ.length}${best ? ` · ${esc(t.bestScore)} ${best}/${QUIZ.length}` : ''}</p>
+      <p class="pg-summary ${score >= 8 ? 'all-pass' : ''}" role="status">${esc(t.yourScore)}: ${score}/${QUIZ.length}${best !== undefined ? ` · ${esc(t.bestScore)} ${best}/${QUIZ.length}` : ''}</p>
       <button type="button" class="chip-btn primary" id="quizRestart">${esc(t.restart)}</button>`;
     $('#quizRestart').addEventListener('click', () => {
       state.quizIdx = 0; state.answers = []; state.quizDone = false; renderQuiz(ctx);
@@ -92,7 +92,7 @@ function renderQuiz(ctx) {
   const q = QUIZ[state.quizIdx];
   const picked = state.answers[state.quizIdx];
   box.innerHTML = `
-    <p class="quiz-progress mono">${esc(t.question)} ${state.quizIdx + 1} ${esc(t.ofWord)} ${QUIZ.length}${best ? ` · ${esc(t.bestScore)} ${best}/${QUIZ.length}` : ''}</p>
+    <p class="quiz-progress mono">${esc(t.question)} ${state.quizIdx + 1} ${esc(t.ofWord)} ${QUIZ.length}${best !== undefined ? ` · ${esc(t.bestScore)} ${best}/${QUIZ.length}` : ''}</p>
     <div class="quiz-bar"><i style="width:${(state.quizIdx / QUIZ.length) * 100}%"></i></div>
     <p class="quiz-q">${esc(q.q[lang])}</p>
     <div class="quiz-options">${q.options[lang].map((opt, i) => {
@@ -125,8 +125,8 @@ function renderArrange(ctx) {
       <button type="button" class="filter-chip" data-puzzle="complexity" aria-pressed="${state.puzzle === 'complexity'}">${esc(t.arrangeComplexity)}</button>
       <button type="button" class="filter-chip" data-puzzle="bfs" aria-pressed="${state.puzzle === 'bfs'}">${esc(t.arrangeBfs)}</button>
     </div>
-    <p class="page-sub">${esc(state.puzzle === 'complexity' ? t.arrangeHintC : t.arrangeHintB)}${best ? ` · ${esc(t.bestScore)} ${best}/${puzzle.expected.length}` : ''}</p>
-    <ol class="tiles">${state.order.map((v, i) => {
+    <p class="page-sub">${esc(state.puzzle === 'complexity' ? t.arrangeHintC : t.arrangeHintB)}${best !== undefined ? ` · ${esc(t.bestScore)} ${best}/${puzzle.expected.length}` : ''}</p>
+    <ol class="tiles tiles-${state.puzzle}">${state.order.map((v, i) => {
       const cls = [state.selected === i ? 'selected' : '',
         state.checked ? (state.checked.per[i] ? 'correct' : 'wrong') : ''].join(' ');
       return `<li><button type="button" class="tile mono ${cls}" data-tile="${i}" aria-pressed="${state.selected === i}">

@@ -30,12 +30,12 @@ export function arraySearch(arr, val) {
 }
 
 export const ARRAY_CODE = {
-  py: ['a = [7, 19, 42]', 'x = a[1]          # access: O(1)', 'a.insert(1, 99)   # insert: shift right, O(n)', 'a.pop(1)          # delete: shift left, O(n)', 'i = a.index(42)   # search: walk, O(n)'],
-  js: ['const a = [7, 19, 42];', 'const x = a[1];        // access: O(1)', 'a.splice(1, 0, 99);    // insert: shift right, O(n)', 'a.splice(1, 1);        // delete: shift left, O(n)', 'const i = a.indexOf(42); // search: walk, O(n)'],
+  py: ['a = [7, 19, 42]', 'x = a[1]          # access: O(1)', 'a.append(99)      # append: O(1) amortized', 'a.insert(1, 99)   # insert: shift right, O(n)', 'a.pop(1)          # delete: shift left, O(n)', 'i = a.index(42) if 42 in a else -1  # search: walk, O(n)'],
+  js: ['const a = [7, 19, 42];', 'const x = a[1];        // access: O(1)', 'a.push(99);            // append: O(1) amortized', 'a.splice(1, 0, 99);    // insert: shift right, O(n)', 'a.splice(1, 1);        // delete: shift left, O(n)', 'const i = a.indexOf(42); // search: walk, O(n), -1 if absent'],
 };
 export const ARRAY_LINES = {
-  access: { py: 1, js: 1 }, insert: { py: 2, js: 2 }, append: { py: 2, js: 2 },
-  delete: { py: 3, js: 3 }, search: { py: 4, js: 4 },
+  access: { py: 1, js: 1 }, append: { py: 2, js: 2 }, insert: { py: 3, js: 3 },
+  delete: { py: 4, js: 4 }, search: { py: 5, js: 5 },
 };
 
 /* ---------------- Hash table (separate chaining) ---------------- */
@@ -72,11 +72,23 @@ export function buildHash(keys, size = HASH_SIZE) {
 }
 
 export const HASH_CODE = {
-  py: ['def h(key): return key % 7', '', 'def insert(table, key):', '    bucket = table[h(key)]', '    if key not in bucket:', '        bucket.append(key)  # chain it', '', 'def search(table, key):', '    return key in table[h(key)]', '', 'def delete(table, key):', '    table[h(key)].remove(key)'],
-  js: ['const h = (key) => key % 7;', '', 'function insert(table, key) {', '  const bucket = table[h(key)];', '  if (!bucket.includes(key))', '    bucket.push(key); // chain it', '}', 'function search(table, key) {', '  return table[h(key)].includes(key);', '}', 'function remove(table, key) {', '  const b = table[h(key)];', '  b.splice(b.indexOf(key), 1);', '}'],
+  py: ['table = [[] for _ in range(7)]  # 7 empty buckets', 'def h(key): return ((key % 7) + 7) % 7', '',
+       'def insert(table, key):', '    bucket = table[h(key)]', '    if key not in bucket:',
+       '        bucket.append(key)  # chain it', '',
+       'def search(table, key):', '    return key in table[h(key)]', '',
+       'def delete(table, key):', '    bucket = table[h(key)]',
+       '    if key in bucket: bucket.remove(key)'],
+  js: ['const table = Array.from({ length: 7 }, () => []);', 'const h = (key) => ((key % 7) + 7) % 7;', '',
+       'function insert(table, key) {', '  const bucket = table[h(key)];',
+       '  if (!bucket.includes(key))', '    bucket.push(key); // chain it', '}',
+       'function search(table, key) {', '  return table[h(key)].includes(key);', '}',
+       'function remove(table, key) {', '  const bucket = table[h(key)];',
+       '  const i = bucket.indexOf(key);', '  if (i !== -1) bucket.splice(i, 1);', '}'],
 };
 export const HASH_LINES = {
-  hash: { py: 0, js: 0 }, insert: { py: 5, js: 5 }, search: { py: 8, js: 8 }, delete: { py: 11, js: 12 },
+  hash: { py: 1, js: 1 }, insert: { py: 6, js: 6 }, search: { py: 9, js: 9 }, delete: { py: 13, js: 14 },
+  // Chain-walk frames highlight the membership check of the running op.
+  walk: { hashInsert: { py: 5, js: 5 }, hashSearch: { py: 9, js: 9 }, hashDelete: { py: 13, js: 13 } },
 };
 
 /* ---------------- Binary heap / priority queue (max-heap) ---------------- */
@@ -132,10 +144,30 @@ export function applySwaps(arr, swaps, k) {
 }
 
 export const HEAP_CODE = {
-  py: ['import heapq  # min-heap; negate for max', '', 'def insert(heap, val):', '    heap.append(val)', '    i = len(heap) - 1', '    while i > 0 and heap[(i-1)//2] < heap[i]:', '        p = (i - 1) // 2', '        heap[p], heap[i] = heap[i], heap[p]', '        i = p', '', 'def extract_max(heap):', '    top, last = heap[0], heap.pop()', '    if heap: heap[0] = last; sift_down(heap, 0)', '    return top'],
-  js: ['function insert(heap, val) {', '  heap.push(val);', '  let i = heap.length - 1;', '  while (i > 0 && heap[(i - 1) >> 1] < heap[i]) {', '    const p = (i - 1) >> 1;', '    [heap[p], heap[i]] = [heap[i], heap[p]];', '    i = p;', '  }', '}', 'function extractMax(heap) {', '  const top = heap[0], last = heap.pop();', '  if (heap.length) { heap[0] = last; siftDown(heap, 0); }', '  return top;', '}'],
+  py: ['def insert(heap, val):', '    heap.append(val)', '    i = len(heap) - 1',
+       '    while i > 0 and heap[(i-1)//2] < heap[i]:', '        p = (i - 1) // 2',
+       '        heap[p], heap[i] = heap[i], heap[p]', '        i = p', '',
+       'def peek(heap):', '    return heap[0] if heap else None', '',
+       'def sift_down(heap, i):', '    while True:', '        child = 2 * i + 1',
+       '        if child + 1 < len(heap) and heap[child + 1] > heap[child]: child += 1',
+       '        if child >= len(heap) or heap[child] <= heap[i]: break',
+       '        heap[i], heap[child] = heap[child], heap[i]', '        i = child', '',
+       'def extract_max(heap):', '    if not heap: return None',
+       '    top, last = heap[0], heap.pop()',
+       '    if heap: heap[0] = last; sift_down(heap, 0)', '    return top'],
+  js: ['function insert(heap, val) {', '  heap.push(val);', '  let i = heap.length - 1;',
+       '  while (i > 0 && heap[(i - 1) >> 1] < heap[i]) {', '    const p = (i - 1) >> 1;',
+       '    [heap[p], heap[i]] = [heap[i], heap[p]];', '    i = p;', '  }', '}',
+       'function peek(heap) {', '  return heap.length ? heap[0] : null;', '}',
+       'function siftDown(heap, i) {', '  for (;;) {', '    let child = 2 * i + 1;',
+       '    if (child + 1 < heap.length && heap[child + 1] > heap[child]) child++;',
+       '    if (child >= heap.length || heap[child] <= heap[i]) break;',
+       '    [heap[i], heap[child]] = [heap[child], heap[i]];', '    i = child;', '  }', '}',
+       'function extractMax(heap) {', '  if (!heap.length) return null;',
+       '  const top = heap[0], last = heap.pop();',
+       '  if (heap.length) { heap[0] = last; siftDown(heap, 0); }', '  return top;', '}'],
 };
 export const HEAP_LINES = {
-  insert: { py: 7, js: 5 }, insertDone: { py: 3, js: 1 },
-  extract: { py: 11, js: 10 }, sift: { py: 12, js: 11 }, peek: { py: 11, js: 10 },
+  insert: { py: 5, js: 5 }, insertDone: { py: 1, js: 1 },
+  extract: { py: 21, js: 23 }, sift: { py: 22, js: 24 }, peek: { py: 9, js: 10 },
 };

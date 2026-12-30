@@ -375,3 +375,71 @@ html:not(.splash-gate) .shell{animation:shell-in .5s cubic-bezier(.22,1,.36,1) b
 .algo-card-sub .pill-o{margin:0;min-width:0;font-size:.6rem;line-height:1.15;text-align:left}
 .algo-card-sub small{font-size:.6rem;line-height:1.15;color:var(--muted);font-weight:600;white-space:nowrap}
 .algo-card .algo-check{flex:0 0 auto;align-self:center;margin-left:auto}
+
+/* ===== Audit fixes round ===== */
+/* Entrance animations must not retain an identity transform: it becomes
+   the containing block for position:fixed descendants (mini transport). */
+html:not(.splash-gate) .shell{animation:shell-in .5s cubic-bezier(.22,1,.36,1) backwards}
+section[data-page]:not([hidden]){animation:pageIn .32s cubic-bezier(.2,.7,.2,1) backwards}
+.stage-card.switch-in .stage{animation:switch-in .38s cubic-bezier(.25,.8,.3,1) backwards}
+.stage-card.switch-in .stats-row,.stage-card.switch-in .ctl-panel{animation:switch-in .42s .05s cubic-bezier(.25,.8,.3,1) backwards}
+/* Splash: bars visible almost immediately, not near-blank for 350ms */
+.splash-bars i{transform:scaleY(.18);opacity:.45}
+.splash-bars i:nth-child(1){animation-delay:0s}
+.splash-bars i:nth-child(2){animation-delay:.05s}
+.splash-bars i:nth-child(3){animation-delay:.1s}
+.splash-bars i:nth-child(4){animation-delay:.15s}
+.splash-bars i:nth-child(5){animation-delay:.2s}
+.splash-bars i:nth-child(6){animation-delay:.25s}
+.splash-bars i:nth-child(7){animation-delay:.3s}
+.splash-name{animation-delay:.28s}
+.splash-tag{animation-delay:.4s}
+/* Picker: names wrap instead of truncating; a little breathing room */
+.lab-picker{padding:.95rem;margin-bottom:1rem}
+.algo-grid{gap:.5rem}
+.algo-card{min-height:52px;padding:.55rem .65rem}
+.algo-card-main strong{white-space:normal;overflow:visible;text-overflow:clip;font-size:.76rem;line-height:1.25;overflow-wrap:break-word}
+.cat-tabs{gap:.5rem}
+.cat-tab-main strong{overflow-wrap:break-word;line-height:1.25}
+@media(max-width:760px){
+  .lab-picker{padding:.85rem}
+  .cat-tab{flex-basis:142px}
+  .algo-card{min-height:50px;padding:.52rem .6rem}
+}
+.stage-card{scroll-margin-top:72px}
+.lab-grid{gap:1.1rem}
+/* Size-40 bars: value labels would overlap — keep only highlighted */
+.bars.many .bar-val{visibility:hidden}
+.bars.many .bar-val.on{visibility:visible}
+.bars.many .bar-index-row{display:none}
+/* Graph node tap target */
+.g-node-hit{fill:transparent;stroke:none;pointer-events:all}
+.g-node:focus .g-node-hit{stroke:none}
+/* Structure busy state */
+#structureControls.is-busy #structureOps .chip-btn{opacity:.55}
+#structureOps .chip-btn:disabled{cursor:wait}
+/* Race same-algo note */
+.race-same-note{margin:.6rem 0 0;font-size:.8rem;font-weight:600;color:var(--accent-strong);
+  border:1px dashed color-mix(in srgb,var(--accent) 45%,var(--border));border-radius:10px;padding:.5rem .7rem}
+/* Keyboard hint: desktop only (keys don't exist on touch) */
+@media(max-width:760px){.keys-hint{display:none}}
+/* Arrange tiles: even rows, O(n log n) never wraps mid-tile */
+.tiles-complexity{grid-template-columns:repeat(3,1fr)}
+.tiles-bfs{grid-template-columns:repeat(4,1fr)}
+.tile{font-size:.86rem;white-space:nowrap;padding:.55rem .3rem;min-height:52px}
+@media(max-width:420px){
+  .tiles-complexity{grid-template-columns:repeat(2,1fr)}
+  .tiles-bfs{grid-template-columns:repeat(4,1fr)}
+  .tile{font-size:.78rem}
+}
+/* Playground tester: fields stack full-width, no huge flex gaps */
+.pg-field{flex:none;width:100%;flex-direction:column;align-items:stretch;gap:.32rem}
+.pg-field input{width:100%}
+.pg-note,.pg-template-note{margin:.55rem 0 0;font-size:.8rem;color:var(--muted)}
+.pg-grid .challenge-card{gap:.7rem}
+.pg-grid .challenge-card .card-actions{margin-top:.2rem}
+/* Progress legend */
+.progress-legend{font-size:.72rem;color:var(--muted);margin:0 0 .55rem}
+.ctl.pg-field{flex:none;width:100%}
+.ctl.pg-field input{flex:none;height:40px}
+@media(max-width:760px){.cat-tab{flex-basis:114px;padding:.5rem .55rem}.cat-tab-desc{font-size:.6rem}}

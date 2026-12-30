@@ -1,6 +1,8 @@
 import { SORTERS, SORT_META } from '../algorithms/sorting.js';
 import { SEARCHERS, SEARCH_META } from '../algorithms/searching.js';
-import { STRINGS, STRUCT_META } from '../core/i18n.js';
+import { STRINGS, STRUCT_META, SIMPLE_STRUCT_LINES } from '../core/i18n.js';
+import { enhanceAllSelects } from '../components/dropdown.js';
+import { validLang, validTheme, clampStep, parseWhole } from '../utils/validate.js';
 import { RACE_META, GRAPH, GRAPH_META, GRAPHERS, buildBST, bstInsert, bstSearch, bstDelete,
          bstTraverse, bstLayout, treeSize, BST_LINES, defaultGraph, addGraphNode, addGraphEdge,
          removeGraphNode, removeGraphEdge } from '../algorithms/trees-graphs.js';
@@ -15,15 +17,16 @@ import { renderChallenges } from './challenges.js';
 import { renderLearn } from './learn.js';
 import { renderProgress } from './progress-page.js';
 import { CODE_EXTRA } from '../algorithms/code-extra.js';
-import { animateIn, preloadMotion } from '../core/motion.js?v=21';
+import { animateIn, preloadMotion } from '../core/motion.js?v=24';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const state = {
-  lang: localStorage.getItem('bigohno_lang') || localStorage.getItem('swapswap_lang') || localStorage.getItem('algolab_lang') || 'en',
-  theme: document.documentElement.dataset.theme || 'light',
+  lang: validLang(localStorage.getItem('bigohno_lang') || localStorage.getItem('swapswap_lang') || localStorage.getItem('algolab_lang')),
+  theme: validTheme(document.documentElement.dataset.theme),
+  target: 42,
   group: 'sorting', algo: 'bubble',
   values: [], steps: [], step: 0, playing: false, timer: null,
   codeLang: 'py', quiz: false, quizScore: 0, quizTotal: 0, quizAskedFor: -1, quizPending: null,
@@ -106,10 +109,12 @@ function toast(msg) {
   const el = $('#toast'); el.textContent = msg; el.hidden = false;
   clearTimeout(toast._t); toast._t = setTimeout(() => { el.hidden = true; }, 2600);
 }
+function clearToast() { clearTimeout(toast._t); $('#toast').hidden = true; }
 function icons() { if (window.lucide) lucide.createIcons(); }
 
 /* ---------- i18n / theme ---------- */
 function applyLang() {
+  state.lang = validLang(state.lang);
   document.documentElement.lang = state.lang;
   $$('[data-i18n]').forEach(el => { const v = t()[el.dataset.i18n]; if (v) el.textContent = v; });
   $$('[data-i18n-html]').forEach(el => { const v = t()[el.dataset.i18nHtml]; if (v) el.innerHTML = v; });
@@ -118,6 +123,7 @@ function applyLang() {
   state.explainLog = []; buildPicker(); renderAll(false); refreshPages(); updateTitle();
 }
 function applyTheme() {
+  state.theme = validTheme(state.theme);
   document.documentElement.dataset.theme = state.theme;
   localStorage.setItem('bigohno_theme', state.theme);
   ['#themeBtn','#themeBtnM'].forEach(id=>{const el=$(id); if(el) el.innerHTML = state.theme === 'dark' ? SVG.sun : SVG.moon;});
@@ -193,7 +199,7 @@ function buildPicker({ animate = false } = {}) {
   }));
   $$('.algo-pill').forEach(b => b.addEventListener('click', () => {
     pickerQuery = '';
-    select(b.dataset.group, b.dataset.algo);
+    select(b.dataset.group, b.dataset.algo, { scrollStage: true });
   }));
   requestAnimationFrame(() => {
     document.querySelector('.cat-tab.current')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -203,7 +209,7 @@ function buildPicker({ animate = false } = {}) {
     animateIn(document.querySelectorAll('.algo-card'), { y: 10, stagger: 0.03, duration: 0.38 });
   }
 }
-function select(group, algo) {
+function select(group, algo, { scrollStage = false } = {}) {
   stop(); stopRace(); stopBst(); stopFx(); fxReset(); state.builder.pick = null;
   state.group = group; state.algo = algo; state.quizAskedFor = -1; hideQuiz(); state.explainLog = [];
   buildPicker({ animate: true });
@@ -211,8 +217,14 @@ function select(group, algo) {
   else if (group !== 'structures') rebuildSteps(true);
   renderAll(true);
   markVisited(`${group}:${algo}`);
-  if (document.body.dataset.page === 'lab') {
-    /* pills stay put; stage updates in place */
+  // On mobile the picker can fill the viewport; bring the stage to the
+  // user instead of leaving it below the fold.
+  if (scrollStage && document.body.dataset.page === 'lab' && window.innerWidth <= 760) {
+    requestAnimationFrame(() => {
+      document.querySelector('.stage-card')?.scrollIntoView({
+        behavior: reduced ? 'auto' : 'smooth', block: 'start',
+      });
+    });
   }
 }
 
@@ -225,8 +237,7 @@ function randomValues(n) {
 function rebuildSteps(resetStep) {
   if (state.group === 'sorting') state.steps = SORTERS[state.algo](state.values);
   else if (state.group === 'searching') {
-    const target = Number($('#targetInput').value) || 0;
-    state.steps = SEARCHERS[state.algo](state.values, target);
+    state.steps = SEARCHERS[state.algo](state.values, state.target);
   }
   else if (state.group === 'graphs') {
     state.steps = (state.algo === 'dijkstra' || state.algo === 'astar')
@@ -234,7 +245,7 @@ function rebuildSteps(resetStep) {
       : GRAPHERS[state.algo](state.graphStart, state.graph);
   }
   if (resetStep) state.step = 0;
-  state.step = state.steps.length ? Math.min(state.step, state.steps.length - 1) : 0;
+  state.step = clampStep(state.step, state.steps.length - 1);
   const scrub = $('#scrub');
   scrub.max = state.steps.length - 1; scrub.value = state.step; syncRange(scrub);
 }
@@ -284,6 +295,20 @@ function renderAll(animate) {
     const card = document.querySelector('.stage-card');
     card.classList.remove('switch-in'); void card.offsetWidth; card.classList.add('switch-in');
   }
+  const keysHint = document.querySelector('.keys-hint');
+  if (keysHint) {
+    keysHint.hidden = isStruct;
+    keysHint.textContent = isRace ? t().keysRace : t().keys;
+  }
+  const raceNote = $('#raceSameNote');
+  if (raceNote) {
+    raceNote.hidden = !(isRace && state.race.a === state.race.b);
+    raceNote.textContent = t().raceSameNote;
+  }
+  $('#graphStart')?.setAttribute('aria-label', t().startNode);
+  $('#graphDest')?.setAttribute('aria-label', t().destNode);
+  $('#raceA')?.setAttribute('aria-label', t().algoA);
+  $('#raceB')?.setAttribute('aria-label', t().algoB);
   if (isStruct) { renderStructure(); renderCode(structCodeLine()); }
   else if (isRace) renderRace();
   else renderStep();
@@ -310,6 +335,7 @@ function setStat(el, val) {
 // slot (FLIP via transform), so swaps actually travel instead of resizing.
 function renderBarsInto(box, step) {
   const max = Math.max(...step.a, 1), n = step.a.length;
+  box.classList.toggle('many', n > 24);
   if (!box.querySelector('.bar-wrap') || box.querySelectorAll('.bar-wrap').length !== n) {
     box.innerHTML = step.a.map(() =>
       '<div class="bar-wrap"><span class="bar-val"></span><div class="bar"></div></div>').join('')
@@ -333,9 +359,11 @@ function renderBarsInto(box, step) {
     wrap.style.zIndex = step.hi.includes(pos) ? 2 : 1;
     wrap.style.setProperty('--d', `${pos * 45}ms`);
     bar.style.height = `${Math.max(4, (v / max) * 80)}%`;
-    const barCls = step.sorted?.includes(pos) ? 'done'
-      : pos === step.pivot ? 'pivot'
-      : step.hi.includes(pos) ? (step.kind === 'swap' ? 'swap' : 'hi') : '';
+    const barCls = pos === step.pivot ? 'pivot'
+      : step.hi.includes(pos) && (step.kind === 'compare' || step.kind === 'swap')
+        ? (step.kind === 'swap' ? 'swap' : 'hi')
+      : step.sorted?.includes(pos) ? 'done'
+      : step.hi.includes(pos) ? 'hi' : '';
     bar.className = 'bar ' + barCls;
     wrap.children[0].textContent = v;
     wrap.children[0].className = 'bar-val' + (barCls ? ' on ' + barCls : '');
@@ -345,6 +373,7 @@ function renderBarsInto(box, step) {
 }
 
 function renderStep() {
+  state.step = clampStep(state.step, state.steps.length - 1);
   const s = state.steps[state.step];
   if (!s) return;
   if (state.group === 'sorting') {
@@ -353,7 +382,7 @@ function renderStep() {
     renderGraph(s);
   } else {
     $('#cells').innerHTML = s.a.map((v, i) => {
-      const inRange = !s.range || (i >= s.range[0] && i <= s.range[1]);
+      const inRange = !s.range || (s.range.length > 0 && i >= s.range[0] && i <= s.range[1]);
       const cls = s.found === i ? 'found' : s.hi.includes(i) ? 'hi' : inRange ? '' : 'out';
       return `<div class="cell ${cls}"><b>${v}</b><small>[${i}]</small></div>`;
     }).join('');
@@ -495,7 +524,7 @@ function tick() {
 function showQuiz() {
   const opts = $('#optionsGroup');
   opts.classList.remove('collapsed');
-  opts.querySelector('.ctl-group-label')?.setAttribute('aria-expanded', 'true');
+  if (typeof syncAccordionAria === 'function') syncAccordionAria();
   $('#quizQ').textContent = t().quizQ;
   $('#quizYes').textContent = t().quizYes;
   $('#quizNo').textContent = t().quizNo;
@@ -660,7 +689,7 @@ function renderGraph(step) {
       + `<text x="${mx}" y="${my}" class="g-weight ${ecls}">${w}</text>`;
   }).join('');
   const nodes = graph.nodes.map(n =>
-    `<g class="g-node ${cls(n.id)}" data-node="${n.id}" tabindex="0" role="button" aria-label="Node ${n.id}"><circle cx="${n.x}" cy="${n.y}" r="27"/><text x="${n.x}" y="${n.y}">${n.id}</text></g>`).join('');
+    `<g class="g-node ${cls(n.id)}" data-node="${n.id}" tabindex="0" role="button" aria-label="Node ${n.id}"><circle class="g-node-hit" cx="${n.x}" cy="${n.y}" r="42"/><circle cx="${n.x}" cy="${n.y}" r="27"/><text x="${n.x}" y="${n.y}">${n.id}</text></g>`).join('');
   const chips = (ids, markLast) => ids.length
     ? ids.map((id, i) => `<span class="chip${markLast && i === ids.length - 1 ? ' chip-top' : ''}">${id}${markLast && i === ids.length - 1 ? `<small>${t().top}</small>` : ''}</span>`).join('')
     : `<span class="chip chip-empty">${t().frontierEmpty}</span>`;
@@ -711,14 +740,17 @@ function graphNodeTap(id) {
   if (b.mode === 'connect') {
     if (!b.pick) { b.pick = id; renderStep(); return; }
     if (b.pick === id) { b.pick = null; renderStep(); return; }
-    const w = Number($('#edgeWeight').value) || 3;
-    const res = addGraphEdge(state.graph, b.pick, id, w);
+    const rawW = parseWhole($('#edgeWeight').value, -9999, 9999);
+    const res = addGraphEdge(state.graph, b.pick, id, rawW === null ? 3 : rawW);
     const from = b.pick;
+    $('#edgeWeight').value = res.weight; // show the clamped weight actually used
+    if (!res.added && !res.updated) { toast(tl ? 'Hindi ma-connect ang mga node na iyan.' : 'Those nodes cannot be connected.'); return; }
     state.graph = res.graph;
     graphChanged();
+    clearToast();
     toast(res.updated
-      ? (tl ? `Na-update ang ${from}–${id}: weight ${w}.` : `Updated ${from}–${id}: weight ${w}.`)
-      : (tl ? `Na-connect ang ${from}–${id} (weight ${w}).` : `Connected ${from}–${id} (weight ${w}).`));
+      ? (tl ? `Na-update ang ${from}–${id}: weight ${res.weight}.` : `Updated ${from}–${id}: weight ${res.weight}.`)
+      : (tl ? `Na-connect ang ${from}–${id} (weight ${res.weight}).` : `Connected ${from}–${id} (weight ${res.weight}).`));
     return;
   }
   // Run mode: tapping a node makes it the start.
@@ -757,8 +789,9 @@ function renderStructure() {
           ['inorder', t().inorder], ['preorder', t().preorder], ['postorder', t().postorder]],
   }[kind];
   const activeOp = state.structOp[kind] || ops[0][0];
+  const busy = state.fx.busy || state.bst.busy;
   $('#structureOps').innerHTML = ops.map(([op, label]) =>
-    `<button type="button" class="chip-btn${op === activeOp ? ' primary is-active' : ''}" data-op="${op}" aria-pressed="${op === activeOp}">${label}</button>`).join('');
+    `<button type="button" class="chip-btn${op === activeOp ? ' primary is-active' : ''}" data-op="${op}" aria-pressed="${op === activeOp}"${busy ? ' disabled' : ''}>${label}</button>`).join('');
   $$('#structureOps [data-op]').forEach(b => b.addEventListener('click', () => {
     state.structOp[kind] = b.dataset.op;
     $$('#structureOps [data-op]').forEach(x => {
@@ -807,7 +840,13 @@ function renderStructure() {
 }
 
 /* ---------- Array / hash table / heap structures ---------- */
-function stopFx() { clearTimeout(state.fx.timer); state.fx.busy = false; }
+function setStructBusy() {
+  const busy = state.fx.busy || state.bst.busy;
+  $$('#structureOps [data-op]').forEach(b => { b.disabled = busy; });
+  $('#structureControls')?.setAttribute('aria-busy', String(busy));
+  $('#structureControls')?.classList.toggle('is-busy', busy);
+}
+function stopFx() { clearTimeout(state.fx.timer); state.fx.busy = false; setStructBusy(); }
 function fxMsg(en, tl) { state.fx.msg = { en, tl }; }
 function fxExplain(fallbackEn, fallbackTl) {
   setExplain(state.fx.msg ? state.fx.msg[state.lang]
@@ -818,21 +857,25 @@ function fxFrames(frames, onDone) {
   stopFx();
   let i = 0;
   const stepFn = () => {
-    if (i >= frames.length) { state.fx.busy = false; if (onDone) onDone(); return; }
+    if (i >= frames.length) { state.fx.busy = false; setStructBusy(); if (onDone) onDone(); return; }
     frames[i++]();
     ({ array: renderArrayStruct, hash: renderHashStruct, heap: renderHeapStruct }[state.algo] || renderStructure)();
     renderCode(structCodeLine());
     state.fx.timer = setTimeout(stepFn, reduced ? 0 : 520);
   };
-  state.fx.busy = true; stepFn();
+  state.fx.busy = true; setStructBusy(); stepFn();
 }
 function fxReset() {
   const fx = state.fx;
   fx.hi = []; fx.found = null; fx.bucket = -1; fx.chainAt = -1; fx.msg = null; fx.line = -1;
 }
-function structVal(max = 999) {
-  const val = Number($('#structValue').value);
-  if (!Number.isInteger(val) || val < 0 || val > max) { toast(t().customBad); return null; }
+function structVal(max = 999, min = 0) {
+  const val = parseWhole($('#structValue').value, min, max);
+  if (val === null) {
+    toast(t().valueBad.replace('{min}', min).replace('{max}', max));
+    return null;
+  }
+  clearToast();
   return val;
 }
 
@@ -914,7 +957,7 @@ function arrayOp(op) {
     toast(tl ? `Index 0–${arr.length} lang ang pwede.` : `Index must be 0–${arr.length}.`); return;
   }
   const res = arrayInsert(arr, at, val);
-  fx.line = ARRAY_LINES.insert;
+  fx.line = op === 'arrAppend' ? ARRAY_LINES.append : ARRAY_LINES.insert;
   const frames = [...res.shifted.map(k => () => {
     fx.hi = [k];
     fxMsg(`Make room: ${arr[k]} shifts from [${k}] to [${k + 1}].`, `Magbigay ng pwesto: magshi-shift ang ${arr[k]} mula [${k}] papuntang [${k + 1}].`);
@@ -958,7 +1001,7 @@ function hashOp(op) {
           `h(${key}) = ${key} mod ${HASH_SIZE} = ${bucket} — diretso sa bucket ${bucket}.`);
   };
   const walkFrames = (upto) => chain.slice(0, upto).map((k, i) => () => {
-    fx.bucket = bucket; fx.chainAt = i; fx.found = k === key;
+    fx.bucket = bucket; fx.chainAt = i; fx.found = k === key; fx.line = HASH_LINES.walk[op];
     fxMsg(k === key ? `${k} — that's the key.` : `${k} ≠ ${key} — walk the chain.`,
           k === key ? `${k} — iyan ang key.` : `${k} ≠ ${key} — lakadin ang chain.`);
   });
@@ -1096,7 +1139,7 @@ function heapOp(op) {
 }
 
 /* ---------- BST ---------- */
-function stopBst() { clearTimeout(state.bst.timer); state.bst.busy = false; }
+function stopBst() { clearTimeout(state.bst.timer); state.bst.busy = false; setStructBusy(); }
 function bstMsg(en, tl) { state.bst.msg = { en, tl }; }
 function renderBST() {
   const b = state.bst, box = $('#structure');
@@ -1133,24 +1176,25 @@ function bstFrames(frames, onDone) {
   stopBst();
   let i = 0;
   const stepFn = () => {
-    if (i >= frames.length) { state.bst.busy = false; if (onDone) onDone(); return; }
+    if (i >= frames.length) { state.bst.busy = false; setStructBusy(); if (onDone) onDone(); return; }
     frames[i++]();
     renderBST(); renderCode(bstCodeLine());
     state.bst.timer = setTimeout(stepFn, reduced ? 0 : 560);
   };
-  state.bst.busy = true; stepFn();
+  state.bst.busy = true; setStructBusy(); stepFn();
 }
 function bstPathFrames(path, val, line, verb) {
   return path.map((nodeVal, i) => () => {
     const b = state.bst;
-    b.path = path.slice(0, i + 1); b.current = nodeVal; b.found = null; b.output = []; b.line = line;
+    b.path = path.slice(0, i + 1); b.current = nodeVal; b.found = null; b.output = [];
+    b.line = typeof line === 'function' ? line(val, nodeVal) : line;
     if (val === nodeVal) bstMsg(`Found ${val} — that's this node.`, `Nahanap ang ${val} — ito mismo ang node.`);
     else if (val < nodeVal) bstMsg(`${verb} ${val}: ${val} < ${nodeVal}, go left.`, `${verb} ${val}: ${val} < ${nodeVal}, pumunta sa kaliwa.`);
     else bstMsg(`${verb} ${val}: ${val} > ${nodeVal}, go right.`, `${verb} ${val}: ${val} > ${nodeVal}, pumunta sa kanan.`);
   });
 }
 function bstOp(op) {
-  const b = state.bst, val = Number($('#structValue').value), tl = state.lang === 'tl';
+  const b = state.bst, tl = state.lang === 'tl';
   if (['inorder', 'preorder', 'postorder'].includes(op)) {
     const seq = bstTraverse(b.root, op);
     if (!seq.length) { toast(tl ? 'Walang laman ang tree.' : 'The tree is empty.'); return; }
@@ -1172,15 +1216,14 @@ function bstOp(op) {
     });
     return;
   }
-  if (!Number.isInteger(val) || val < 1 || val > 99) {
-    toast(tl ? 'Maglagay ng buong number na 1–99.' : 'Enter a whole number from 1 to 99.'); return;
-  }
+  const val = structVal(99, 1);
+  if (val === null) return;
   if (op === 'bstInsert') {
     if (treeSize(b.root) >= 15) { toast(tl ? 'Puno na ang demo tree (15 nodes max). Mag-delete muna.' : 'Demo tree is full (15 nodes max). Delete one first.'); return; }
     const res = bstInsert(b.root, val);
-    const frames = bstPathFrames(res.path, val, BST_LINES.insert, tl ? 'I-insert ang' : 'Insert');
+    const frames = bstPathFrames(res.path, val, (v, n) => v < n ? BST_LINES.insertLeft : v > n ? BST_LINES.insertRight : BST_LINES.insertEqual, tl ? 'I-insert ang' : 'Insert');
     frames.push(() => {
-      b.root = res.root; b.current = val; b.found = !res.duplicate; b.line = BST_LINES.insertDone;
+      b.root = res.root; b.current = val; b.found = !res.duplicate; b.line = res.duplicate ? BST_LINES.insertDuplicate : BST_LINES.insertDone;
       if (res.duplicate) bstMsg(`${val} is already in the tree — BSTs here keep one copy.`, `Nasa tree na ang ${val} — isang kopya lang dito.`);
       else bstMsg(`Inserted ${val} as a new leaf. Tree now has ${treeSize(b.root)} node(s).`, `Na-insert ang ${val} bilang bagong leaf. ${treeSize(b.root)} node(s) na ang tree.`);
     });
@@ -1199,9 +1242,10 @@ function bstOp(op) {
     bstFrames(frames, () => logOp(`search(${val}) → ${res.found ? 'found' : 'not found'}, path ${res.path.join(' → ') || '∅'}`));
   } else if (op === 'bstDelete') {
     const res = bstDelete(b.root, val);
-    const frames = bstPathFrames(res.path, val, BST_LINES.delete, tl ? 'I-delete ang' : 'Delete');
+    const frames = bstPathFrames(res.path, val, (v, n) => v < n ? BST_LINES.deleteLeft : v > n ? BST_LINES.deleteRight : BST_LINES.deleteEqual, tl ? 'I-delete ang' : 'Delete');
     frames.push(() => {
-      b.root = res.root; b.path = []; b.current = res.successor; b.found = res.deleted; b.line = BST_LINES.deleteDone;
+      b.root = res.root; b.path = []; b.current = res.successor; b.found = res.deleted;
+      b.line = !res.deleted ? BST_LINES.deleteDone : res.successor !== null ? BST_LINES.deleteSuccessor : BST_LINES.deleteChild;
       if (!res.deleted) bstMsg(`${val} is not in the tree — nothing to delete.`, `Wala ang ${val} sa tree — walang ide-delete.`);
       else if (res.successor !== null) bstMsg(`Deleted ${val}. It had two children, so its inorder successor ${res.successor} took its place.`,
                                               `Na-delete ang ${val}. Dalawa ang anak niya, kaya ang inorder successor na ${res.successor} ang pumalit.`);
@@ -1212,16 +1256,20 @@ function bstOp(op) {
 }
 
 function structOp(op) {
+  if (state.fx.busy || state.bst.busy) { toast(t().structBusy); return; }
   markCompleted(`structures:${state.algo}`);
   if (state.algo === 'bst') { bstOp(op); return; }
   if (state.algo === 'array') { arrayOp(op); return; }
   if (state.algo === 'hash') { hashOp(op); return; }
   if (state.algo === 'heap') { heapOp(op); return; }
   const kind = state.algo, arr = state.struct[kind];
-  const val = Number($('#structValue').value);
   const tl = state.lang === 'tl';
   const needVal = ['push', 'enqueue', 'insertHead', 'insertTail', 'deleteVal', 'searchVal'].includes(op);
-  if (needVal && (!Number.isFinite(val) || val < 0 || val > 999)) { toast(t().customBad); return; }
+  const val = needVal ? structVal() : null;
+  if (needVal && val === null) return;
+  // Every op highlights its own snippet line.
+  state.fx.line = SIMPLE_STRUCT_LINES[kind]?.[op] || -1;
+  clearToast();
   switch (op) {
     case 'push': arr.push(val); logOp(`push(${val}) → top = ${val}`); break;
     case 'pop': logOp(arr.length ? `pop() → ${arr.pop()}` : 'pop() → empty!'); break;
@@ -1244,6 +1292,7 @@ function structOp(op) {
     }
   }
   renderStructure();
+  renderCode(structCodeLine());
 }
 
 /* ---------- custom sliders: fill + value bubble ---------- */
@@ -1264,9 +1313,10 @@ function shuffle() {
   state.values = randomValues(Number($('#size').value));
   if (state.group === 'searching') {
     // Half the time pick a target that exists, so search succeeds often.
-    $('#targetInput').value = Math.random() < 0.6
+    state.target = Math.random() < 0.6
       ? state.values[Math.floor(Math.random() * state.values.length)]
       : 5 + Math.floor(Math.random() * 91);
+    $('#targetInput').value = state.target;
   }
   rebuildSteps(true); renderAll();
 }
@@ -1283,18 +1333,30 @@ $('#randomBtn').addEventListener('click', () => {
   stop(); hideQuiz(); state.quizAskedFor = -1;
   state.values = vals;
   if (state.group === 'searching') {
-    $('#targetInput').value = Math.random() < 0.6
+    state.target = Math.random() < 0.6
       ? vals[Math.floor(Math.random() * vals.length)]
       : 5 + Math.floor(Math.random() * 91);
+    $('#targetInput').value = state.target;
   }
   rebuildSteps(true); renderAll();
   toast(state.lang === 'tl' ? 'Random values — pwede mong i-edit sa Custom values.' : 'Random values — edit them in Custom values if you like.');
 });
 $('#size').addEventListener('change', shuffle);
-$('#targetInput').addEventListener('change', () => { stop(); rebuildSteps(true); renderStep(); });
+$('#targetInput').addEventListener('change', () => {
+  const val = parseWhole($('#targetInput').value, -999, 999);
+  if (val === null) { // cleared/invalid target: restore, never silently 0
+    $('#targetInput').value = state.target;
+    toast(t().targetBad);
+    return;
+  }
+  clearToast();
+  state.target = val;
+  stop(); rebuildSteps(true); renderStep();
+});
 $('#customBtn').addEventListener('click', () => {
   const vals = $('#customInput').value.split(/[,\s]+/).filter(Boolean).map(Number);
-  if (vals.length < 3 || vals.length > 40 || vals.some(v => !Number.isFinite(v) || v < 1 || v > 999)) { toast(t().customBad); return; }
+  if (vals.length < 3 || vals.length > 40 || vals.some(v => !Number.isInteger(v) || v < 1 || v > 999)) { toast(t().customBad); return; }
+  clearToast();
   stop(); state.values = vals; $('#size').value = Math.min(40, Math.max(5, vals.length)); syncRange($('#size'));
   rebuildSteps(true); renderAll();
 });
@@ -1392,6 +1454,10 @@ document.addEventListener('keydown', (e) => {
   if (document.body.dataset.page !== 'lab') return;
   if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
   if (document.activeElement.closest && document.activeElement.closest('.CodeMirror')) return;
+  // A focused button owns Space (native activation); an open custom
+  // dropdown owns arrows/Enter/Esc/typeahead.
+  if (e.code === 'Space' && document.activeElement.closest?.('button, a, [role="button"]')) return;
+  if (document.querySelector('.dd-menu:not([hidden])')) return;
   if (state.group === 'structures') return;
   if (state.group === 'race') {
     if (e.code === 'Space') { e.preventDefault(); state.race.playing ? stopRace() : playRace(); }
@@ -1445,6 +1511,7 @@ function refreshPages() {
 }
 const router = createRouter({
   onShow(page) {
+    clearToast();
     shownPages.add(page);
     if (page === 'lab') markVisited(`${state.group}:${state.algo}`);
     else if (pageRenderers[page]) pageRenderers[page](ctx);
@@ -1487,6 +1554,10 @@ preloadMotion();
   if (!el || reduced || seen) { document.documentElement.classList.remove('splash-gate'); if (el) el.remove(); return; }
   setTimeout(() => { el.classList.add('done'); document.documentElement.classList.remove('splash-gate'); setTimeout(() => el.remove(), 400); }, 1080);
 })();
+// Mini transport lives on <body>: fixed positioning inside the shell /
+// page sections breaks when entrance animations leave a transform on
+// an ancestor (it becomes the containing block for fixed elements).
+document.body.appendChild($('#miniTransport'));
 // Populate race / graph selects.
 for (const sel of ['#raceA', '#raceB']) {
   $(sel).innerHTML = Object.entries(SORT_META).map(([id, m]) => `<option value="${id}">${m.name}</option>`).join('');
@@ -1505,14 +1576,22 @@ if (GROUPS[params.get('group')]?.includes(params.get('algo'))) {
     if (ids.includes(params.get('algo'))) { state.group = group; state.algo = params.get('algo'); }
   }
 }
-if (params.get('theme')) state.theme = params.get('theme');
-if (params.get('lang')) state.lang = params.get('lang');
+// Deep-link theme/lang: validated, and both persist (consistently).
+if (params.get('theme') && validTheme(params.get('theme'), null)) {
+  state.theme = params.get('theme');
+  localStorage.setItem('bigohno_theme', state.theme);
+}
+if (params.get('lang') && validLang(params.get('lang'), null)) {
+  state.lang = params.get('lang');
+  localStorage.setItem('bigohno_lang', state.lang);
+}
 if (GRAPH.nodes.some(n => n.id === params.get('start'))) state.graphStart = params.get('start');
 if (GRAPH.nodes.some(n => n.id === params.get('dest'))) state.graphDest = params.get('dest');
 syncGraphSelects();
 if (state.group === 'race') buildRace(true);
 else rebuildSteps(true);
-if (params.get('step')) state.step = Math.min(Number(params.get('step')) || 0, state.steps.length - 1);
+if (params.get('step')) state.step = clampStep(params.get('step'), state.steps.length - 1);
+enhanceAllSelects();
 applyTheme();
 syncRanges();
 setPlayIcon();
@@ -1545,15 +1624,28 @@ document.querySelectorAll('.ctl-group.accordion').forEach(g => {
   [...g.children].filter(el => el !== label).forEach(el => inner.appendChild(el));
   body.appendChild(inner); g.appendChild(body);
 });
+function syncAccordionAria() {
+  const mobile = window.innerWidth <= 700;
+  document.querySelectorAll('.ctl-group.accordion .ctl-group-label').forEach(label => {
+    if (mobile) {
+      label.setAttribute('role', 'button'); label.setAttribute('tabindex', '0');
+      label.setAttribute('aria-expanded', String(!label.closest('.ctl-group').classList.contains('collapsed')));
+    } else {
+      // Desktop forces accordions open in CSS; don't claim button/expanded.
+      label.removeAttribute('role'); label.removeAttribute('tabindex');
+      label.removeAttribute('aria-expanded');
+    }
+  });
+}
 document.querySelectorAll('.ctl-group.accordion .ctl-group-label').forEach(label => {
-  label.setAttribute('role', 'button'); label.setAttribute('tabindex', '0');
-  label.setAttribute('aria-expanded', 'false');
   const toggle = () => {
     if (window.innerWidth > 700) return;
-    const g = label.closest('.ctl-group'), open = g.classList.toggle('collapsed') === false;
-    label.setAttribute('aria-expanded', String(open));
+    label.closest('.ctl-group').classList.toggle('collapsed');
+    syncAccordionAria();
   };
   label.addEventListener('click', toggle);
   label.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
 });
+syncAccordionAria();
+window.addEventListener('resize', syncAccordionAria);
 window.addEventListener('scroll', () => syncMini(), { passive: true });

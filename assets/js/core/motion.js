@@ -51,11 +51,19 @@ export function animateIn(targets, { y = 10, stagger = 0.035, duration = 0.38, d
     return;
   }
   try {
-    motionAnimate(
+    const controls = motionAnimate(
       elements,
       { opacity: [0, 1], y: [y, 0], scale: [scale, 1] },
       { duration, delay: (i) => delay + i * stagger, ease: [0.22, 1, 0.36, 1] },
     );
+    // A leftover identity transform on an ancestor becomes the
+    // containing block for position:fixed descendants (mini transport).
+    const clear = () => elements.forEach((el) => {
+      el.style.removeProperty('transform');
+      el.style.removeProperty('opacity');
+    });
+    if (controls?.finished?.then) controls.finished.then(clear).catch(clear);
+    else setTimeout(clear, (duration + delay + elements.length * stagger) * 1000 + 80);
   } catch {
     fallbackIn(elements, { y, stagger, duration, delay, scale });
   }
