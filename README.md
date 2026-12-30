@@ -29,7 +29,7 @@ The share card and app icons are generated at the edge by two small Vercel funct
 
 ## Stack
 
-HTML/CSS/JS + Bootstrap 5 + Lucide + Google Fonts (Poppins, JetBrains Mono). No build step, no backend, no account. Preferences (theme/language) live in `localStorage`. Vercel-ready static site, with `@vercel/og` as the sole dependency for the edge functions above.
+HTML/CSS/JS + Bootstrap 5 + Lucide + Google Fonts (Poppins, JetBrains Mono). Picker/page entrances optionally use the Motion mini build (motion.dev, MIT) lazy-loaded from a pinned CDN, with a native Web Animations fallback if the CDN is unavailable; canvas bar FLIP stays CSS so step scrubbing remains exact. No build step, no backend, no account. Preferences (theme/language) live in `localStorage`. Vercel-ready static site, with `@vercel/og` as the sole dependency for the edge functions above.
 
 Deep links work: `?algo=quick&step=10`, `?algo=binary`, `?algo=stack`, `?algo=dijkstra&start=A&dest=G`, `?group=sorting&algo=heap` (Heap Sort vs the Binary Heap structure), `?lang=tl`, `?theme=dark`.
 

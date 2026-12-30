@@ -15,6 +15,7 @@ import { renderChallenges } from './challenges.js';
 import { renderLearn } from './learn.js';
 import { renderProgress } from './progress-page.js';
 import { CODE_EXTRA } from '../algorithms/code-extra.js';
+import { animateIn, preloadMotion } from '../core/motion.js?v=19';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -110,7 +111,7 @@ function pickerEntries() {
     return q.split(/\s+/).every((word) => haystack.includes(word));
   });
 }
-function buildPicker() {
+function buildPicker({ animate = false } = {}) {
   lastAlgo[state.group] = state.algo;
   const searching = Boolean(pickerQuery.trim());
   const visited = new Set(loadProgress().visited);
@@ -156,7 +157,7 @@ function buildPicker() {
     pickerQuery = '';
     const g = b.dataset.cat;
     if (g !== state.group) select(g, lastAlgo[g] || GROUPS[g][0]);
-    else buildPicker();
+    else buildPicker({ animate: true });
   }));
   $$('.algo-pill').forEach(b => b.addEventListener('click', () => {
     pickerQuery = '';
@@ -165,11 +166,15 @@ function buildPicker() {
   requestAnimationFrame(() => {
     document.querySelector('.cat-tab.current')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   });
+  if (animate) {
+    animateIn(document.querySelectorAll('.cat-tab'), { y: 6, stagger: 0.025, duration: 0.32 });
+    animateIn(document.querySelectorAll('.algo-card'), { y: 10, stagger: 0.03, duration: 0.38 });
+  }
 }
 function select(group, algo) {
   stop(); stopRace(); stopBst(); stopFx(); fxReset(); state.builder.pick = null;
   state.group = group; state.algo = algo; state.quizAskedFor = -1; hideQuiz();
-  buildPicker();
+  buildPicker({ animate: true });
   if (group === 'race') buildRace(!state.race.values.length);
   else if (group !== 'structures') rebuildSteps(true);
   renderAll(true);
@@ -1362,7 +1367,7 @@ $('#algoSearch')?.addEventListener('input', (e) => {
 });
 $('#algoSearchClear')?.addEventListener('click', () => {
   pickerQuery = '';
-  buildPicker();
+  buildPicker({ animate: true });
   $('#algoSearch')?.focus();
 });
 
@@ -1400,6 +1405,14 @@ const router = createRouter({
     shownPages.add(page);
     if (page === 'lab') markVisited(`${state.group}:${state.algo}`);
     else if (pageRenderers[page]) pageRenderers[page](ctx);
+    const section = document.querySelector(`section[data-page="${page}"]`);
+    if (section && page !== 'lab') {
+      animateIn(section.querySelectorAll(
+        ':scope > .page-head, :scope > .stats-row, :scope > .pg-grid > *, '
+        + ':scope > .challenge-grid > *, :scope > .learn-grid > *, '
+        + ':scope > .progress-block, :scope > .featured-grid > *, :scope > .category-grid > *',
+      ), { y: 12, stagger: 0.04, duration: 0.42 });
+    }
     updateTitle();
   },
 });
@@ -1416,6 +1429,7 @@ function goLab(group, algo, { predict = false } = {}) {
 }
 
 /* ---------- init ---------- */
+preloadMotion();
 // Splash: ~900ms bars-swap on first load only; pointer-events:none + CSS
 // auto-hide mean it can never trap the page, even if this script dies.
 (function splash() {

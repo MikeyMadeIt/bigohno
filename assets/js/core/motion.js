@@ -1,0 +1,62 @@
+// Optional Motion (motion.dev) enhancement, lazy-loaded from a pinned CDN.
+// We use the mini WAAPI build via esm.sh's bundle endpoint: the documented
+// jsDelivr `motion/mini/+esm` path re-exports the full dependency graph
+// (~72KB gzip in our 2026-12-30 check), while this bundle is ~13KB gzip.
+// Animation never depends on the CDN: until Motion arrives (or if it fails),
+// the same entrance runs on the native Web Animations API.
+const MOTION_URL = 'https://esm.sh/motion@15.0.3/mini?bundle';
+const reduced = typeof matchMedia !== 'undefined'
+  && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let motionAnimate = null;
+let motionPromise = null;
+
+export function preloadMotion() {
+  if (reduced || motionAnimate || motionPromise) return motionPromise;
+  motionPromise = import(/* @vite-ignore */ MOTION_URL)
+    .then((mod) => {
+      if (typeof mod.animate === 'function') motionAnimate = mod.animate;
+      return motionAnimate;
+    })
+    .catch(() => null);
+  return motionPromise;
+}
+
+function fallbackIn(elements, { y, stagger, duration }) {
+  elements.forEach((el, i) => {
+    el.animate(
+      [
+        { opacity: 0, transform: `translateY(${y}px) scale(.985)` },
+        { opacity: 1, transform: 'translateY(0) scale(1)' },
+      ],
+      {
+        duration: duration * 1000,
+        delay: i * stagger * 1000,
+        easing: 'cubic-bezier(.22,1,.36,1)',
+        fill: 'backwards',
+      },
+    );
+  });
+}
+
+// Staggered fade/rise entrance. Safe to call before Motion has loaded:
+// first paint uses WAAPI immediately, later calls use Motion mini.
+export function animateIn(targets, { y = 10, stagger = 0.035, duration = 0.38 } = {}) {
+  if (reduced) return;
+  const elements = [...targets].filter((el) => el && el.isConnected).slice(0, 24);
+  if (!elements.length) return;
+  if (!motionAnimate) {
+    preloadMotion();
+    fallbackIn(elements, { y, stagger, duration });
+    return;
+  }
+  try {
+    motionAnimate(
+      elements,
+      { opacity: [0, 1], y: [y, 0], scale: [0.985, 1] },
+      { duration, delay: (i) => i * stagger, ease: [0.22, 1, 0.36, 1] },
+    );
+  } catch {
+    fallbackIn(elements, { y, stagger, duration });
+  }
+}
