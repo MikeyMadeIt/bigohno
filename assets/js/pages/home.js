@@ -1,6 +1,5 @@
-// Home page: featured cards, category grid, stats strip.
+// Home page: featured cards, category grid.
 import { buildCatalog, CATEGORIES } from './learn.js';
-import { loadProgress, ALL_ALGO_KEYS } from '../core/progress.js';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const CAT_LABEL = { sorting: 'navSorting', searching: 'navSearching', structures: 'navStructures', graphs: 'navGraphs' };
@@ -35,32 +34,8 @@ export function renderHome(ctx) {
     </article>`;
   }).join('');
 
-  const p = loadProgress();
-  const stats = [
-    [ALL_ALGO_KEYS.length, '', t.statVisualizers],
-    [CATEGORIES.length, '', t.statCategories],
-    [2, '', t.statLanguages],
-    [p.visited.length, `/${ALL_ALGO_KEYS.length}`, t.statVisited],
-  ];
-  document.querySelector('#homeStats').innerHTML = stats.map(([n, suffix, label]) =>
-    `<div class="stat-card"><span class="stat-num mono" data-count="${n}" data-suffix="${suffix}">0${suffix}</span><span class="stat-label">${esc(label)}</span></div>`).join('');
-  countUp(document.querySelectorAll('#homeStats [data-count]'));
 
   ctx.bindOpenLab(document.querySelector('#page-home'));
   ctx.icons();
 }
 
-function countUp(els) {
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  els.forEach((el) => {
-    const target = Number(el.dataset.count), suffix = el.dataset.suffix || '';
-    if (reduced || target === 0) { el.textContent = target + suffix; return; }
-    const t0 = performance.now(), dur = 950;
-    const tick = (now) => {
-      const k = Math.min(1, (now - t0) / dur), eased = 1 - Math.pow(1 - k, 3);
-      el.textContent = Math.round(target * eased) + suffix;
-      if (k < 1) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  });
-}

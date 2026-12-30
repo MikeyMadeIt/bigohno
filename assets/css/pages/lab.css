@@ -201,3 +201,39 @@ html[data-theme="dark"] .stack-item{color:#04201d}
 .chip-current{border-color:var(--bar-hi); background:color-mix(in srgb, var(--bar-hi) 32%, var(--surface))}
 .builder-hint{margin:.5rem 0 0; font-size:.82rem; color:var(--muted)}
 .builder-ctl .ctl input[type="number"]{width:76px; flex:none}
+
+/* ===== Lab round: plain hierarchy, clean grid canvas, FLIP bars ===== */
+.stage-card{background:none;border:0;border-radius:0;padding:0;box-shadow:none}
+@media(min-width:768px){.stage-card{padding:0}}
+.stage-head h2{font-size:1.28rem}
+.algo-desc{font-size:.86rem}
+.complexity span{font-size:.68rem;padding:.26rem .6rem;background:var(--surface)}
+.stage{
+  margin-top:.95rem;border:1px solid var(--border);border-radius:16px;
+  background:
+    linear-gradient(color-mix(in srgb,var(--ink) 7%,transparent) 1px,transparent 1px),
+    linear-gradient(90deg,color-mix(in srgb,var(--ink) 7%,transparent) 1px,transparent 1px),
+    linear-gradient(color-mix(in srgb,var(--ink) 13%,transparent) 1px,transparent 1px),
+    var(--bg);
+  background-size:100% 25%,12.5% 100%,100% 100%,auto;
+  background-position:0 0,0 0,0 calc(100% - 1px),0 0;
+  min-height:272px;padding:1.1rem .9rem .8rem;
+}
+.bars{position:relative;flex:1;min-height:238px;height:238px;display:block}
+.bar-wrap{position:absolute;top:0;bottom:0;left:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  padding-inline:2px;transition:transform .42s cubic-bezier(.25,.8,.3,1);will-change:transform}
+.bar{width:100%;max-width:46px;border-radius:6px 6px 2px 2px;
+  transition:height .42s cubic-bezier(.25,.8,.3,1),background .2s ease,transform .2s ease}
+.bar.hi{transform:translateY(-5px)}
+.bar.swap{transform:translateY(-9px)}
+.bar-val{margin-top:.35rem}
+.race-bars{min-height:158px;height:158px}
+.race-side{background:var(--surface);border:1px solid var(--border);border-radius:14px}
+.race-side.winner{box-shadow:none;border-color:var(--bar-done)}
+.explain{background:none;border:0;border-radius:0;padding:.85rem .1rem 0;font-size:.92rem;min-height:2.2em}
+.ops-log{background:none;border-top:1px solid var(--border);border-radius:0;padding:.7rem .1rem 0}
+.quiz-box{border:1px dashed var(--accent);border-radius:14px;background:color-mix(in srgb,var(--accent) 6%,var(--bg))}
+.cell{border-width:1.5px;border-radius:11px;transition:transform .28s cubic-bezier(.25,.8,.3,1),background .2s,border-color .2s,opacity .25s}
+.node,.chain-item,.chip{border-width:1.5px}
+.stack-item{border-radius:9px}
+@media(prefers-reduced-motion:reduce){.bar-wrap,.bar{transition:none}}

@@ -14,6 +14,7 @@ import { renderPlayground } from './playground.js';
 import { renderChallenges } from './challenges.js';
 import { renderLearn } from './learn.js';
 import { renderProgress } from './progress-page.js';
+import { CODE_EXTRA } from '../algorithms/code-extra.js';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -82,15 +83,29 @@ function applyTheme() {
 }
 
 /* ---------- picker ---------- */
+const CAT_LABEL = { sorting: 'navSorting', race: 'navRace', searching: 'navSearching', structures: 'navStructures', graphs: 'navGraphs' };
+const lastAlgo = {};
 function buildPicker() {
-  for (const [group, ids] of Object.entries(GROUPS)) {
-    const box = document.querySelector(`[data-group="${group}"]`);
-    box.innerHTML = ids.map(id =>
-      `<button type="button" class="pick-btn" data-group="${group}" data-algo="${id}" aria-pressed="${state.group === group && state.algo === id}"><i data-lucide="${iconFor(id, group)}"></i>${algoName(id, group)}</button>`
-    ).join('');
+  lastAlgo[state.group] = state.algo;
+  $('#catScroll').innerHTML = Object.keys(GROUPS).map(g =>
+    `<button type="button" class="cat-pill" role="tab" data-cat="${g}" aria-selected="${state.group === g}">${t()[CAT_LABEL[g]]}</button>`).join('');
+  $('#algoScroll').innerHTML = GROUPS[state.group].map(id => {
+    const m = state.group === 'structures' ? STRUCT_META[id]
+      : state.group === 'race' ? null
+      : { sorting: SORT_META, searching: SEARCH_META, graphs: GRAPH_META }[state.group][id];
+    const o = m ? `<span class="pill-o">${m.avg}</span>` : '';
+    return `<button type="button" class="algo-pill" data-group="${state.group}" data-algo="${id}" aria-pressed="${state.algo === id}">${algoName(id, state.group)}${o}</button>`;
+  }).join('');
+  $$('.cat-pill').forEach(b => b.addEventListener('click', () => {
+    const g = b.dataset.cat;
+    if (g !== state.group) select(g, lastAlgo[g] || GROUPS[g][0]);
+  }));
+  $$('.algo-pill').forEach(b => b.addEventListener('click', () => select(b.dataset.group, b.dataset.algo)));
+  // Keep active pills visible inside their scroll rows (no page jump).
+  for (const sel of ['.cat-pill[aria-selected="true"]', '.algo-pill[aria-pressed="true"]']) {
+    const el = $(sel);
+    if (el) el.parentElement.scrollLeft = Math.max(0, el.offsetLeft - 16);
   }
-  $$('.pick-btn').forEach(b => b.addEventListener('click', () => select(b.dataset.group, b.dataset.algo)));
-  icons();
 }
 function select(group, algo) {
   stop(); stopRace(); stopBst(); stopFx(); fxReset(); state.builder.pick = null;
@@ -101,7 +116,7 @@ function select(group, algo) {
   renderAll(true);
   markVisited(`${group}:${algo}`);
   if (document.body.dataset.page === 'lab') {
-    document.querySelector('.stage-card').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
+    /* pills stay put; stage updates in place */
   }
 }
 
@@ -125,7 +140,7 @@ function rebuildSteps(resetStep) {
   if (resetStep) state.step = 0;
   state.step = state.steps.length ? Math.min(state.step, state.steps.length - 1) : 0;
   const scrub = $('#scrub');
-  scrub.max = state.steps.length - 1; scrub.value = state.step;
+  scrub.max = state.steps.length - 1; scrub.value = state.step; syncRange(scrub);
 }
 
 /* ---------- render ---------- */
@@ -158,7 +173,7 @@ function renderAll(animate) {
   $('#graphDestCtl').hidden = !(isGraph && (state.algo === 'dijkstra' || state.algo === 'astar'));
   if (isGraph) renderBuilderHint();
   $('#statSwpWrap').style.display = state.group === 'searching' ? 'none' : '';
-  $('#statsRow').style.gridTemplateColumns = state.group === 'searching' ? '1fr 1fr' : '';
+  $('#statsRow').style.gridTemplateColumns = state.group === 'searching' ? 'repeat(3,1fr)' : '';
   if (animate && !reduced) {
     const card = document.querySelector('.stage-card');
     card.classList.remove('switch-in'); void card.offsetWidth; card.classList.add('switch-in');
@@ -171,12 +186,10 @@ function renderAll(animate) {
 
 function structCodeLine() {
   if (state.algo === 'bst') return bstCodeLine();
-  const l = state.fx.line;
-  return l && typeof l === 'object' ? l[state.codeLang] : -1;
+  return state.fx.line && typeof state.fx.line === 'object' ? state.fx.line : -1;
 }
 function bstCodeLine() {
-  const l = state.bst.line;
-  return l && typeof l === 'object' ? l[state.codeLang] : -1;
+  return state.bst.line && typeof state.bst.line === 'object' ? state.bst.line : -1;
 }
 
 // Counter with a small tick pulse when the value changes.
@@ -187,19 +200,34 @@ function setStat(el, val) {
   }
 }
 
-// Bars are updated in place (not rebuilt) so height/color transitions animate swaps.
+// Bars keep identity across steps: each value's element slides to its new
+// slot (FLIP via transform), so swaps actually travel instead of resizing.
 function renderBarsInto(box, step) {
-  const max = Math.max(...step.a, 1);
-  if (box.children.length !== step.a.length) {
+  const max = Math.max(...step.a, 1), n = step.a.length;
+  if (box.children.length !== n) {
     box.innerHTML = step.a.map(() =>
       '<div class="bar-wrap"><div class="bar"></div><span class="bar-val"></span></div>').join('');
+    box._vals = null; box._elem = null;
   }
-  step.a.forEach((v, i) => {
-    const wrap = box.children[i], bar = wrap.children[0];
-    bar.style.height = `${Math.max(4, (v / max) * 100)}%`;
-    bar.className = 'bar ' + (step.sorted?.includes(i) ? 'done' : step.hi.includes(i) ? (step.kind === 'swap' ? 'swap' : 'hi') : '');
+  // Match current values to previous elements (multiset, handles duplicates).
+  const prev = box._vals || step.a;
+  const prevElem = box._elem || step.a.map((_, i) => i);
+  const queues = new Map();
+  prev.forEach((v, pos) => { if (!queues.has(v)) queues.set(v, []); queues.get(v).push(prevElem[pos]); });
+  const order = step.a.map(v => queues.get(v)?.shift() ?? -1);
+  const used = new Set(order.filter(i => i >= 0));
+  let spare = 0;
+  for (let i = 0; i < n; i++) if (order[i] < 0) { while (used.has(spare)) spare++; order[i] = spare; used.add(spare); }
+  step.a.forEach((v, pos) => {
+    const wrap = box.children[order[pos]], bar = wrap.children[0];
+    wrap.style.width = `${100 / n}%`;
+    wrap.style.transform = `translateX(${pos * 100}%)`;
+    wrap.style.zIndex = step.hi.includes(pos) ? 2 : 1;
+    bar.style.height = `${Math.max(4, (v / max) * 88)}%`;
+    bar.className = 'bar ' + (step.sorted?.includes(pos) ? 'done' : step.hi.includes(pos) ? (step.kind === 'swap' ? 'swap' : 'hi') : '');
     wrap.children[1].textContent = v;
   });
+  box._vals = [...step.a]; box._elem = order;
 }
 
 function renderStep() {
@@ -220,19 +248,33 @@ function renderStep() {
   setStat($('#statCmp'), s.cmp);
   setStat($('#statSwp'), s.swp);
   setStat($('#statStep'), state.step);
+  setStat($('#statProg'), `${state.steps.length > 1 ? Math.round((state.step / (state.steps.length - 1)) * 100) : 0}%`);
   $('#stepCount').textContent = `${state.step} / ${state.steps.length - 1}`;
-  $('#scrub').value = state.step;
-  renderCode(s.line[state.codeLang]);
+  $('#scrub').value = state.step; syncRange($('#scrub'));
+  renderCode(s.line);
   if (state.steps.length > 1 && state.step === state.steps.length - 1) {
     const key = `${state.group}:${state.algo}`;
     if (!loadProgress().completed.includes(key)) markCompleted(key);
   }
 }
 
-function renderCode(hl) {
-  const lines = meta().code[state.codeLang];
+const CODE_FILE = { py: 'py', js: 'js', java: 'java', cpp: 'cpp' };
+function codeLines() {
+  if (state.codeLang === 'py' || state.codeLang === 'js') return meta().code[state.codeLang];
+  return CODE_EXTRA[`${state.group}:${state.algo}`]?.[state.codeLang] || meta().code.py;
+}
+function renderCode(lineObj) {
+  const lines = codeLines();
+  let hl = -1;
+  if (lineObj && typeof lineObj === 'object') {
+    if (state.codeLang === 'py' || state.codeLang === 'js') hl = lineObj[state.codeLang] ?? -1;
+    else hl = CODE_EXTRA[`${state.group}:${state.algo}`]?.map?.[state.codeLang]?.[lineObj.py] ?? -1;
+  }
+  const esc = (x) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   $('#codePre').innerHTML = lines.map((l, i) =>
-    `<span class="line${i === hl ? ' hl' : ''}">${l.replace(/&/g, '&amp;').replace(/</g, '&lt;') || ' '}</span>`).join('');
+    `<span class="line${i === hl ? ' hl' : ''}"><span class="ln">${i + 1}</span><span>${esc(l) || ' '}</span></span>`).join('');
+  const base = algoName(state.algo, state.group).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+  $('#codeFile').textContent = `${base}.${CODE_FILE[state.codeLang]}`;
   const pre = $('#codePre'), hlEl = pre.querySelector('.hl');
   if (hlEl) pre.scrollTop = Math.max(0, hlEl.offsetTop - pre.clientHeight / 2);
 }
@@ -1004,6 +1046,16 @@ function structOp(op) {
   renderStructure();
 }
 
+/* ---------- custom sliders: fill + value bubble ---------- */
+function syncRange(el) {
+  const min = Number(el.min) || 0, max = Number(el.max) || 100, val = Number(el.value) || 0;
+  el.style.setProperty('--fill', `${max > min ? ((val - min) / (max - min)) * 100 : 0}%`);
+  const out = document.getElementById(el.id + 'Val');
+  if (out) out.textContent = val;
+}
+function syncRanges() { $$('input.range').forEach(syncRange); }
+$$('input.range').forEach(el => el.addEventListener('input', () => syncRange(el)));
+
 /* ---------- events ---------- */
 function shuffle() {
   if (state.group === 'graphs' || state.group === 'structures') return;
@@ -1030,7 +1082,7 @@ $('#targetInput').addEventListener('change', () => { stop(); rebuildSteps(true);
 $('#customBtn').addEventListener('click', () => {
   const vals = $('#customInput').value.split(/[,\s]+/).filter(Boolean).map(Number);
   if (vals.length < 3 || vals.length > 40 || vals.some(v => !Number.isFinite(v) || v < 1 || v > 999)) { toast(t().customBad); return; }
-  stop(); state.values = vals; $('#size').value = Math.min(40, Math.max(5, vals.length));
+  stop(); state.values = vals; $('#size').value = Math.min(40, Math.max(5, vals.length)); syncRange($('#size'));
   rebuildSteps(true); renderAll();
 });
 $('#quizToggle').addEventListener('change', (e) => {
@@ -1039,15 +1091,17 @@ $('#quizToggle').addEventListener('change', (e) => {
 });
 $('#quizYes').addEventListener('click', () => answerQuiz(true));
 $('#quizNo').addEventListener('click', () => answerQuiz(false));
-$('#tabPy').addEventListener('click', () => setCodeLang('py'));
-$('#tabJs').addEventListener('click', () => setCodeLang('js'));
+$$('[data-code-lang]').forEach(b => b.addEventListener('click', () => setCodeLang(b.dataset.codeLang)));
 function setCodeLang(l) {
   state.codeLang = l;
-  $('#tabPy').setAttribute('aria-selected', l === 'py');
-  $('#tabJs').setAttribute('aria-selected', l === 'js');
+  $$('[data-code-lang]').forEach(b => b.setAttribute('aria-selected', b.dataset.codeLang === l));
   if (state.group === 'structures') renderCode(structCodeLine());
-  else if (state.group !== 'race' && state.steps[state.step]) renderCode(state.steps[state.step].line[l]);
+  else if (state.group !== 'race' && state.steps[state.step]) renderCode(state.steps[state.step].line);
 }
+$('#codeCopy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(codeLines().join('\n')); toast(t().copied); }
+  catch (e) { toast(codeLines().join('\n').slice(0, 60) + '…'); }
+});
 $('#racePlayBtn').addEventListener('click', () => state.race.playing ? stopRace() : playRace());
 $('#raceResetBtn').addEventListener('click', () => { stopRace(); state.race.idx = 0; renderRace(); });
 $('#raceShuffleBtn').addEventListener('click', shuffle);
@@ -1221,6 +1275,7 @@ if (state.group === 'race') buildRace(true);
 else rebuildSteps(true);
 if (params.get('step')) state.step = Math.min(Number(params.get('step')) || 0, state.steps.length - 1);
 applyTheme();
+syncRanges();
 setPlayIcon();
 applyLang();
 if (params.get('step') && state.group !== 'structures' && state.group !== 'race') renderStep();

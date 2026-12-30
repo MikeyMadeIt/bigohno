@@ -213,7 +213,7 @@ svg.lucide{stroke-width:1.9;flex:0 0 auto}
 .start-go svg{width:17px;height:17px}
 /* animations: page in, staggered cards, micro-interactions */
 @keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-[data-page]:not([hidden]){animation:pageIn .32s cubic-bezier(.2,.7,.2,1) both}
+section[data-page]:not([hidden]){animation:pageIn .32s cubic-bezier(.2,.7,.2,1) both}
 @keyframes cardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .featured-grid>*,.category-grid>*,.learn-grid>*,.achievements-grid>*,.hero-stats>*{animation:cardIn .45s cubic-bezier(.2,.7,.2,1) both}
 .featured-grid>*:nth-child(2),.category-grid>*:nth-child(2),.learn-grid>*:nth-child(2),.hero-stats>*:nth-child(2){animation-delay:.06s}
@@ -241,5 +241,39 @@ button{transition:background .16s ease,color .16s ease,border-color .16s ease,tr
 @keyframes splashLine{from{transform:translateX(-10px)}to{transform:translateX(82px)}}
 .splash-tag{margin:0;color:var(--muted);font-size:.68rem;letter-spacing:.14em}
 @media (prefers-reduced-motion: reduce){
-  [data-page]:not([hidden]),.featured-grid>*,.category-grid>*,.learn-grid>*,.achievements-grid>*,.hero-stats>*{animation:none}
+  section[data-page]:not([hidden]),.featured-grid>*,.category-grid>*,.learn-grid>*,.achievements-grid>*,.hero-stats>*{animation:none}
 }
+
+/* ===== Lab + home round (final overrides) ===== */
+/* sticky bars always visible */
+html{overflow-x:visible}
+body{overflow-x:clip}
+.topbar{position:sticky;top:0;z-index:90;background:color-mix(in srgb,var(--bg) 92%,transparent)}
+.bottom-nav{position:fixed;z-index:90;background:color-mix(in srgb,var(--surface) 96%,transparent)}
+.sidebar{position:sticky;top:0}
+/* home: no hero stats, equal section rhythm, same title sizes, smaller how */
+.hero{padding:2.3rem 0 0}
+@media(min-width:992px){.hero{padding:2.8rem 0 0}}
+.section-title,.how h2{font-size:1.05rem;font-weight:700;letter-spacing:-.01em;margin:2rem 0 .25rem}
+.section-sub{margin:0 0 .8rem;font-size:.86rem}
+.how{padding:0 0 2.4rem;margin-top:0}
+.how h2{margin-bottom:.6rem}
+.how article{grid-template-columns:40px 1fr;gap:.8rem;padding:.8rem 0}
+.how article:last-child{border-bottom:0}
+.how h3{font-size:.92rem;margin-bottom:.2rem}
+.how p{font-size:.84rem}
+.how-num{font-size:.76rem}
+/* lab: plain hierarchy (beat earlier card rules) */
+.stage-card{background:none;border:0;border-radius:0;padding:0;box-shadow:none}
+.stage{
+  background:
+    linear-gradient(color-mix(in srgb,var(--ink) 8%,transparent) 1px,transparent 1px),
+    linear-gradient(90deg,color-mix(in srgb,var(--ink) 8%,transparent) 1px,transparent 1px),
+    var(--bg);
+  background-size:100% 25%,12.5% 100%;
+  border:1px solid var(--border);border-radius:16px;
+}
+.stats-row .stat-num{display:block}
+.explain{background:none;border:0}
+body{transform:none !important}
+body{animation:none !important}

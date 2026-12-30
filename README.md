@@ -16,7 +16,7 @@ Built by [MikeyMadeIt](https://github.com/MikeyMadeIt), with AI as pair programm
 - **Graphs** — BFS and DFS with the queue/stack shown live, plus Dijkstra and A* on a weighted graph (edge weights, distances table, f = g + h chips, shortest path highlighted). A **graph builder** lets you add/connect/delete nodes and edges (up to 12 nodes) and run any of the four on your own graph.
 - **Player controls** — play/pause, step forward/back, scrub timeline, speed, array size, shuffle, custom values.
 - **Predict mode** — the lab pauses before a comparison and asks: will they swap? Score included.
-- **Code panel** — Python and JavaScript tabs, current line highlighted as the algorithm runs.
+- **Code panel** — Python, JavaScript, Java, and C++ tabs, current line highlighted as the algorithm runs.
 - **EN/TL toggle** — every explanation in English or Tagalog. Light/dark themes. Keyboard: Space, ←, →, R.
 - **Pages** — Home (featured + categories), Lab (all visualizers), Playground (write your own JS sort/search in a CodeMirror editor, run 8 test cases in a sandboxed worker, plus a custom-input tester), Challenges (complexity quiz, arrange puzzles, predict mode), Learn (19 reference cards: what/how/complexity/use cases/code), Progress (visited/completed, best scores, achievements — all in `localStorage`).
 - **Installable (PWA)** — web app manifest + generated icons, so it can live on a home screen like a real app. Share links unfurl with a generated 1200×630 card (bars caught mid-swap, naturally).
