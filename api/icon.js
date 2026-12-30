@@ -18,8 +18,8 @@ const GRID = "rgba(45,212,191,0.08)";
 /* Bars in a 64 unit square (matches icon.svg exactly):
    x, y, width, height, color. */
 const BARS = [
-  [12, 38, 7, 14, "#8b7cf6"],
-  [23, 24, 7, 28, "#a78bfa"],
+  [12, 38, 7, 14, "#14705e"],
+  [23, 24, 7, 28, "#2a9d84"],
   [34, 32, 7, 20, "#f5b921"],
   [45, 14, 7, 38, "#f5f5f7"],
 ];

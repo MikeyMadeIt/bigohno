@@ -1,18 +1,18 @@
-/* bigohno base — clean lab identity: pure white/black, indigo-violet accent, dot grid only */
+/* bigohno base — clean lab identity: pure white/black, deep petrol accent, dot grid only */
 :root{
   --bg:#ffffff; --surface:#ffffff; --surface-2:#f5f5f7; --ink:#17171c; --muted:#62626e;
-  --border:rgba(23,23,28,.11); --accent:#5a48d7; --accent-strong:#4636b8; --lime:#8b7cf6;
+  --border:rgba(23,23,28,.11); --accent:#0d6e5f; --accent-strong:#095548; --lime:#b96a12;
   --on-accent:#ffffff;
-  --bar:#5b6478; --bar-hi:#e8a100; --bar-swap:#e0524d; --bar-done:#1f9d74;
-  --code-bg:#17171f; --code-ink:#e6e6f0; --code-hi:rgba(139,124,246,.28);
+  --bar:#5b6478; --bar-hi:#e8a100; --bar-swap:#e0524d; --bar-done:#0d6e5f;
+  --code-bg:#17171f; --code-ink:#e6e6f0; --code-hi:rgba(13,110,95,.22);
   --shadow:none;
   --radius:14px;
 }
 html[data-theme="dark"]{
   --bg:#000000; --surface:#0c0c0f; --surface-2:#141419; --ink:#f5f5f7; --muted:#a1a1aa;
-  --border:rgba(255,255,255,.14); --accent:#7c6cf0; --accent-strong:#b3a6ff; --lime:#a78bfa;
+  --border:rgba(255,255,255,.14); --accent:#14705e; --accent-strong:#5ec4ae; --lime:#e09a3c;
   --on-accent:#ffffff;
-  --bar:#9aa3b8; --bar-hi:#f5b921; --bar-swap:#f0716b; --bar-done:#34c48d;
+  --bar:#9aa3b8; --bar-hi:#f5b921; --bar-swap:#f0716b; --bar-done:#2a9d84;
   --code-bg:#0c0c11; --code-ink:#e6e6f0; --code-hi:rgba(167,139,250,.30);
   --shadow:none;
 }
@@ -47,14 +47,14 @@ a{color:var(--accent-strong)}
 
 /* VSCode-style code tokens: light = white editor, dark = black editor */
 :root{
-  --code-bg:#ffffff; --code-ink:#1f2328; --code-hi:rgba(90,72,215,.10);
+  --code-bg:#ffffff; --code-ink:#1f2328; --code-hi:rgba(13,110,95,.10);
   --tok-kw:#0000ff; --tok-ctl:#af00db; --tok-str:#a31515; --tok-num:#098658;
   --tok-fn:#795e26; --tok-type:#267f99; --tok-com:#008000; --tok-var:#001080; --tok-prop:#001080;
-  --bar-pivot:#7c3aed;
+  --bar-pivot:#c2540a;
 }
 html[data-theme="dark"]{
-  --code-bg:#000000; --code-ink:#d4d4d4; --code-hi:rgba(167,139,250,.18);
+  --code-bg:#000000; --code-ink:#d4d4d4; --code-hi:rgba(42,157,132,.18);
   --tok-kw:#569cd6; --tok-ctl:#c586c0; --tok-str:#ce9178; --tok-num:#b5cea8;
   --tok-fn:#dcdcaa; --tok-type:#4ec9b0; --tok-com:#6a9955; --tok-var:#9cdcfe; --tok-prop:#9cdcfe;
-  --bar-pivot:#a78bfa;
+  --bar-pivot:#e07b39;
 }

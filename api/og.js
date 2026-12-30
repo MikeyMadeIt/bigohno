@@ -11,8 +11,8 @@ export const config = { runtime: "edge" };
 
 const INK = "#101014"; // blueprint navy
 const PANEL = "#1a1a22"; // raised panel navy
-const TEAL = "#8b7cf6";
-const LIME = "#a78bfa";
+const TEAL = "#14705e";
+const LIME = "#2a9d84";
 const YELLOW = "#f5b921";
 const LIGHT = "#f5f5f7";
 const MUTED = "rgba(234,242,251,0.68)";

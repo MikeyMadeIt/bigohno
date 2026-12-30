@@ -788,7 +788,7 @@ body>.CodeMirror-hints .CodeMirror-hint-active{background:var(--accent);color:#f
 .chal-tabs button{display:flex;align-items:center;justify-content:center;gap:.4rem;min-height:42px;border-radius:999px;font-weight:700;font-size:.84rem;color:var(--muted);transition:background .2s ease,color .2s ease,transform .15s ease}
 .chal-tabs button svg{width:16px;height:16px}
 .chal-tabs button:active{transform:scale(.97)}
-.chal-tabs button.active{background:var(--accent);color:#fff;box-shadow:0 5px 14px color-mix(in srgb,var(--accent) 35%,transparent)}
+.chal-tabs button.active{background:var(--accent);color:#fff;box-shadow:none}
 .chal-panel h3{font-size:.95rem;margin:0 0 .15rem}
 .chal-hint{font-size:.82rem;margin:0 0 .8rem}
 .chal-meta{display:flex;flex-wrap:wrap;gap:.35rem 1rem;font-size:.72rem;color:var(--muted);margin-bottom:.5rem;align-items:center}
@@ -868,3 +868,21 @@ body>.CodeMirror-hints .CodeMirror-hint-active{background:var(--accent);color:#f
   .toast{bottom:calc(120px + env(safe-area-inset-bottom))}
 }
 @media(max-width:640px){.footer{padding-bottom:7.6rem}}
+
+/* Bottom bar: flat segmented style like Quiz/Arrange/Predict — thin border, minimal shadow. */
+@media(max-width:991.98px){
+  .bottom-nav{
+    gap:.25rem;padding:.3rem;
+    border:1px solid var(--border);border-radius:999px;
+    background:color-mix(in srgb,var(--surface) 94%,transparent);
+    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+    box-shadow:0 2px 10px color-mix(in srgb,var(--ink) 6%,transparent);
+  }
+  .bottom-nav button{border-radius:999px;transition:background .2s ease,color .2s ease,transform .15s ease}
+  .bottom-nav button:hover{background:var(--surface-2);color:var(--ink)}
+  .bottom-nav button.active{background:var(--accent);color:#fff;box-shadow:none;transform:none}
+  .bottom-nav button.active:hover{background:var(--accent);color:#fff}
+  .bottom-nav button.active svg{transform:none}
+  .bottom-nav button:active{transform:scale(.97)}
+}
+@media(prefers-reduced-motion:reduce){.bottom-nav button{transition:none}}
