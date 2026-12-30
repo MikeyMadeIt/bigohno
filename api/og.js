@@ -313,9 +313,9 @@ export default async function handler() {
         display: "flex", flexDirection: "row", gap: 56, marginTop: 24,
         borderTop: "2px solid rgba(234,242,251,0.14)", paddingTop: 18,
       }, [
-        stat("5", "SORTING ALGORITHMS", TEAL),
+        stat("6", "SORTING ALGORITHMS", TEAL),
         stat("1v1", "RACE MODE", LIME),
-        stat("BST + BFS/DFS", "TREES & GRAPHS", YELLOW),
+        stat("20", "VISUALIZERS", YELLOW),
         stat("EN / TL", "BILINGUAL", LIGHT),
       ]),
     ]
