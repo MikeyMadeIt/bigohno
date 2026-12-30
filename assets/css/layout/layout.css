@@ -234,3 +234,7 @@ body{padding-bottom:96px}
 }
 .theme-bg .c2{opacity:.05}.theme-bg .c1{opacity:.06}.theme-bg .c0{opacity:.05}
 @media(max-width:640px){.o-chip{display:none}.footer{padding-bottom:7rem}}
+
+/* Footer belongs to Home only; router toggles [hidden] per page. */
+.footer[hidden]{display:none !important}
+body:not([data-page="home"]) .footer{display:none !important}

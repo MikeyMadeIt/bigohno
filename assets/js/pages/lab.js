@@ -40,10 +40,10 @@ const t = () => STRINGS[state.lang];
 
 const GROUPS = {
   sorting: Object.keys(SORT_META),
-  race: Object.keys(RACE_META),
   searching: Object.keys(SEARCH_META),
   structures: Object.keys(STRUCT_META),
   graphs: Object.keys(GRAPH_META),
+  race: Object.keys(RACE_META),
 };
 const ICONS = { bubble: 'arrow-up-narrow-wide', selection: 'mouse-pointer-click', insertion: 'align-start-vertical', merge: 'git-merge', quick: 'zap', heapSort: 'mountain', linear: 'scan-search', binary: 'split', array: 'layout-grid', stack: 'layers', queue: 'list-ordered', linked: 'link', hash: 'hash', heap: 'crown', race: 'flag', bst: 'git-fork', bfs: 'network', dfs: 'route', dijkstra: 'milestone', astar: 'compass' };
 const iconFor = (id, group) => ICONS[group === 'sorting' && id === 'heap' ? 'heapSort' : id] || 'circle';
@@ -82,30 +82,89 @@ function applyTheme() {
   ['#themeBtn','#themeBtnM'].forEach(id=>{const el=$(id); if(el) el.innerHTML = state.theme === 'dark' ? SVG.sun : SVG.moon;});
 }
 
-/* ---------- picker ---------- */
+/* ---------- picker: searchable catalog, no horizontal hunting ---------- */
 const CAT_LABEL = { sorting: 'navSorting', race: 'navRace', searching: 'navSearching', structures: 'navStructures', graphs: 'navGraphs' };
+const CAT_DESC = { sorting: 'catDescSorting', searching: 'catDescSearching', structures: 'catDescStructures', graphs: 'catDescGraphs', race: 'catDescRace' };
+const LEVELS = {
+  bubble: 'levelStart', selection: 'levelStart', insertion: 'levelStart', linear: 'levelStart',
+  array: 'levelStart', stack: 'levelStart', queue: 'levelStart', race: 'levelStart',
+  merge: 'levelCore', binary: 'levelCore', linked: 'levelCore', hash: 'levelCore', bfs: 'levelCore', dfs: 'levelCore',
+  quick: 'levelAdvanced', heap: 'levelAdvanced', bst: 'levelAdvanced', dijkstra: 'levelAdvanced', astar: 'levelAdvanced',
+};
 const lastAlgo = {};
+let pickerQuery = '';
+
+function pickerMeta(group, id) {
+  if (group === 'structures') return STRUCT_META[id];
+  if (group === 'race') return RACE_META[id];
+  return { sorting: SORT_META, searching: SEARCH_META, graphs: GRAPH_META }[group][id];
+}
+function pickerEntries() {
+  const all = Object.entries(GROUPS).flatMap(([group, ids]) => ids.map((id) => ({ group, id })));
+  const q = pickerQuery.trim().toLowerCase();
+  if (!q) return all.filter((e) => e.group === state.group);
+  return all.filter(({ group, id }) => {
+    const m = pickerMeta(group, id);
+    const haystack = [algoName(id, group), t()[CAT_LABEL[group]], t()[CAT_DESC[group]],
+      t()[LEVELS[id]], m?.avg, m?.best, m?.worst, id].join(' ').toLowerCase();
+    return q.split(/\s+/).every((word) => haystack.includes(word));
+  });
+}
 function buildPicker() {
   lastAlgo[state.group] = state.algo;
-  $('#catScroll').innerHTML = Object.keys(GROUPS).map(g =>
-    `<button type="button" class="cat-pill" role="tab" data-cat="${g}" aria-selected="${state.group === g}">${t()[CAT_LABEL[g]]}<span class="pill-count">${GROUPS[g].length}</span></button>`).join('');
-  $('#algoScroll').innerHTML = GROUPS[state.group].map(id => {
-    const m = state.group === 'structures' ? STRUCT_META[id]
-      : state.group === 'race' ? null
-      : { sorting: SORT_META, searching: SEARCH_META, graphs: GRAPH_META }[state.group][id];
-    const o = m ? `<span class="pill-o">${m.avg}</span>` : '';
-    return `<button type="button" class="algo-pill" data-group="${state.group}" data-algo="${id}" aria-pressed="${state.algo === id}">${algoName(id, state.group)}${o}</button>`;
-  }).join('');
+  const searching = Boolean(pickerQuery.trim());
+  const visited = new Set(loadProgress().visited);
+  const search = $('#algoSearch'), clear = $('#algoSearchClear');
+  if (search) {
+    search.placeholder = t().pickSearchPh;
+    search.setAttribute('aria-label', t().pickSearch);
+    if (search.value !== pickerQuery) search.value = pickerQuery;
+  }
+  if (clear) {
+    clear.hidden = !searching;
+    clear.setAttribute('aria-label', t().pickClear);
+  }
+  $('#pickerCurrent').textContent = `${t()[CAT_LABEL[state.group]]} › ${algoName(state.algo, state.group)}`;
+  $('#catScroll').innerHTML = Object.keys(GROUPS).map(g => `
+    <button type="button" class="cat-pill cat-tab${state.group === g ? ' current' : ''}" role="tab" data-cat="${g}"
+      aria-selected="${!searching && state.group === g}" aria-pressed="${!searching && state.group === g}">
+      <span class="cat-tab-main"><strong>${t()[CAT_LABEL[g]]}</strong><span class="pill-count">${GROUPS[g].length}</span></span>
+      <span class="cat-tab-desc">${t()[CAT_DESC[g]]}</span>
+    </button>`).join('');
+  const entries = pickerEntries();
+  $('#pickerHint').textContent = searching
+    ? t().pickResults
+    : `${t()[CAT_DESC[state.group]]}. ${t().pickTap}`;
+  $('#pickerCount').textContent = `${entries.length} / 20`;
+  $('#algoScroll').innerHTML = entries.length ? entries.map(({ group, id }) => {
+    const m = pickerMeta(group, id);
+    const selected = state.group === group && state.algo === id;
+    const wasVisited = visited.has(`${group}:${id}`);
+    const complexity = group === 'race' ? '1v1' : m.avg;
+    return `<button type="button" class="algo-pill algo-card${selected ? ' selected' : ''}"
+      data-group="${group}" data-algo="${id}" aria-pressed="${selected}"
+      aria-label="${algoName(id, group)}, ${t()[CAT_LABEL[group]]}, ${complexity}">
+      <span class="algo-card-top"><strong>${algoName(id, group)}</strong><span class="algo-check" aria-hidden="true">✓</span></span>
+      <span class="algo-card-meta">
+        <span>${searching ? t()[CAT_LABEL[group]] : t()[LEVELS[id]]}</span>
+        ${wasVisited && !selected ? `<span class="algo-visited">${t().pickVisited}</span>` : ''}
+        <span class="pill-o">${complexity}</span>
+      </span>
+    </button>`;
+  }).join('') : `<p class="picker-empty">${t().pickNoResults}</p>`;
   $$('.cat-pill').forEach(b => b.addEventListener('click', () => {
+    pickerQuery = '';
     const g = b.dataset.cat;
     if (g !== state.group) select(g, lastAlgo[g] || GROUPS[g][0]);
+    else buildPicker();
   }));
-  $$('.algo-pill').forEach(b => b.addEventListener('click', () => select(b.dataset.group, b.dataset.algo)));
-  // Keep active pills visible inside their scroll rows (no page jump).
-  for (const sel of ['.cat-pill[aria-selected="true"]', '.algo-pill[aria-pressed="true"]']) {
-    const el = $(sel);
-    if (el) el.parentElement.scrollLeft = Math.max(0, el.offsetLeft - 16);
-  }
+  $$('.algo-pill').forEach(b => b.addEventListener('click', () => {
+    pickerQuery = '';
+    select(b.dataset.group, b.dataset.algo);
+  }));
+  requestAnimationFrame(() => {
+    document.querySelector('.cat-tab.current')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  });
 }
 function select(group, algo) {
   stop(); stopRace(); stopBst(); stopFx(); fxReset(); state.builder.pick = null;
@@ -1295,6 +1354,16 @@ document.addEventListener('keydown', (e) => {
   else if (e.key === 'ArrowRight') $('#nextBtn').click();
   else if (e.key === 'ArrowLeft') $('#prevBtn').click();
   else if (e.key.toLowerCase() === 'r') shuffle();
+});
+
+$('#algoSearch')?.addEventListener('input', (e) => {
+  pickerQuery = e.target.value;
+  buildPicker();
+});
+$('#algoSearchClear')?.addEventListener('click', () => {
+  pickerQuery = '';
+  buildPicker();
+  $('#algoSearch')?.focus();
 });
 
 /* ---------- pages / router ---------- */

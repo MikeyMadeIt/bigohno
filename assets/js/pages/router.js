@@ -17,6 +17,8 @@ export function createRouter({ onShow }) {
     document.querySelectorAll('[data-page]').forEach((el) => {
       el.hidden = el.dataset.page !== page;
     });
+    const footer = document.querySelector('#siteFooter');
+    if (footer) footer.hidden = page !== 'home';
     document.querySelectorAll('[data-route]').forEach((el) => {
       const active = el.dataset.route === page;
       el.classList.toggle('active', active);
