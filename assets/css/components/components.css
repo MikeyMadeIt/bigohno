@@ -65,7 +65,7 @@ html[data-theme="dark"] .t-btn.play{color:#04201d}
 .code-tabs button[aria-selected="true"]{background:var(--ink); color:var(--bg)}
 .code{margin:0; background:var(--code-bg); color:var(--code-ink); padding:.9rem 0; font-size:.82rem; line-height:1.65; overflow-x:auto}
 .code .line{display:block; padding:0 1rem; white-space:pre}
-.code .line.hl{background:var(--code-hi); box-shadow:inset 3px 0 0 var(--lime)}
+.code .line.hl{background:var(--code-hi); border-radius:6px; font-weight:700}
 .keys-hint{color:var(--muted); font-size:.75rem; text-align:center; margin:.7rem 0 0}
 
 .toast{
@@ -75,3 +75,45 @@ html[data-theme="dark"] .t-btn.play{color:#04201d}
   animation:toast-in .25s ease;
 }
 @keyframes toast-in{from{opacity:0; transform:translateY(8px)}to{opacity:1; transform:none}}
+
+/* Selects match text inputs */
+.ctl select{
+  flex:1; min-width:0; height:42px; padding:.45rem .8rem; border-radius:12px;
+  border:1px solid var(--border); background:var(--surface); color:var(--ink);
+  font:inherit; font-size:16px; font-weight:600;
+}
+@media (min-width:768px){.ctl select{font-size:.92rem}}
+select:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+
+/* Counter tick pulse */
+@keyframes tick-pulse{0%{transform:scale(1.18); color:var(--accent-strong)}100%{transform:scale(1)}}
+.stat-num.tick,.race-counters.tick{animation:tick-pulse .28s ease}
+.stat-num{display:inline-block}
+
+/* Stage/algorithm switch fade-slide */
+@keyframes switch-in{from{opacity:0; transform:translateY(10px)}to{opacity:1; transform:none}}
+.stage-card.switch-in .stage,.stage-card.switch-in .explain{animation:switch-in .32s ease}
+
+/* Loading splash: bars swap, ~900ms, first load only (JS), CSS auto-hides as failsafe */
+.splash{
+  position:fixed; inset:0; z-index:200; display:grid; place-content:center; gap:.9rem;
+  justify-items:center; background:var(--bg); pointer-events:none;
+  animation:splash-out .35s ease .95s forwards;
+}
+.splash.done{opacity:0; visibility:hidden; transition:opacity .35s ease, visibility .35s}
+@keyframes splash-out{to{opacity:0; visibility:hidden}}
+.splash-bars{display:flex; align-items:flex-end; gap:6px; height:64px}
+.splash-bars i{display:block; width:14px; border-radius:5px 5px 2px 2px; background:var(--bar)}
+.splash-bars i:nth-child(1){height:34px; animation:splash-swap .45s ease-in-out 2 alternate}
+.splash-bars i:nth-child(2){height:56px; background:var(--bar-hi); animation:splash-swap .45s ease-in-out .08s 2 alternate-reverse}
+.splash-bars i:nth-child(3){height:24px; background:var(--lime); animation:splash-swap .45s ease-in-out .16s 2 alternate}
+.splash-bars i:nth-child(4){height:64px; background:var(--accent); animation:splash-swap .45s ease-in-out .24s 2 alternate-reverse}
+.splash-bars i:nth-child(5){height:44px; background:var(--bar-swap); animation:splash-swap .45s ease-in-out .32s 2 alternate}
+@keyframes splash-swap{from{transform:translateX(-7px)}to{transform:translateX(7px)}}
+.splash-name{margin:0; font-weight:800; font-size:1.6rem; letter-spacing:-.02em}
+.splash-name em{font-style:normal; color:var(--accent)}
+@media (prefers-reduced-motion: reduce){.splash{display:none}}
+
+/* Graph builder mode buttons */
+.chip-btn[aria-pressed="true"]{background:var(--ink); color:var(--bg); border-color:var(--ink)}
+.chip-btn[aria-pressed="true"]:hover{background:var(--ink)}

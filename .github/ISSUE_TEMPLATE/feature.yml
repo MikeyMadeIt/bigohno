@@ -1,0 +1,54 @@
+name: Feature request
+description: A new algorithm, visualizer, or improvement for the lab
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        New visualizers are very welcome. Remember the house rules:
+        no build step, and every explanation ships in English **and** Tagalog.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of feature is this?
+      options:
+        - New algorithm / visualizer
+        - Improvement to an existing visualizer
+        - Player / controls
+        - Quiz or learning aid
+        - Accessibility
+        - Translation (EN/TL)
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What should learners be able to see or do?
+      description: The learning problem first — what is hard to understand today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Your proposed visualization
+      description: >
+        How would it move? What gets highlighted, what do the counters count,
+        and what would each step's explanation say? Sketches or links to
+        references are great.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other ways to show this, and why yours is clearer. Optional.
+  - type: checkboxes
+    id: willingness
+    attributes:
+      label: Are you up for building it?
+      options:
+        - label: I'd like to implement this myself
+        - label: I can help with the EN/TL explanations
+        - label: Just suggesting — happy for someone else to pick it up

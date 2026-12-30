@@ -1,0 +1,37 @@
+// Hash router: #home #lab #playground #challenges #learn #progress.
+// Sections are shown/hidden; ?algo= deep links are handled by lab.js and
+// always land in the lab (they win over the hash on first load).
+export const PAGES = ['home', 'lab', 'playground', 'challenges', 'learn', 'progress'];
+
+export function parseHash(hash) {
+  const name = String(hash || '').replace(/^#\/?/, '').split(/[?&]/)[0].toLowerCase();
+  return PAGES.includes(name) ? name : null;
+}
+
+export function createRouter({ onShow }) {
+  let current = null;
+  function show(page, { scroll = true } = {}) {
+    if (!PAGES.includes(page)) page = 'home';
+    current = page;
+    document.body.dataset.page = page;
+    document.querySelectorAll('[data-page]').forEach((el) => {
+      el.hidden = el.dataset.page !== page;
+    });
+    document.querySelectorAll('[data-route]').forEach((el) => {
+      const active = el.dataset.route === page;
+      el.classList.toggle('active', active);
+      if (active) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
+    });
+    if (scroll) window.scrollTo({ top: 0, behavior: 'auto' });
+    if (onShow) onShow(page);
+  }
+  function go(page) {
+    if (parseHash(location.hash) === page) show(page);
+    else location.hash = page; // hashchange -> show
+  }
+  window.addEventListener('hashchange', () => show(parseHash(location.hash) || 'home'));
+  document.querySelectorAll('[data-route]').forEach((el) => {
+    el.addEventListener('click', () => go(el.dataset.route));
+  });
+  return { show, go, current: () => current };
+}

@@ -1,0 +1,66 @@
+name: Bug report
+description: Something renders, counts, or explains incorrectly
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! A deep link that reproduces the exact state
+        (e.g. `?algo=quick&step=10`) makes visualization bugs much easier to fix.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where does it happen?
+      options:
+        - Sorting
+        - Race mode
+        - Searching
+        - Stack / Queue / Linked List
+        - BST (binary search tree)
+        - Graph traversal (BFS/DFS)
+        - Player controls / timeline
+        - Code panel
+        - Predict mode
+        - Language (EN/TL) or theme
+        - Share card / icon / install (PWA)
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Deep link that reproduces it
+      description: Copy the URL from your address bar while the bug is on screen, if you can.
+      placeholder: "https://bigohno.vercel.app/?algo=quick&step=10"
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you see — wrong highlight, wrong counter, wrong explanation, layout break?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Algorithm, array size / custom values, speed, and the steps you took.
+      placeholder: |
+        1. Open Quick Sort, size 12, shuffle
+        2. Step forward to step 10
+        3. …
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, device, language & theme
+      placeholder: "Chrome 131, Android, TL, dark"
+    validations:
+      required: true

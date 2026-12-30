@@ -1,6 +1,19 @@
 import { SORTERS, SORT_META } from '../algorithms/sorting.js';
 import { SEARCHERS, SEARCH_META } from '../algorithms/searching.js';
 import { STRINGS, STRUCT_META } from '../core/i18n.js';
+import { RACE_META, GRAPH, GRAPH_META, GRAPHERS, buildBST, bstInsert, bstSearch, bstDelete,
+         bstTraverse, bstLayout, treeSize, BST_LINES, defaultGraph, addGraphNode, addGraphEdge,
+         removeGraphNode, removeGraphEdge } from '../algorithms/trees-graphs.js';
+import { arrayInsert, arrayDelete, arraySearch, ARRAY_LINES, HASH_SIZE, hashKey, buildHash,
+         hashInsert, hashSearch, hashDelete, HASH_LINES, heapInsert, heapExtractMax, heapPeek,
+         applySwaps, HEAP_LINES } from '../algorithms/structures.js';
+import { markVisited, markCompleted, recordScore, loadProgress } from '../core/progress.js';
+import { createRouter, parseHash } from './router.js';
+import { renderHome } from './home.js';
+import { renderPlayground } from './playground.js';
+import { renderChallenges } from './challenges.js';
+import { renderLearn } from './learn.js';
+import { renderProgress } from './progress-page.js';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -12,25 +25,39 @@ const state = {
   group: 'sorting', algo: 'bubble',
   values: [], steps: [], step: 0, playing: false, timer: null,
   codeLang: 'py', quiz: false, quizScore: 0, quizTotal: 0, quizAskedFor: -1, quizPending: null,
-  struct: { stack: [7, 19, 42], queue: [7, 19, 42], linked: [7, 19, 42] },
+  struct: { array: [7, 19, 42, 15, 73], stack: [7, 19, 42], queue: [7, 19, 42], linked: [7, 19, 42],
+            hash: buildHash([7, 19, 42, 15, 28]), heap: [80, 50, 70, 20, 40, 60] },
+  // Highlight/message state for array/hash/heap animations.
+  fx: { hi: [], found: null, bucket: -1, chainAt: -1, msg: null, line: -1, timer: null, busy: false },
+  graphStart: 'A', graphDest: 'G', graph: defaultGraph(),
+  builder: { mode: 'run', pick: null },
+  race: { a: 'bubble', b: 'quick', values: [], stepsA: [], stepsB: [], idx: 0, playing: false, timer: null },
+  bst: { root: buildBST([50, 30, 70, 20, 40, 60, 80]), path: [], current: null, found: null,
+         output: [], outputLabel: '', line: -1, timer: null, busy: false },
 };
 const t = () => STRINGS[state.lang];
 
 const GROUPS = {
   sorting: Object.keys(SORT_META),
+  race: Object.keys(RACE_META),
   searching: Object.keys(SEARCH_META),
   structures: Object.keys(STRUCT_META),
+  graphs: Object.keys(GRAPH_META),
 };
-const ICONS = { bubble: 'arrow-up-narrow-wide', selection: 'mouse-pointer-click', insertion: 'align-start-vertical', merge: 'git-merge', quick: 'zap', linear: 'scan-search', binary: 'split', stack: 'layers', queue: 'list-ordered', linked: 'link' };
+const ICONS = { bubble: 'arrow-up-narrow-wide', selection: 'mouse-pointer-click', insertion: 'align-start-vertical', merge: 'git-merge', quick: 'zap', heapSort: 'mountain', linear: 'scan-search', binary: 'split', array: 'layout-grid', stack: 'layers', queue: 'list-ordered', linked: 'link', hash: 'hash', heap: 'crown', race: 'flag', bst: 'git-fork', bfs: 'network', dfs: 'route', dijkstra: 'milestone', astar: 'compass' };
+const iconFor = (id, group) => ICONS[group === 'sorting' && id === 'heap' ? 'heapSort' : id] || 'circle';
 
 function meta() {
   if (state.group === 'sorting') return SORT_META[state.algo];
   if (state.group === 'searching') return SEARCH_META[state.algo];
+  if (state.group === 'race') return RACE_META[state.algo];
+  if (state.group === 'graphs') return GRAPH_META[state.algo];
   return STRUCT_META[state.algo];
 }
 function algoName(id, group) {
   if (group === 'structures') return STRUCT_META[id].name[state.lang];
-  return (group === 'sorting' ? SORT_META : SEARCH_META)[id].name;
+  if (group === 'race') return t().raceMode;
+  return { sorting: SORT_META, searching: SEARCH_META, graphs: GRAPH_META }[group][id].name;
 }
 
 function toast(msg) {
@@ -46,7 +73,7 @@ function applyLang() {
   $$('[data-i18n-html]').forEach(el => { const v = t()[el.dataset.i18nHtml]; if (v) el.innerHTML = v; });
   $('#langEn').setAttribute('aria-pressed', state.lang === 'en');
   $('#langTl').setAttribute('aria-pressed', state.lang === 'tl');
-  buildPicker(); renderAll(false);
+  buildPicker(); renderAll(false); refreshPages(); updateTitle();
 }
 function applyTheme() {
   document.documentElement.dataset.theme = state.theme;
@@ -59,19 +86,23 @@ function buildPicker() {
   for (const [group, ids] of Object.entries(GROUPS)) {
     const box = document.querySelector(`[data-group="${group}"]`);
     box.innerHTML = ids.map(id =>
-      `<button type="button" class="pick-btn" data-group="${group}" data-algo="${id}" aria-pressed="${state.group === group && state.algo === id}"><i data-lucide="${ICONS[id]}"></i>${algoName(id, group)}</button>`
+      `<button type="button" class="pick-btn" data-group="${group}" data-algo="${id}" aria-pressed="${state.group === group && state.algo === id}"><i data-lucide="${iconFor(id, group)}"></i>${algoName(id, group)}</button>`
     ).join('');
   }
   $$('.pick-btn').forEach(b => b.addEventListener('click', () => select(b.dataset.group, b.dataset.algo)));
   icons();
 }
 function select(group, algo) {
-  stop();
+  stop(); stopRace(); stopBst(); stopFx(); fxReset(); state.builder.pick = null;
   state.group = group; state.algo = algo; state.quizAskedFor = -1; hideQuiz();
   buildPicker();
-  if (group !== 'structures') rebuildSteps(true);
+  if (group === 'race') buildRace(!state.race.values.length);
+  else if (group !== 'structures') rebuildSteps(true);
   renderAll(true);
-  document.querySelector('.stage-card').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
+  markVisited(`${group}:${algo}`);
+  if (document.body.dataset.page === 'lab') {
+    document.querySelector('.stage-card').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
+  }
 }
 
 /* ---------- data / steps ---------- */
@@ -86,43 +117,98 @@ function rebuildSteps(resetStep) {
     const target = Number($('#targetInput').value) || 0;
     state.steps = SEARCHERS[state.algo](state.values, target);
   }
+  else if (state.group === 'graphs') {
+    state.steps = (state.algo === 'dijkstra' || state.algo === 'astar')
+      ? GRAPHERS[state.algo](state.graphStart, state.graphDest, state.graph)
+      : GRAPHERS[state.algo](state.graphStart, state.graph);
+  }
   if (resetStep) state.step = 0;
-  state.step = Math.min(state.step, state.steps.length - 1);
+  state.step = state.steps.length ? Math.min(state.step, state.steps.length - 1) : 0;
   const scrub = $('#scrub');
   scrub.max = state.steps.length - 1; scrub.value = state.step;
 }
 
 /* ---------- render ---------- */
-function renderAll() {
-  const m = meta(), isStruct = state.group === 'structures';
+function renderAll(animate) {
+  const m = meta(), isStruct = state.group === 'structures', isRace = state.group === 'race',
+        isGraph = state.group === 'graphs';
   $('#algoTitle').textContent = algoName(state.algo, state.group);
-  $('#algoDesc').textContent = isStruct ? m.desc[state.lang] : m.desc[state.lang];
-  $('#complexity').innerHTML =
-    `<span>${t().best} <b>${m.best}</b></span><span>${t().avg} <b>${m.avg}</b></span><span>${t().worst} <b>${m.worst}</b></span><span>${t().space} <b>${m.space}</b></span>`;
-  $('#playerControls').hidden = isStruct;
+  $('#algoDesc').textContent = m.desc[state.lang];
+  $('#complexity').innerHTML = isRace
+    ? `<span>${SORT_META[state.race.a].name} <b>${t().algoA.slice(-1)}</b></span><span>${SORT_META[state.race.b].name} <b>${t().algoB.slice(-1)}</b></span>`
+    : `<span>${t().best} <b>${m.best}</b></span><span>${t().avg} <b>${m.avg}</b></span><span>${t().worst} <b>${m.worst}</b></span><span>${t().space} <b>${m.space}</b></span>`;
+  $('#playerControls').hidden = isStruct || isRace;
   $('#structureControls').hidden = !isStruct;
-  $('#statsRow').hidden = isStruct;
+  $('#raceControls').hidden = !isRace;
+  $('#raceBanner').hidden = !isRace;
+  $('#statsRow').hidden = isStruct || isRace || isGraph;
+  $('#codeCard').hidden = isRace;
   $('#bars').hidden = state.group !== 'sorting';
   $('#cells').hidden = state.group !== 'searching';
   $('#structure').hidden = !isStruct;
+  $('#raceStage').hidden = !isRace;
+  $('#graphStage').hidden = !isGraph;
   $('#targetCtl').hidden = state.group !== 'searching';
   $('#quizCtl').style.display = state.group === 'sorting' ? '' : 'none';
+  $('#sizeCtl').style.display = isGraph ? 'none' : '';
+  $('#shuffleBtn').style.display = isGraph ? 'none' : '';
+  $('#customRow').style.display = isGraph ? 'none' : '';
+  $('#graphRow').hidden = !isGraph;
+  $('#builderRow').hidden = !isGraph;
+  $('#graphDestCtl').hidden = !(isGraph && (state.algo === 'dijkstra' || state.algo === 'astar'));
+  if (isGraph) renderBuilderHint();
   $('#statSwpWrap').style.display = state.group === 'searching' ? 'none' : '';
   $('#statsRow').style.gridTemplateColumns = state.group === 'searching' ? '1fr 1fr' : '';
-  if (isStruct) { renderStructure(); renderCode(-1); }
+  if (animate && !reduced) {
+    const card = document.querySelector('.stage-card');
+    card.classList.remove('switch-in'); void card.offsetWidth; card.classList.add('switch-in');
+  }
+  if (isStruct) { renderStructure(); renderCode(structCodeLine()); }
+  else if (isRace) renderRace();
   else renderStep();
   icons();
+}
+
+function structCodeLine() {
+  if (state.algo === 'bst') return bstCodeLine();
+  const l = state.fx.line;
+  return l && typeof l === 'object' ? l[state.codeLang] : -1;
+}
+function bstCodeLine() {
+  const l = state.bst.line;
+  return l && typeof l === 'object' ? l[state.codeLang] : -1;
+}
+
+// Counter with a small tick pulse when the value changes.
+function setStat(el, val) {
+  if (el.textContent !== String(val)) {
+    el.textContent = val;
+    if (!reduced) { el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick'); }
+  }
+}
+
+// Bars are updated in place (not rebuilt) so height/color transitions animate swaps.
+function renderBarsInto(box, step) {
+  const max = Math.max(...step.a, 1);
+  if (box.children.length !== step.a.length) {
+    box.innerHTML = step.a.map(() =>
+      '<div class="bar-wrap"><div class="bar"></div><span class="bar-val"></span></div>').join('');
+  }
+  step.a.forEach((v, i) => {
+    const wrap = box.children[i], bar = wrap.children[0];
+    bar.style.height = `${Math.max(4, (v / max) * 100)}%`;
+    bar.className = 'bar ' + (step.sorted?.includes(i) ? 'done' : step.hi.includes(i) ? (step.kind === 'swap' ? 'swap' : 'hi') : '');
+    wrap.children[1].textContent = v;
+  });
 }
 
 function renderStep() {
   const s = state.steps[state.step];
   if (!s) return;
   if (state.group === 'sorting') {
-    const max = Math.max(...s.a, 1);
-    $('#bars').innerHTML = s.a.map((v, i) => {
-      const cls = s.sorted?.includes(i) ? 'done' : s.hi.includes(i) ? (s.kind === 'swap' ? 'swap' : 'hi') : '';
-      return `<div class="bar-wrap"><div class="bar ${cls}" style="height:${Math.max(4, (v / max) * 100)}%"></div><span class="bar-val">${v}</span></div>`;
-    }).join('');
+    renderBarsInto($('#bars'), s);
+  } else if (state.group === 'graphs') {
+    renderGraph(s);
   } else {
     $('#cells').innerHTML = s.a.map((v, i) => {
       const inRange = !s.range || (i >= s.range[0] && i <= s.range[1]);
@@ -131,12 +217,16 @@ function renderStep() {
     }).join('');
   }
   $('#explain').textContent = s.msg[state.lang] || s.msg.en;
-  $('#statCmp').textContent = s.cmp;
-  $('#statSwp').textContent = s.swp;
-  $('#statStep').textContent = state.step;
+  setStat($('#statCmp'), s.cmp);
+  setStat($('#statSwp'), s.swp);
+  setStat($('#statStep'), state.step);
   $('#stepCount').textContent = `${state.step} / ${state.steps.length - 1}`;
   $('#scrub').value = state.step;
   renderCode(s.line[state.codeLang]);
+  if (state.steps.length > 1 && state.step === state.steps.length - 1) {
+    const key = `${state.group}:${state.algo}`;
+    if (!loadProgress().completed.includes(key)) markCompleted(key);
+  }
 }
 
 function renderCode(hl) {
@@ -187,12 +277,233 @@ function answerQuiz(yes) {
   if (state.quizPending === null) return;
   state.quizTotal++;
   const right = yes === state.quizPending;
-  if (right) state.quizScore++;
+  if (right) { state.quizScore++; recordScore('predict', state.quizScore); }
   $('#quizScore').textContent = `${state.quizScore}/${state.quizTotal}`;
   toast(right ? t().quizRight : t().quizWrong);
   hideQuiz();
   state.step++; renderStep();
   play();
+}
+
+
+/* ---------- race mode ---------- */
+function buildRace(newValues) {
+  const r = state.race;
+  if (newValues || !r.values.length) r.values = randomValues(Number($('#raceSize').value));
+  r.stepsA = SORTERS[r.a](r.values);   // identical input for both sides
+  r.stepsB = SORTERS[r.b](r.values);
+  r.idx = 0;
+}
+function raceTotals() { return [state.race.stepsA.length - 1, state.race.stepsB.length - 1]; }
+function setRacePlayIcon() { $('#racePlayBtn').innerHTML = state.race.playing ? SVG.pause : SVG.play; }
+function stopRace() { state.race.playing = false; clearTimeout(state.race.timer); setRacePlayIcon(); }
+function playRace() {
+  const r = state.race, [ta, tb] = raceTotals();
+  if (r.idx >= Math.max(ta, tb)) { r.idx = 0; renderRace(); }
+  r.playing = true; setRacePlayIcon(); tickRace();
+}
+function tickRace() {
+  const r = state.race;
+  if (!r.playing) return;
+  const [ta, tb] = raceTotals();
+  if (r.idx >= Math.max(ta, tb)) { stopRace(); renderRace(); return; }
+  r.timer = setTimeout(() => { r.idx++; renderRace(); tickRace(); },
+    1050 - Number($('#raceSpeed').value) * 95);
+}
+function renderRace() {
+  const r = state.race, tl = state.lang === 'tl';
+  const sides = [
+    { key: 'a', id: r.a, steps: r.stepsA }, { key: 'b', id: r.b, steps: r.stepsB },
+  ];
+  const totals = raceTotals(), maxTotal = Math.max(...totals);
+  const done = sides.map((side, i) => r.idx >= totals[i]);
+  const bothDone = done[0] && done[1];
+  const winner = bothDone ? (totals[0] === totals[1] ? -1 : totals[0] < totals[1] ? 0 : 1) : -2;
+  const box = $('#raceStage'), skeletonKey = `${r.a}|${r.b}|${r.values.length}`;
+  if (box.dataset.key !== skeletonKey) {
+    box.dataset.key = skeletonKey;
+    box.innerHTML = sides.map((side, i) => `
+      <div class="race-side" data-side="${i}">
+        <div class="race-head"><h3>${SORT_META[side.id].name}</h3><span class="race-badge" hidden></span></div>
+        <div class="bars race-bars"></div>
+        <div class="race-progress"><i></i></div>
+        <p class="race-counters mono"></p>
+      </div>`).join('');
+  }
+  sides.forEach((side, i) => {
+    const el = box.children[i], step = side.steps[Math.min(r.idx, totals[i])];
+    el.classList.toggle('winner', winner === i);
+    el.classList.toggle('finished', done[i] && !bothDone);
+    const badge = el.querySelector('.race-badge');
+    badge.hidden = !(winner === i || (done[i] && !bothDone));
+    badge.textContent = winner === i ? t().winner : (tl ? 'tapos na' : 'finished');
+    renderBarsInto(el.querySelector('.race-bars'), step);
+    el.querySelector('.race-progress i').style.width = `${totals[i] ? (Math.min(r.idx, totals[i]) / totals[i]) * 100 : 100}%`;
+    const counters = el.querySelector('.race-counters');
+    const text = `${t().comparisons} ${step.cmp} · ${t().swaps} ${step.swp} · ${t().step} ${Math.min(r.idx, totals[i])}/${totals[i]}`;
+    if (counters.textContent !== text) {
+      counters.textContent = text;
+      if (!reduced) { counters.classList.remove('tick'); void counters.offsetWidth; counters.classList.add('tick'); }
+    }
+  });
+  $('#raceStepCount').textContent = `${r.idx} / ${maxTotal}`;
+  const banner = $('#raceBanner');
+  const name = (i) => SORT_META[sides[i].id].name;
+  if (bothDone) {
+    if (!loadProgress().completed.includes('race:race')) markCompleted('race:race');
+    banner.hidden = false;
+    banner.textContent = winner === -1
+      ? (tl ? `Tabla! Parehong ${totals[0]} steps.` : `Dead heat — both finished in ${totals[0]} steps.`)
+      : (tl ? `${t().winner}: ${name(winner)} — ${totals[winner]} steps laban sa ${totals[1 - winner]}.`
+            : `${t().winner}: ${name(winner)} — ${totals[winner]} steps vs ${totals[1 - winner]}.`);
+    $('#explain').textContent = tl
+      ? `Parehong input, parehong orasan. ${name(0)}: ${totals[0]} steps. ${name(1)}: ${totals[1]} steps. I-shuffle at ulitin, o palitan ang matchup.`
+      : `Same input, same clock. ${name(0)}: ${totals[0]} steps. ${name(1)}: ${totals[1]} steps. Shuffle and run it back, or change the matchup.`;
+  } else if (done[0] || done[1]) {
+    const first = done[0] ? 0 : 1;
+    banner.hidden = false;
+    banner.textContent = tl
+      ? `${name(first)} ang unang natapos sa ${totals[first]} steps — tumatakbo pa ang ${name(1 - first)}…`
+      : `${name(first)} finished first in ${totals[first]} steps — ${name(1 - first)} is still sorting…`;
+    $('#explain').textContent = banner.textContent;
+  } else {
+    banner.hidden = true;
+    $('#explain').textContent = r.idx === 0
+      ? (tl ? `Parehong values ang dalawa: [${r.values.join(', ')}]. Pindutin ang play — sabay silang gagalaw, isang step bawat tick.`
+            : `Both sides get the exact same values: [${r.values.join(', ')}]. Press play — they move together, one step per tick.`)
+      : (tl ? `Step ${r.idx}: ${name(0)} ${Math.round((r.idx / totals[0]) * 100)}% · ${name(1)} ${Math.round((r.idx / totals[1]) * 100)}%.`
+            : `Step ${r.idx}: ${name(0)} ${Math.round((r.idx / totals[0]) * 100)}% · ${name(1)} ${Math.round((r.idx / totals[1]) * 100)}%.`);
+  }
+}
+
+/* ---------- graphs (BFS / DFS / Dijkstra / A* + builder) ---------- */
+const isWeighted = () => state.algo === 'dijkstra' || state.algo === 'astar';
+function renderBuilderHint() {
+  const mode = state.builder.mode;
+  $('#builderHint').textContent = mode === 'connect' ? t().builderHintConnect
+    : mode === 'delete' ? t().builderHintDelete : t().builderHintRun;
+  $('#builderConnect').setAttribute('aria-pressed', mode === 'connect');
+  $('#builderDelete').setAttribute('aria-pressed', mode === 'delete');
+}
+function syncGraphSelects() {
+  const ids = state.graph.nodes.map(n => n.id);
+  if (!ids.includes(state.graphStart)) state.graphStart = ids[0] || 'A';
+  if (!ids.includes(state.graphDest)) state.graphDest = ids[ids.length - 1] || state.graphStart;
+  for (const [sel, val] of [['#graphStart', state.graphStart], ['#graphDest', state.graphDest]]) {
+    $(sel).innerHTML = ids.map(id => `<option value="${id}">${id}</option>`).join('');
+    $(sel).value = val;
+  }
+}
+// Any builder mutation: stop playback, rebuild steps on the new graph.
+function graphChanged() {
+  stop(); state.builder.pick = null;
+  syncGraphSelects(); rebuildSteps(true); renderAll(false);
+}
+function renderGraph(step) {
+  const graph = state.graph;
+  const pos = Object.fromEntries(graph.nodes.map(n => [n.id, n]));
+  const frontierSet = new Set(step.frontier), visitedSet = new Set(step.visited);
+  const pathSet = new Set(step.path || []);
+  const pathEdges = new Set();
+  (step.path || []).forEach((id, i, arr) => { if (i) pathEdges.add([arr[i - 1], id].sort().join('-')); });
+  const cls = (id) => [
+    id === step.current ? 'current' : visitedSet.has(id) ? 'visited'
+      : frontierSet.has(id) ? 'frontier' : 'unseen',
+    pathSet.has(id) && step.kind === 'done' ? 'on-path' : '',
+    isWeighted() && id === state.graphDest ? 'dest' : '',
+    state.builder.pick === id ? 'pick' : '',
+  ].join(' ');
+  const edgeKey = (a, b) => [a, b].sort().join('-');
+  const edges = graph.edges.map(([a, b, w]) => {
+    if (!pos[a] || !pos[b]) return '';
+    const isPath = pathEdges.has(edgeKey(a, b));
+    const isRelax = step.edge && edgeKey(step.edge[0], step.edge[1]) === edgeKey(a, b);
+    const active = !isWeighted() && step.current && (a === step.current || b === step.current) &&
+      (visitedSet.has(a) || frontierSet.has(a)) && (visitedSet.has(b) || frontierSet.has(b));
+    const ecls = isPath ? 'path' : isRelax ? 'relax' : active ? 'active' : '';
+    const mx = (pos[a].x + pos[b].x) / 2, my = (pos[a].y + pos[b].y) / 2;
+    return `<line x1="${pos[a].x}" y1="${pos[a].y}" x2="${pos[b].x}" y2="${pos[b].y}" class="g-edge-hit" data-edge="${a}|${b}"/>`
+      + `<line x1="${pos[a].x}" y1="${pos[a].y}" x2="${pos[b].x}" y2="${pos[b].y}" class="g-edge ${ecls}"/>`
+      + `<text x="${mx}" y="${my}" class="g-weight ${ecls}">${w}</text>`;
+  }).join('');
+  const nodes = graph.nodes.map(n =>
+    `<g class="g-node ${cls(n.id)}" data-node="${n.id}" tabindex="0" role="button" aria-label="Node ${n.id}"><circle cx="${n.x}" cy="${n.y}" r="27"/><text x="${n.x}" y="${n.y}">${n.id}</text></g>`).join('');
+  const chips = (ids, markLast) => ids.length
+    ? ids.map((id, i) => `<span class="chip${markLast && i === ids.length - 1 ? ' chip-top' : ''}">${id}${markLast && i === ids.length - 1 ? `<small>${t().top}</small>` : ''}</span>`).join('')
+    : `<span class="chip chip-empty">${t().frontierEmpty}</span>`;
+  let rows = '';
+  if (isWeighted()) {
+    const distChips = graph.nodes.map(n => {
+      const d = step.dist ? step.dist[n.id] : null;
+      const sc = step.scores ? step.scores[n.id] : null;
+      const c = n.id === step.current ? 'chip-current' : pathSet.has(n.id) && step.kind === 'done' ? 'chip-done' : '';
+      const detail = sc ? `<small>g ${sc.g} · h ${sc.h} · f ${sc.f}</small>` : '';
+      return `<span class="chip chip-dist ${c}">${n.id}: ${d === null || d === undefined ? '∞' : d}${detail}</span>`;
+    }).join('');
+    rows += `<div class="frontier-row"><span class="struct-label">${t().distLabel}</span><div class="chips">${distChips}</div></div>`
+      + `<div class="frontier-row"><span class="struct-label">${t().priorityLabel}</span><div class="chips">${chips(step.frontier, false)}</div></div>`
+      + `<div class="frontier-row"><span class="struct-label">${t().settledLabel}</span><div class="chips">${step.visited.length ? step.visited.map(id => `<span class="chip chip-done">${id}</span>`).join('<span class="arrow">→</span>') : `<span class="chip chip-empty">—</span>`}</div></div>`;
+    if (step.path && step.path.length) {
+      rows += `<div class="frontier-row"><span class="struct-label">${t().pathLabel}</span><div class="chips">${step.path.map(id => `<span class="chip chip-done">${id}</span>`).join('<span class="arrow">→</span>')}</div></div>`;
+    }
+  } else {
+    const isBfs = state.algo === 'bfs';
+    rows = `<div class="frontier-row"><span class="struct-label">${isBfs ? t().queueLabel : t().stackLabel}</span>
+        <div class="chips">${chips(step.frontier, !isBfs)}</div></div>
+      <div class="frontier-row"><span class="struct-label">${t().visitedLabel}</span>
+        <div class="chips">${step.visited.length ? step.visited.map(id => `<span class="chip chip-done">${id}</span>`).join('<span class="arrow">→</span>') : `<span class="chip chip-empty">—</span>`}</div></div>`;
+  }
+  $('#graphStage').innerHTML = `
+    <svg class="graph-svg" viewBox="0 0 650 420" role="img" aria-label="${GRAPH_META[state.algo].name} graph"><rect class="g-bg" x="0" y="0" width="650" height="420"/>${edges}${nodes}</svg>
+    <div class="graph-legend mono">
+      <span><i class="dot current"></i>${t().legendCurrent}</span>
+      <span><i class="dot visited"></i>${isWeighted() ? t().settledLabel.toLowerCase() : t().legendVisited}</span>
+      <span><i class="dot frontier"></i>${t().legendFrontier}</span>
+      <span><i class="dot unseen"></i>${t().legendUnseen}</span>
+      ${isWeighted() ? `<span><i class="dot dest"></i>${t().legendDest}</span><span><i class="dot path"></i>${t().legendPath}</span>` : ''}
+    </div>
+    ${rows}`;
+  renderBuilderHint();
+}
+
+// Builder interactions (delegated: the SVG is rebuilt every step).
+function graphNodeTap(id) {
+  const b = state.builder, tl = state.lang === 'tl';
+  if (b.mode === 'delete') {
+    state.graph = removeGraphNode(state.graph, id);
+    graphChanged();
+    toast(tl ? `Na-delete ang node ${id} at ang mga edge niya.` : `Deleted node ${id} and its edges.`);
+    return;
+  }
+  if (b.mode === 'connect') {
+    if (!b.pick) { b.pick = id; renderStep(); return; }
+    if (b.pick === id) { b.pick = null; renderStep(); return; }
+    const w = Number($('#edgeWeight').value) || 3;
+    const res = addGraphEdge(state.graph, b.pick, id, w);
+    const from = b.pick;
+    state.graph = res.graph;
+    graphChanged();
+    toast(res.updated
+      ? (tl ? `Na-update ang ${from}–${id}: weight ${w}.` : `Updated ${from}–${id}: weight ${w}.`)
+      : (tl ? `Na-connect ang ${from}–${id} (weight ${w}).` : `Connected ${from}–${id} (weight ${w}).`));
+    return;
+  }
+  // Run mode: tapping a node makes it the start.
+  stop(); state.graphStart = id; syncGraphSelects(); rebuildSteps(true); renderStep();
+}
+function graphEdgeTap(a, b) {
+  if (state.builder.mode !== 'delete') return;
+  const tl = state.lang === 'tl';
+  state.graph = removeGraphEdge(state.graph, a, b);
+  graphChanged();
+  toast(tl ? `Na-delete ang edge ${a}–${b}.` : `Deleted edge ${a}–${b}.`);
+}
+function graphAddNodeAt(x, y) {
+  const res = addGraphNode(state.graph, x, y);
+  if (res.full) { toast(t().graphFull); return; }
+  state.graph = res.graph;
+  graphChanged();
+  toast(state.lang === 'tl' ? `Naidagdag ang node ${res.id}. I-Connect mo siya sa iba.` : `Added node ${res.id}. Connect it to the rest.`);
 }
 
 /* ---------- structures ---------- */
@@ -203,13 +514,26 @@ function logOp(text) {
 function renderStructure() {
   const kind = state.algo, arr = state.struct[kind], box = $('#structure');
   const ops = {
+    array: [['arrInsert', t().insertAt, 'primary'], ['arrAppend', t().append], ['arrAccess', t().access], ['arrDelete', t().deleteAt], ['arrSearch', t().searchVal]],
+    hash: [['hashInsert', t().hashInsert, 'primary'], ['hashSearch', t().hashSearch], ['hashDelete', t().hashDelete]],
+    heap: [['heapInsert', t().heapInsert, 'primary'], ['heapExtract', t().extractMax], ['heapPeek', t().peek]],
     stack: [['push', t().push, 'primary'], ['pop', t().pop], ['peek', t().peek]],
     queue: [['enqueue', t().enqueue, 'primary'], ['dequeue', t().dequeue], ['peek', t().peek]],
     linked: [['insertHead', t().insertHead, 'primary'], ['insertTail', t().insertTail], ['deleteVal', t().deleteVal], ['searchVal', t().searchVal]],
+    bst: [['bstInsert', t().insert, 'primary'], ['bstSearch', t().searchVal], ['bstDelete', t().deleteVal],
+          ['inorder', t().inorder], ['preorder', t().preorder], ['postorder', t().postorder]],
   }[kind];
   $('#structureOps').innerHTML = ops.map(([op, label, cls]) =>
     `<button type="button" class="chip-btn ${cls || ''}" data-op="${op}">${label}</button>`).join('');
   $$('#structureOps [data-op]').forEach(b => b.addEventListener('click', () => structOp(b.dataset.op)));
+  $('#structIndexCtl').hidden = kind !== 'array';
+  const vLabel = $('#structValueLabel');
+  vLabel.textContent = kind === 'hash' ? t().key : t().value;
+  vLabel.removeAttribute('data-i18n');
+  if (kind === 'bst') { renderBST(); return; }
+  if (kind === 'array') { renderArrayStruct(); return; }
+  if (kind === 'hash') { renderHashStruct(); return; }
+  if (kind === 'heap') { renderHeapStruct(); return; }
 
   if (!arr.length) {
     box.innerHTML = `<p class="struct-empty">${kind === 'stack' ? t().emptyStack : kind === 'queue' ? t().emptyQueue : t().emptyList}</p>`;
@@ -239,7 +563,418 @@ function renderStructure() {
       : `Linked list: ${arr.length} node(s). Each node points to the next; the last points to null.`;
   }
 }
+
+/* ---------- Array / hash table / heap structures ---------- */
+function stopFx() { clearTimeout(state.fx.timer); state.fx.busy = false; }
+function fxMsg(en, tl) { state.fx.msg = { en, tl }; }
+function fxExplain(fallbackEn, fallbackTl) {
+  $('#explain').textContent = state.fx.msg ? state.fx.msg[state.lang]
+    : (state.lang === 'tl' ? fallbackTl : fallbackEn);
+}
+// Play frames like bstFrames: each mutates fx/struct state, then re-renders.
+function fxFrames(frames, onDone) {
+  stopFx();
+  let i = 0;
+  const stepFn = () => {
+    if (i >= frames.length) { state.fx.busy = false; if (onDone) onDone(); return; }
+    frames[i++]();
+    ({ array: renderArrayStruct, hash: renderHashStruct, heap: renderHeapStruct }[state.algo] || renderStructure)();
+    renderCode(structCodeLine());
+    state.fx.timer = setTimeout(stepFn, reduced ? 0 : 520);
+  };
+  state.fx.busy = true; stepFn();
+}
+function fxReset() {
+  const fx = state.fx;
+  fx.hi = []; fx.found = null; fx.bucket = -1; fx.chainAt = -1; fx.msg = null; fx.line = -1;
+}
+function structVal(max = 999) {
+  const val = Number($('#structValue').value);
+  if (!Number.isInteger(val) || val < 0 || val > max) { toast(t().customBad); return null; }
+  return val;
+}
+
+function renderArrayStruct() {
+  const arr = state.struct.array, box = $('#structure'), fx = state.fx;
+  if (!arr.length) {
+    box.innerHTML = `<p class="struct-empty">${t().emptyArray}</p>`;
+    fxExplain('Empty array — append a value to start.', 'Walang laman ang array — mag-append ng value.');
+    return;
+  }
+  box.innerHTML = `<span class="struct-label">${t().arrayLabel}</span><div class="array-visual">${
+    arr.map((v, i) => {
+      const cls = fx.found === i ? 'found' : fx.hi.includes(i) ? 'hi' : '';
+      return `<div class="cell ${cls}"><b>${v}</b><small>[${i}]</small></div>`;
+    }).join('')
+  }</div>`;
+  fxExplain(`Array of ${arr.length}. Access by index is O(1); insert/delete in the middle shifts the tail.`,
+            `Array na may ${arr.length}. O(1) ang access gamit ang index; ang insert/delete sa gitna ay nagshi-shift ng buntot.`);
+}
+function arrayOp(op) {
+  if (state.fx.busy) return;
+  const arr = state.struct.array, fx = state.fx, tl = state.lang === 'tl';
+  const index = Number($('#structIndex').value);
+  fxReset();
+  if (op === 'arrAccess') {
+    if (!Number.isInteger(index) || index < 0 || index >= arr.length) {
+      toast(tl ? `Index 0–${arr.length - 1} lang ang meron.` : `Only indices 0–${arr.length - 1} exist.`); return;
+    }
+    fx.hi = [index]; fx.found = index; fx.line = ARRAY_LINES.access;
+    fxMsg(`a[${index}] = ${arr[index]}. One arithmetic step to the address — O(1), no walking.`,
+          `a[${index}] = ${arr[index]}. Isang arithmetic step lang papunta sa address — O(1), walang paglalakad.`);
+    renderStructure(); renderCode(structCodeLine());
+    logOp(`access(${index}) → ${arr[index]}  // O(1)`);
+    return;
+  }
+  if (op === 'arrSearch') {
+    const val = structVal(); if (val === null) return;
+    const res = arraySearch(arr, val);
+    fx.line = ARRAY_LINES.search;
+    const frames = res.path.map(i => () => {
+      fx.hi = [i]; fx.found = arr[i] === val ? i : null;
+      fxMsg(arr[i] === val ? `a[${i}] = ${val} — found after ${i + 1} check(s).`
+                           : `a[${i}] = ${arr[i]} — not ${val}. Keep walking.`,
+            arr[i] === val ? `a[${i}] = ${val} — nahanap pagkatapos ng ${i + 1} check(s).`
+                           : `a[${i}] = ${arr[i]} — hindi ${val}. Tuloy ang lakad.`);
+    });
+    if (res.index === -1) frames.push(() => {
+      fx.hi = []; fxMsg(`${val} is not in the array (${arr.length} checks).`, `Wala ang ${val} sa array (${arr.length} checks).`);
+    });
+    fxFrames(frames, () => logOp(`search(${val}) → ${res.index >= 0 ? `index ${res.index}` : 'not found'}  // O(n)`));
+    return;
+  }
+  if (op === 'arrDelete') {
+    if (!Number.isInteger(index) || index < 0 || index >= arr.length) {
+      toast(tl ? `Index 0–${arr.length - 1} lang ang meron.` : `Only indices 0–${arr.length - 1} exist.`); return;
+    }
+    const res = arrayDelete(arr, index);
+    fx.line = ARRAY_LINES.delete;
+    const frames = [() => {
+      fx.hi = [index];
+      fxMsg(`Delete a[${index}] = ${res.deleted}. Everything after it shifts one slot left.`,
+            `I-delete ang a[${index}] = ${res.deleted}. Lahat ng kasunod ay magshi-shift ng isang slot pakaliwa.`);
+    }, ...res.shifted.map(k => () => {
+      fx.hi = [k];
+      fxMsg(`${arr[k]} shifts from [${k}] to [${k - 1}].`, `Magshi-shift ang ${arr[k]} mula [${k}] papuntang [${k - 1}].`);
+    }), () => {
+      state.struct.array = res.arr; fx.hi = [];
+      fxMsg(`Deleted ${res.deleted}. ${res.shifted.length} element(s) shifted — that is the O(n) cost.`,
+            `Na-delete ang ${res.deleted}. ${res.shifted.length} element(s) ang nag-shift — iyan ang O(n) na gastos.`);
+    }];
+    fxFrames(frames, () => logOp(`delete(${index}) → ${res.deleted}, shifted ${res.shifted.length}  // O(n)`));
+    return;
+  }
+  // insert / append
+  const val = structVal(); if (val === null) return;
+  if (arr.length >= 14) { toast(tl ? 'Puno na ang demo array (14 max). Mag-delete muna.' : 'Demo array is full (14 max). Delete one first.'); return; }
+  const at = op === 'arrAppend' ? arr.length : index;
+  if (!Number.isInteger(at) || at < 0 || at > arr.length) {
+    toast(tl ? `Index 0–${arr.length} lang ang pwede.` : `Index must be 0–${arr.length}.`); return;
+  }
+  const res = arrayInsert(arr, at, val);
+  fx.line = ARRAY_LINES.insert;
+  const frames = [...res.shifted.map(k => () => {
+    fx.hi = [k];
+    fxMsg(`Make room: ${arr[k]} shifts from [${k}] to [${k + 1}].`, `Magbigay ng pwesto: magshi-shift ang ${arr[k]} mula [${k}] papuntang [${k + 1}].`);
+  }), () => {
+    state.struct.array = res.arr; fx.hi = [at]; fx.found = at;
+    fxMsg(op === 'arrAppend'
+      ? `Appended ${val} at [${at}] — no shifting at the end, O(1) amortized.`
+      : `Inserted ${val} at [${at}]. ${res.shifted.length} element(s) shifted right.`,
+      op === 'arrAppend'
+      ? `Na-append ang ${val} sa [${at}] — walang shift sa dulo, O(1) amortized.`
+      : `Na-insert ang ${val} sa [${at}]. ${res.shifted.length} element(s) ang nag-shift pakanan.`);
+  }];
+  fxFrames(frames, () => logOp(op === 'arrAppend' ? `append(${val})  // O(1) amortized` : `insert(${at}, ${val}), shifted ${res.shifted.length}  // O(n)`));
+}
+
+function renderHashStruct() {
+  const buckets = state.struct.hash, box = $('#structure'), fx = state.fx;
+  const total = buckets.reduce((n, c) => n + c.length, 0);
+  box.innerHTML = `<p class="hash-fn mono">${t().hashFn}: <b>h(k) = k mod ${HASH_SIZE}</b></p>
+    <div class="hash-visual">${buckets.map((chain, b) => `
+      <div class="bucket-row${fx.bucket === b ? ' active' : ''}">
+        <span class="bucket-idx">${t().bucketLabel} ${b}</span>
+        <div class="bucket-chain">${chain.length
+          ? chain.map((k, i) => `<span class="chain-item${fx.bucket === b && fx.chainAt === i ? (fx.found ? ' found' : ' hi') : ''}">${k}</span>`).join('<span class="arrow">→</span>')
+            + '<span class="arrow">→</span><span class="chain-empty">null</span>'
+          : `<span class="chain-empty">${t().chainEmpty}</span>`}</div>
+      </div>`).join('')}</div>`;
+  fxExplain(`Hash table: ${total} key(s) in ${HASH_SIZE} buckets. The hash function jumps straight to the bucket; only its chain is walked.`,
+            `Hash table: ${total} key(s) sa ${HASH_SIZE} buckets. Diretso ang hash function sa bucket; ang chain lang niya ang nilalakad.`);
+}
+function hashOp(op) {
+  if (state.fx.busy) return;
+  const buckets = state.struct.hash, fx = state.fx;
+  const key = structVal(); if (key === null) return;
+  const bucket = hashKey(key);
+  fxReset();
+  const chain = buckets[bucket];
+  const hashFrame = () => {
+    fx.bucket = bucket; fx.chainAt = -1; fx.line = HASH_LINES.hash;
+    fxMsg(`h(${key}) = ${key} mod ${HASH_SIZE} = ${bucket} — go straight to bucket ${bucket}.`,
+          `h(${key}) = ${key} mod ${HASH_SIZE} = ${bucket} — diretso sa bucket ${bucket}.`);
+  };
+  const walkFrames = (upto) => chain.slice(0, upto).map((k, i) => () => {
+    fx.bucket = bucket; fx.chainAt = i; fx.found = k === key;
+    fxMsg(k === key ? `${k} — that's the key.` : `${k} ≠ ${key} — walk the chain.`,
+          k === key ? `${k} — iyan ang key.` : `${k} ≠ ${key} — lakadin ang chain.`);
+  });
+  if (op === 'hashInsert') {
+    const res = hashInsert(buckets, key);
+    const frames = [hashFrame, ...walkFrames(res.at === -1 ? chain.length : res.at + 1), () => {
+      state.struct.hash = res.buckets; fx.bucket = bucket;
+      fx.chainAt = res.at === -1 ? res.buckets[bucket].length - 1 : res.at;
+      fx.found = true; fx.line = HASH_LINES.insert;
+      fxMsg(res.inserted
+        ? (chain.length ? `Bucket ${bucket} was busy — ${key} chains at the end. Collisions are normal; chains keep them cheap.`
+                        : `Inserted ${key} into empty bucket ${bucket}.`)
+        : `${key} is already in bucket ${bucket} — one copy is enough.`,
+        res.inserted
+        ? (chain.length ? `May laman na ang bucket ${bucket} — nagkadena ang ${key} sa dulo. Normal ang collisions; mura pa rin dahil sa chain.`
+                        : `Na-insert ang ${key} sa bakanteng bucket ${bucket}.`)
+        : `Nasa bucket ${bucket} na ang ${key} — sapat na ang isang kopya.`);
+    }];
+    fxFrames(frames, () => logOp(`insert(${key}) → h=${bucket}${res.inserted ? '' : ' (already present)'}  // avg O(1)`));
+  } else if (op === 'hashSearch') {
+    const res = hashSearch(buckets, key);
+    const frames = [hashFrame, ...walkFrames(res.found ? res.at + 1 : chain.length), () => {
+      fx.bucket = bucket; fx.chainAt = res.at; fx.found = res.found; fx.line = HASH_LINES.search;
+      fxMsg(res.found ? `Found ${key} in bucket ${bucket} after ${res.probes} probe(s) — the other buckets were never touched.`
+                      : `${key} is not in bucket ${bucket}, so it is not in the table at all.`,
+            res.found ? `Nahanap ang ${key} sa bucket ${bucket} pagkatapos ng ${res.probes} probe(s) — hindi ginalaw ang ibang buckets.`
+                      : `Wala ang ${key} sa bucket ${bucket}, kaya wala siya sa buong table.`);
+    }];
+    fxFrames(frames, () => logOp(`search(${key}) → h=${bucket}, ${res.found ? `found, ${res.probes} probe(s)` : 'not found'}  // avg O(1)`));
+  } else {
+    const res = hashDelete(buckets, key);
+    const frames = [hashFrame, ...walkFrames(res.at === -1 ? chain.length : res.at + 1), () => {
+      state.struct.hash = res.buckets; fx.bucket = bucket; fx.chainAt = -1; fx.found = false; fx.line = HASH_LINES.delete;
+      fxMsg(res.deleted ? `Deleted ${key} from bucket ${bucket}; the rest of the chain closes ranks.`
+                        : `${key} is not in bucket ${bucket} — nothing to delete.`,
+            res.deleted ? `Na-delete ang ${key} sa bucket ${bucket}; nagsara ang natitirang chain.`
+                        : `Wala ang ${key} sa bucket ${bucket} — walang ide-delete.`);
+    }];
+    fxFrames(frames, () => logOp(`delete(${key}) → h=${bucket}, ${res.deleted ? 'removed' : 'not found'}  // avg O(1)`));
+  }
+}
+
+function renderHeapStruct() {
+  const heap = state.struct.heap, box = $('#structure'), fx = state.fx;
+  if (!heap.length) {
+    box.innerHTML = `<p class="struct-empty">${t().emptyHeap}</p>`;
+    fxExplain('Empty heap — insert a value to start.', 'Walang laman ang heap — mag-insert ng value.');
+    return;
+  }
+  const depth = Math.floor(Math.log2(heap.length)) + 1;
+  const W = 560, dy = 72, pad = 36, H = (depth - 1) * dy + pad * 2;
+  const pos = heap.map((v, i) => {
+    const d = Math.floor(Math.log2(i + 1));
+    const slots = 2 ** d, slot = i - (slots - 1);
+    return { x: ((slot + 0.5) / slots) * W, y: pad + d * dy };
+  });
+  const edges = heap.map((v, i) => i === 0 ? '' :
+    `<line x1="${pos[(i - 1) >> 1].x}" y1="${pos[(i - 1) >> 1].y}" x2="${pos[i].x}" y2="${pos[i].y}" class="heap-edge"/>`).join('');
+  const nodes = heap.map((v, i) => {
+    const cls = fx.hi.includes(i) ? (fx.found ? 'hi' : 'swap') : i === 0 ? 'root' : '';
+    return `<g class="heap-node ${cls}"><circle cx="${pos[i].x}" cy="${pos[i].y}" r="22"/><text x="${pos[i].x}" y="${pos[i].y}">${v}</text></g>`;
+  }).join('');
+  box.innerHTML = `<span class="struct-label">${t().heapTreeLabel}</span>
+    <svg class="heap-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Binary max-heap">${edges}${nodes}</svg>
+    <span class="struct-label">${t().heapArrayLabel}</span>
+    <div class="heap-array">${heap.map((v, i) => {
+      const cls = fx.hi.includes(i) ? (fx.found ? 'hi' : 'swap') : i === 0 ? 'root' : '';
+      return `<div class="cell ${cls}"><b>${v}</b><small>[${i}]</small></div>`;
+    }).join('')}</div>`;
+  fxExplain(`Max-heap of ${heap.length}: root ${heap[0]} is the maximum. Children of [i] live at [2i+1] and [2i+2] — no pointers needed.`,
+            `Max-heap na may ${heap.length}: ang root na ${heap[0]} ang pinakamalaki. Ang mga anak ng [i] ay nasa [2i+1] at [2i+2] — hindi kailangan ng pointers.`);
+}
+function heapOp(op) {
+  if (state.fx.busy) return;
+  const heap = state.struct.heap, fx = state.fx, tl = state.lang === 'tl';
+  fxReset();
+  if (op === 'heapPeek') {
+    if (!heap.length) { toast(t().emptyHeap); return; }
+    fx.hi = [0]; fx.found = true; fx.line = HEAP_LINES.peek;
+    fxMsg(`Peek: the maximum is ${heap[0]}, sitting at the root — O(1).`,
+          `Peek: ang pinakamalaki ay ${heap[0]}, nasa root — O(1).`);
+    renderStructure(); renderCode(structCodeLine());
+    logOp(`peek() → ${heapPeek(heap)}  // O(1)`);
+    return;
+  }
+  if (op === 'heapInsert') {
+    const val = structVal(99); if (val === null) return;
+    if (heap.length >= 15) { toast(tl ? 'Puno na ang demo heap (15 max). Mag-extract muna.' : 'Demo heap is full (15 max). Extract one first.'); return; }
+    const res = heapInsert(heap, val);
+    const startArr = [...heap, val];
+    const frames = [() => {
+      state.struct.heap = startArr; fx.hi = [startArr.length - 1]; fx.found = true; fx.line = HEAP_LINES.insertDone;
+      fxMsg(`${val} joins at the end of the array, then bubbles up past smaller parents.`,
+            `Sumasali ang ${val} sa dulo ng array, tapos magba-bubble up lagpas sa mas maliliit na magulang.`);
+    }, ...res.swaps.map(([p, i], k) => () => {
+      state.struct.heap = applySwaps(startArr, res.swaps, k + 1);
+      fx.hi = [p, i]; fx.found = false; fx.line = HEAP_LINES.insert;
+      fxMsg(`${val} > parent ${state.struct.heap[i]} — swap up.`, `${val} > magulang na ${state.struct.heap[i]} — mag-swap pataas.`);
+    }), () => {
+      state.struct.heap = res.heap; fx.hi = [res.index]; fx.found = true;
+      fxMsg(res.swaps.length ? `${val} settles at index ${res.index} after ${res.swaps.length} swap(s) — heap property restored.`
+                             : `${val} stays at index ${res.index}; its parent is already bigger.`,
+            res.swaps.length ? `Tumigil ang ${val} sa index ${res.index} pagkatapos ng ${res.swaps.length} swap(s) — ayos na ulit ang heap property.`
+                             : `Mananatili ang ${val} sa index ${res.index}; mas malaki na ang magulang niya.`);
+    }];
+    fxFrames(frames, () => logOp(`insert(${val}) → index ${res.index}, ${res.swaps.length} swap(s)  // O(log n)`));
+    return;
+  }
+  // extract max
+  if (!heap.length) { toast(t().emptyHeap); return; }
+  const res = heapExtractMax(heap);
+  const frames = [() => {
+    fx.hi = [0]; fx.found = true; fx.line = HEAP_LINES.extract;
+    fxMsg(`Extract max: ${res.max} leaves from the root.`, `Extract max: aalis ang ${res.max} mula sa root.`);
+  }];
+  if (res.moved !== null && res.heap.length) {
+    const startArr = [res.moved, ...heap.slice(1, -1)];
+    frames.push(() => {
+      state.struct.heap = startArr; fx.hi = [0]; fx.found = false; fx.line = HEAP_LINES.sift;
+      fxMsg(`Last element ${res.moved} moves to the root, then sifts down past bigger children.`,
+            `Ang huling element na ${res.moved} ay lilipat sa root, tapos magsi-sift down lagpas sa mas malalaking anak.`);
+    });
+    res.swaps.forEach(([i, c], k) => frames.push(() => {
+      state.struct.heap = applySwaps(startArr, res.swaps, k + 1);
+      fx.hi = [i, c]; fx.found = false; fx.line = HEAP_LINES.sift;
+      fxMsg(`Child ${state.struct.heap[i]} is bigger — swap down.`, `Mas malaki ang anak na ${state.struct.heap[i]} — mag-swap pababa.`);
+    }));
+  }
+  frames.push(() => {
+    state.struct.heap = res.heap; fx.hi = res.heap.length ? [0] : []; fx.found = true;
+    fxMsg(res.heap.length ? `Done. New maximum at the root: ${res.heap[0]}.` : 'Done. The heap is empty.',
+          res.heap.length ? `Tapos. Bagong pinakamalaki sa root: ${res.heap[0]}.` : 'Tapos. Walang laman ang heap.');
+  });
+  fxFrames(frames, () => logOp(`extractMax() → ${res.max}, ${res.swaps.length} swap(s)  // O(log n)`));
+}
+
+/* ---------- BST ---------- */
+function stopBst() { clearTimeout(state.bst.timer); state.bst.busy = false; }
+function bstMsg(en, tl) { state.bst.msg = { en, tl }; }
+function renderBST() {
+  const b = state.bst, box = $('#structure');
+  if (!b.msg) bstMsg('Smaller goes left, bigger goes right. Insert, search, delete, or run a traversal.',
+                      'Mas maliit sa kaliwa, mas malaki sa kanan. Mag-insert, mag-search, mag-delete, o mag-traversal.');
+  $('#explain').textContent = b.msg[state.lang];
+  if (!b.root) {
+    box.innerHTML = `<p class="struct-empty">${state.lang === 'tl' ? 'Walang laman ang tree — mag-insert ng value (1–99).' : 'Empty tree — insert a value (1–99) to plant the root.'}</p>`;
+    return;
+  }
+  const { nodes, edges, width, height } = bstLayout(b.root);
+  const dx = 66, dy = 74, r = 22, pad = 34;
+  const W = Math.max(340, (width - 1) * dx + pad * 2), H = (height - 1) * dy + pad * 2;
+  const x0 = (W - (width - 1) * dx) / 2;
+  const pos = Object.fromEntries(nodes.map(n => [n.val, { x: x0 + n.x * dx, y: pad + n.y * dy }]));
+  const pathSet = new Set(b.path), outSet = new Set(b.output);
+  const edgeSvg = edges.map(e => {
+    const on = pathSet.has(e.from) && pathSet.has(e.to);
+    return `<line x1="${pos[e.from].x}" y1="${pos[e.from].y}" x2="${pos[e.to].x}" y2="${pos[e.to].y}" class="bst-edge${on ? ' on-path' : ''}"/>`;
+  }).join('');
+  const nodeSvg = nodes.map(n => {
+    const cls = n.val === b.current ? (b.found === false ? 'missing' : 'current')
+      : outSet.has(n.val) ? 'output' : pathSet.has(n.val) ? 'path' : '';
+    return `<g class="bst-node ${cls}"><circle cx="${pos[n.val].x}" cy="${pos[n.val].y}" r="${r}"/><text x="${pos[n.val].x}" y="${pos[n.val].y}">${n.val}</text></g>`;
+  }).join('');
+  const out = b.output.length
+    ? `<div class="frontier-row"><span class="struct-label">${b.outputLabel} · ${t().traversalOut}</span>
+         <div class="chips">${b.output.map(v => `<span class="chip chip-done">${v}</span>`).join('<span class="arrow">→</span>')}</div></div>`
+    : '';
+  box.innerHTML = `<svg class="bst-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Binary search tree">${edgeSvg}${nodeSvg}</svg>${out}`;
+}
+// Play a list of frames; each frame mutates bst state then re-renders.
+function bstFrames(frames, onDone) {
+  stopBst();
+  let i = 0;
+  const stepFn = () => {
+    if (i >= frames.length) { state.bst.busy = false; if (onDone) onDone(); return; }
+    frames[i++]();
+    renderBST(); renderCode(bstCodeLine());
+    state.bst.timer = setTimeout(stepFn, reduced ? 0 : 560);
+  };
+  state.bst.busy = true; stepFn();
+}
+function bstPathFrames(path, val, line, verb) {
+  return path.map((nodeVal, i) => () => {
+    const b = state.bst;
+    b.path = path.slice(0, i + 1); b.current = nodeVal; b.found = null; b.output = []; b.line = line;
+    if (val === nodeVal) bstMsg(`Found ${val} — that's this node.`, `Nahanap ang ${val} — ito mismo ang node.`);
+    else if (val < nodeVal) bstMsg(`${verb} ${val}: ${val} < ${nodeVal}, go left.`, `${verb} ${val}: ${val} < ${nodeVal}, pumunta sa kaliwa.`);
+    else bstMsg(`${verb} ${val}: ${val} > ${nodeVal}, go right.`, `${verb} ${val}: ${val} > ${nodeVal}, pumunta sa kanan.`);
+  });
+}
+function bstOp(op) {
+  const b = state.bst, val = Number($('#structValue').value), tl = state.lang === 'tl';
+  if (['inorder', 'preorder', 'postorder'].includes(op)) {
+    const seq = bstTraverse(b.root, op);
+    if (!seq.length) { toast(tl ? 'Walang laman ang tree.' : 'The tree is empty.'); return; }
+    const label = { inorder: t().inorder, preorder: t().preorder, postorder: t().postorder }[op];
+    const rule = {
+      inorder: ['Left, node, right — a BST inorder walk comes out sorted.', 'Kaliwa, node, kanan — ang inorder ng BST ay lumalabas na naka-sort.'],
+      preorder: ['Node, left, right — root first, handy for copying a tree.', 'Node, kaliwa, kanan — root muna, pang-kopya ng tree.'],
+      postorder: ['Left, right, node — children before parent, handy for deleting a tree.', 'Kaliwa, kanan, node — anak bago magulang, pang-delete ng tree.'],
+    }[op];
+    bstFrames(seq.map((v, i) => () => {
+      b.path = []; b.current = v; b.found = true; b.output = seq.slice(0, i + 1);
+      b.outputLabel = label; b.line = BST_LINES[op];
+      bstMsg(`${label}: visit ${v}. ${rule[0]}`, `${label}: bisitahin si ${v}. ${rule[1]}`);
+    }), () => {
+      b.current = null;
+      bstMsg(`${label} done: ${seq.join(' → ')}.${op === 'inorder' ? ' Sorted, every time.' : ''}`,
+             `Tapos ang ${label}: ${seq.join(' → ')}.${op === 'inorder' ? ' Naka-sort, palagi.' : ''}`);
+      renderBST(); logOp(`${op}() → [${seq.join(', ')}]`);
+    });
+    return;
+  }
+  if (!Number.isInteger(val) || val < 1 || val > 99) {
+    toast(tl ? 'Maglagay ng buong number na 1–99.' : 'Enter a whole number from 1 to 99.'); return;
+  }
+  if (op === 'bstInsert') {
+    if (treeSize(b.root) >= 15) { toast(tl ? 'Puno na ang demo tree (15 nodes max). Mag-delete muna.' : 'Demo tree is full (15 nodes max). Delete one first.'); return; }
+    const res = bstInsert(b.root, val);
+    const frames = bstPathFrames(res.path, val, BST_LINES.insert, tl ? 'I-insert ang' : 'Insert');
+    frames.push(() => {
+      b.root = res.root; b.current = val; b.found = !res.duplicate; b.line = BST_LINES.insertDone;
+      if (res.duplicate) bstMsg(`${val} is already in the tree — BSTs here keep one copy.`, `Nasa tree na ang ${val} — isang kopya lang dito.`);
+      else bstMsg(`Inserted ${val} as a new leaf. Tree now has ${treeSize(b.root)} node(s).`, `Na-insert ang ${val} bilang bagong leaf. ${treeSize(b.root)} node(s) na ang tree.`);
+    });
+    bstFrames(frames, () => logOp(res.duplicate ? `insert(${val}) → already present` : `insert(${val}) → leaf added, path ${res.path.join(' → ') || 'root'}`));
+  } else if (op === 'bstSearch') {
+    const res = bstSearch(b.root, val);
+    const frames = bstPathFrames(res.path, val, BST_LINES.search, tl ? 'Hanapin ang' : 'Search');
+    frames.push(() => {
+      b.current = res.found ? val : res.path[res.path.length - 1] ?? null;
+      b.found = res.found; b.line = BST_LINES.searchDone;
+      bstMsg(res.found ? `Found ${val} in ${res.path.length} comparison(s) — half the tree skipped each step.`
+                       : `${val} is not in the tree. The search fell off a leaf after ${res.path.length} comparison(s).`,
+             res.found ? `Nahanap ang ${val} sa ${res.path.length} comparison(s) — kalahati ng tree ang nalaktawan bawat step.`
+                       : `Wala ang ${val} sa tree. Nahulog ang search sa leaf pagkatapos ng ${res.path.length} comparison(s).`);
+    });
+    bstFrames(frames, () => logOp(`search(${val}) → ${res.found ? 'found' : 'not found'}, path ${res.path.join(' → ') || '∅'}`));
+  } else if (op === 'bstDelete') {
+    const res = bstDelete(b.root, val);
+    const frames = bstPathFrames(res.path, val, BST_LINES.delete, tl ? 'I-delete ang' : 'Delete');
+    frames.push(() => {
+      b.root = res.root; b.path = []; b.current = res.successor; b.found = res.deleted; b.line = BST_LINES.deleteDone;
+      if (!res.deleted) bstMsg(`${val} is not in the tree — nothing to delete.`, `Wala ang ${val} sa tree — walang ide-delete.`);
+      else if (res.successor !== null) bstMsg(`Deleted ${val}. It had two children, so its inorder successor ${res.successor} took its place.`,
+                                              `Na-delete ang ${val}. Dalawa ang anak niya, kaya ang inorder successor na ${res.successor} ang pumalit.`);
+      else bstMsg(`Deleted ${val}. Its child (if any) slid up into its place.`, `Na-delete ang ${val}. Ang anak niya (kung meron) ang umakyat sa pwesto niya.`);
+    });
+    bstFrames(frames, () => logOp(`delete(${val}) → ${res.deleted ? 'removed' + (res.successor !== null ? `, successor ${res.successor}` : '') : 'not found'}`));
+  }
+}
+
 function structOp(op) {
+  markCompleted(`structures:${state.algo}`);
+  if (state.algo === 'bst') { bstOp(op); return; }
+  if (state.algo === 'array') { arrayOp(op); return; }
+  if (state.algo === 'hash') { hashOp(op); return; }
+  if (state.algo === 'heap') { heapOp(op); return; }
   const kind = state.algo, arr = state.struct[kind];
   const val = Number($('#structValue').value);
   const tl = state.lang === 'tl';
@@ -271,6 +1006,8 @@ function structOp(op) {
 
 /* ---------- events ---------- */
 function shuffle() {
+  if (state.group === 'graphs' || state.group === 'structures') return;
+  if (state.group === 'race') { stopRace(); buildRace(true); renderRace(); return; }
   stop(); hideQuiz(); state.quizAskedFor = -1;
   state.values = randomValues(Number($('#size').value));
   if (state.group === 'searching') {
@@ -308,36 +1045,174 @@ function setCodeLang(l) {
   state.codeLang = l;
   $('#tabPy').setAttribute('aria-selected', l === 'py');
   $('#tabJs').setAttribute('aria-selected', l === 'js');
-  if (state.group === 'structures') renderCode(-1);
-  else renderCode(state.steps[state.step].line[l]);
+  if (state.group === 'structures') renderCode(structCodeLine());
+  else if (state.group !== 'race' && state.steps[state.step]) renderCode(state.steps[state.step].line[l]);
 }
+$('#racePlayBtn').addEventListener('click', () => state.race.playing ? stopRace() : playRace());
+$('#raceResetBtn').addEventListener('click', () => { stopRace(); state.race.idx = 0; renderRace(); });
+$('#raceShuffleBtn').addEventListener('click', shuffle);
+$('#raceSize').addEventListener('change', () => { stopRace(); buildRace(true); renderRace(); });
+for (const [sel, key] of [['#raceA', 'a'], ['#raceB', 'b']]) {
+  $(sel).addEventListener('change', (e) => {
+    stopRace(); state.race[key] = e.target.value; buildRace(false); renderAll(false);
+  });
+}
+$('#graphStart').addEventListener('change', (e) => {
+  stop(); state.graphStart = e.target.value; rebuildSteps(true); renderStep();
+});
+$('#graphDest').addEventListener('change', (e) => {
+  stop(); state.graphDest = e.target.value; rebuildSteps(true); renderStep();
+});
+function setBuilderMode(mode) {
+  state.builder.mode = state.builder.mode === mode ? 'run' : mode;
+  state.builder.pick = null;
+  renderBuilderHint(); renderStep();
+}
+$('#builderConnect').addEventListener('click', () => setBuilderMode('connect'));
+$('#builderDelete').addEventListener('click', () => setBuilderMode('delete'));
+$('#builderAdd').addEventListener('click', () => {
+  // Place at the emptiest spot on a coarse grid (no drag needed on mobile).
+  let best = null, bestScore = -1;
+  for (let x = 70; x <= 580; x += 85) for (let y = 60; y <= 360; y += 75) {
+    const d = Math.min(...state.graph.nodes.map(n => Math.hypot(n.x - x, n.y - y)), 999);
+    if (d > bestScore) { bestScore = d; best = { x, y }; }
+  }
+  graphAddNodeAt(best.x, best.y);
+});
+$('#builderReset').addEventListener('click', () => {
+  state.graph = defaultGraph();
+  state.builder.mode = 'run';
+  graphChanged();
+  toast(state.lang === 'tl' ? 'Na-reset ang graph sa default.' : 'Graph reset to the default.');
+});
+$('#graphStage').addEventListener('click', (e) => {
+  const nodeEl = e.target.closest('[data-node]');
+  if (nodeEl) { graphNodeTap(nodeEl.dataset.node); return; }
+  const edgeEl = e.target.closest('[data-edge]');
+  if (edgeEl) { const [a, b] = edgeEl.dataset.edge.split('|'); graphEdgeTap(a, b); return; }
+  const svg = e.target.closest('svg.graph-svg');
+  if (svg && state.builder.mode !== 'delete') {
+    const r = svg.getBoundingClientRect();
+    graphAddNodeAt(((e.clientX - r.left) / r.width) * 650, ((e.clientY - r.top) / r.height) * 420);
+  }
+});
+$('#graphStage').addEventListener('keydown', (e) => {
+  const nodeEl = e.target.closest && e.target.closest('[data-node]');
+  if (nodeEl && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); graphNodeTap(nodeEl.dataset.node); }
+});
 $('#themeBtn').addEventListener('click', () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; applyTheme(); });
 $('#langEn').addEventListener('click', () => { state.lang = 'en'; localStorage.setItem('bigohno_lang', 'en'); applyLang(); });
 $('#langTl').addEventListener('click', () => { state.lang = 'tl'; localStorage.setItem('bigohno_lang', 'tl'); applyLang(); });
-$$('[data-goto]').forEach(b => b.addEventListener('click', () => select(b.dataset.goto, GROUPS[b.dataset.goto][0])));
-$('#brandHome').addEventListener('click', (e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); });
+$$('[data-goto]').forEach(b => b.addEventListener('click', () => goLab(b.dataset.goto, GROUPS[b.dataset.goto][0])));
+$('#brandHome').addEventListener('click', (e) => { e.preventDefault(); router.go('home'); });
 
 document.addEventListener('keydown', (e) => {
+  if (document.body.dataset.page !== 'lab') return;
   if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  if (document.activeElement.closest && document.activeElement.closest('.CodeMirror')) return;
   if (state.group === 'structures') return;
+  if (state.group === 'race') {
+    if (e.code === 'Space') { e.preventDefault(); state.race.playing ? stopRace() : playRace(); }
+    else if (e.key.toLowerCase() === 'r') shuffle();
+    return;
+  }
   if (e.code === 'Space') { e.preventDefault(); state.playing ? stop() : play(); }
   else if (e.key === 'ArrowRight') $('#nextBtn').click();
   else if (e.key === 'ArrowLeft') $('#prevBtn').click();
   else if (e.key.toLowerCase() === 'r') shuffle();
 });
 
+/* ---------- pages / router ---------- */
+const shownPages = new Set();
+const pageRenderers = {
+  home: renderHome, playground: renderPlayground, challenges: renderChallenges,
+  learn: renderLearn, progress: renderProgress,
+};
+const ctx = {
+  lang: () => state.lang, t, toast, icons,
+  bindOpenLab(root) {
+    if (!root) return;
+    root.querySelectorAll('[data-open-lab]').forEach((b) => {
+      if (b.dataset.bound) return;
+      b.dataset.bound = '1';
+      b.addEventListener('click', () => {
+        const [group, algo] = b.dataset.openLab.split(':');
+        goLab(group, algo, { predict: b.dataset.predict === '1' });
+      });
+    });
+  },
+};
+function updateTitle() {
+  const page = document.body.dataset.page || 'home';
+  const key = 'title' + page[0].toUpperCase() + page.slice(1);
+  if (t()[key]) document.title = t()[key];
+}
+function refreshPages() {
+  for (const page of shownPages) if (pageRenderers[page]) pageRenderers[page](ctx);
+}
+const router = createRouter({
+  onShow(page) {
+    shownPages.add(page);
+    if (page === 'lab') markVisited(`${state.group}:${state.algo}`);
+    else if (pageRenderers[page]) pageRenderers[page](ctx);
+    updateTitle();
+  },
+});
+function goLab(group, algo, { predict = false } = {}) {
+  if (parseHash(location.hash) !== 'lab') location.hash = 'lab';
+  router.show('lab', { scroll: false });
+  select(group, algo);
+  if (predict) {
+    state.quiz = true; $('#quizToggle').checked = true;
+    state.quizAskedFor = -1;
+    toast(state.lang === 'tl' ? 'Predict mode: i-play at hulaan ang bawat swap.' : 'Predict mode on — press play and call each swap.');
+  }
+  window.scrollTo({ top: 0, behavior: 'auto' });
+}
+
 /* ---------- init ---------- */
+// Splash: ~900ms bars-swap on first load only; pointer-events:none + CSS
+// auto-hide mean it can never trap the page, even if this script dies.
+(function splash() {
+  const el = $('#splash');
+  let seen = false;
+  try { seen = sessionStorage.getItem('bigohno_splash') === '1'; sessionStorage.setItem('bigohno_splash', '1'); } catch (e) {}
+  if (!el || reduced || seen) { if (el) el.remove(); return; }
+  setTimeout(() => { el.classList.add('done'); setTimeout(() => el.remove(), 400); }, 900);
+})();
+// Populate race / graph selects.
+for (const sel of ['#raceA', '#raceB']) {
+  $(sel).innerHTML = Object.entries(SORT_META).map(([id, m]) => `<option value="${id}">${m.name}</option>`).join('');
+}
+$('#raceA').value = state.race.a; $('#raceB').value = state.race.b;
+syncGraphSelects();
+setRacePlayIcon();
 state.values = randomValues(Number($('#size').value));
 // Deep links: ?algo=quick|binary|stack... &step=N &theme=dark &lang=tl
 const params = new URLSearchParams(location.search);
-for (const [group, ids] of Object.entries(GROUPS)) {
-  if (ids.includes(params.get('algo'))) { state.group = group; state.algo = params.get('algo'); }
+// ?algo=heap is ambiguous (Heap Sort vs Binary Heap): ?group= disambiguates.
+if (GROUPS[params.get('group')]?.includes(params.get('algo'))) {
+  state.group = params.get('group'); state.algo = params.get('algo');
+} else {
+  for (const [group, ids] of Object.entries(GROUPS)) {
+    if (ids.includes(params.get('algo'))) { state.group = group; state.algo = params.get('algo'); }
+  }
 }
 if (params.get('theme')) state.theme = params.get('theme');
 if (params.get('lang')) state.lang = params.get('lang');
-rebuildSteps(true);
+if (GRAPH.nodes.some(n => n.id === params.get('start'))) state.graphStart = params.get('start');
+if (GRAPH.nodes.some(n => n.id === params.get('dest'))) state.graphDest = params.get('dest');
+syncGraphSelects();
+if (state.group === 'race') buildRace(true);
+else rebuildSteps(true);
 if (params.get('step')) state.step = Math.min(Number(params.get('step')) || 0, state.steps.length - 1);
 applyTheme();
 setPlayIcon();
 applyLang();
-if (params.get('step') && state.group !== 'structures') renderStep();
+if (params.get('step') && state.group !== 'structures' && state.group !== 'race') renderStep();
+const algoParam = [...Object.values(GROUPS)].flat().includes(params.get('algo'));
+const initialPage = (algoParam || params.get('step')) ? 'lab' : (parseHash(location.hash) || 'home');
+if (initialPage === 'lab' && parseHash(location.hash) !== 'lab') {
+  history.replaceState(null, '', location.pathname + location.search + '#lab');
+}
+router.show(initialPage, { scroll: false });

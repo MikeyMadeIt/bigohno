@@ -1,0 +1,14 @@
+{
+  "dependencies": {
+    "@vercel/og": "^0.6.8"
+  },
+  "description": "See algorithms move. Big oh no, it's O(n\u00b2). Static site; the only dependency powers the /api/og and /api/icon edge functions.",
+  "license": "MIT",
+  "name": "bigohno",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  }
+}

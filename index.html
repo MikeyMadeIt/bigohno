@@ -4,19 +4,33 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>bigohno — See algorithms move</title>
-<meta name="description" content="bigohno is a visual laboratory for computer science. Watch sorting, searching, stacks, queues, and linked lists actually move — step by step, in English or Tagalog.">
+<meta name="description" content="bigohno is a visual laboratory for computer science. Watch sorting races, searching, arrays, hash tables, heaps, binary search trees, BFS/DFS, Dijkstra and A* actually move — step by step, in English or Tagalog. Build your own graph too.">
 <meta property="og:title" content="bigohno — See algorithms move">
-<meta property="og:description" content="A visual laboratory for CS: sorting, searching, stacks, queues, linked lists. Play, step, scrub, predict.">
+<meta property="og:description" content="A visual laboratory for CS: sorting races, searching, data structures, BSTs, BFS, DFS, Dijkstra and A*. Play, step, scrub, predict, build your own graph.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://bigohno.vercel.app/">
+<meta property="og:image" content="https://bigohno.vercel.app/api/og?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="bigohno — See algorithms move">
+<meta name="twitter:description" content="A visual laboratory for CS: sorting races, searching, data structures, BSTs, BFS, DFS, Dijkstra and A*. Play, step, scrub, predict, build your own graph.">
+<meta name="twitter:image" content="https://bigohno.vercel.app/api/og?v=1">
+<meta name="theme-color" content="#0b1626">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/api/icon?size=192" sizes="192x192" type="image/png">
+<link rel="icon" href="/api/icon?size=512" sizes="512x512" type="image/png">
+<link rel="apple-touch-icon" href="/api/icon?size=180">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/base/base.css?v=3">
-<link rel="stylesheet" href="assets/css/layout/layout.css?v=3">
-<link rel="stylesheet" href="assets/css/components/components.css?v=3">
-<link rel="stylesheet" href="assets/css/pages/lab.css?v=3">
+<link rel="stylesheet" href="assets/css/base/base.css?v=6">
+<link rel="stylesheet" href="assets/css/layout/layout.css?v=6">
+<link rel="stylesheet" href="assets/css/components/components.css?v=6">
+<link rel="stylesheet" href="assets/css/pages/lab.css?v=6">
+<link rel="stylesheet" href="assets/css/pages/pages.css?v=6">
 <script>
   // Theme/lang before paint (no flash)
   try {
@@ -28,16 +42,23 @@
 </script>
 </head>
 <body>
+<div class="splash" id="splash" aria-hidden="true">
+  <div class="splash-bars"><i></i><i></i><i></i><i></i><i></i></div>
+  <p class="splash-name">big<em>ohno</em></p>
+</div>
 <header class="topbar">
   <div class="container-xl topbar-in">
-    <a class="brand" href="#" id="brandHome" aria-label="bigohno home">
+    <a class="brand" href="#home" id="brandHome" aria-label="bigohno home">
       <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
       <span class="brand-name">big<em>ohno</em></span>
     </a>
-    <nav class="top-links d-none d-lg-flex" aria-label="Sections">
-      <button type="button" data-goto="sorting" data-i18n="navSorting">Sorting</button>
-      <button type="button" data-goto="searching" data-i18n="navSearching">Searching</button>
-      <button type="button" data-goto="structures" data-i18n="navStructures">Structures</button>
+    <nav class="page-links d-none d-lg-flex" aria-label="Pages">
+      <button type="button" data-route="home" data-i18n="navHome">Home</button>
+      <button type="button" data-route="lab" data-i18n="navLab">Lab</button>
+      <button type="button" data-route="playground" data-i18n="navPlayground">Playground</button>
+      <button type="button" data-route="challenges" data-i18n="navChallenges">Challenges</button>
+      <button type="button" data-route="learn" data-i18n="navLearn">Learn</button>
+      <button type="button" data-route="progress" data-i18n="navProgress">Progress</button>
     </nav>
     <div class="top-actions">
       <div class="lang-toggle" role="group" aria-label="Language / Wika">
@@ -47,20 +68,50 @@
       <button type="button" class="icon-btn" id="themeBtn" aria-label="Toggle theme"><i data-lucide="moon"></i></button>
     </div>
   </div>
+  <nav class="mobile-nav" aria-label="Pages">
+    <button type="button" data-route="home" data-i18n="navHome">Home</button>
+    <button type="button" data-route="lab" data-i18n="navLab">Lab</button>
+    <button type="button" data-route="playground" data-i18n="navPlayground">Playground</button>
+    <button type="button" data-route="challenges" data-i18n="navChallenges">Challenges</button>
+    <button type="button" data-route="learn" data-i18n="navLearn">Learn</button>
+    <button type="button" data-route="progress" data-i18n="navProgress">Progress</button>
+  </nav>
 </header>
 
 <main class="container-xl">
+  <section data-page="home" id="page-home">
   <section class="hero">
     <p class="kicker" data-i18n="kicker">A visual laboratory for computer science</p>
     <h1 data-i18n-html="heroTitle">See algorithms <span class="accent">move.</span></h1>
     <p class="hero-sub" data-i18n="heroSub">Don't just read that Bubble Sort compares neighbours — watch the comparisons, swaps, and searches happen. Play it, step it, scrub it, predict it.</p>
   </section>
+    <h2 class="section-title" data-i18n="featuredTitle">Start here</h2>
+    <p class="section-sub" data-i18n="featuredSub">Four ways in — pick one and watch it move.</p>
+    <div class="featured-grid" id="featuredGrid"></div>
+    <h2 class="section-title" data-i18n="categoriesTitle">Browse by category</h2>
+    <p class="section-sub"></p>
+    <div class="category-grid" id="categoryGrid"></div>
+    <div class="stats-row home-stats" id="homeStats"></div>
+  <section class="how">
+    <h2 data-i18n="howTitle">How to use the lab</h2>
+    <div class="how-grid">
+      <article><span class="how-num mono">01</span><h3 data-i18n="how1t">Pick an algorithm</h3><p data-i18n="how1">Sorting, searching, or a data structure. Each one is a real implementation, not an animation trick.</p></article>
+      <article><span class="how-num mono">02</span><h3 data-i18n="how2t">Move it yourself</h3><p data-i18n="how2">Play, pause, step forward and back, scrub the timeline, change speed and size, or type your own values.</p></article>
+      <article><span class="how-num mono">03</span><h3 data-i18n="how3t">Predict, then check</h3><p data-i18n="how3">Turn on Predict mode and guess the next swap before it happens. The code panel highlights the exact line running.</p></article>
+    </div>
+  </section>
+  </section>
 
+  <section data-page="lab" id="page-lab" class="page" hidden>
   <div class="lab-grid">
     <aside class="picker" aria-label="Algorithms">
       <div class="picker-group">
         <h2 data-i18n="navSorting">Sorting</h2>
         <div class="picker-list" data-group="sorting"></div>
+      </div>
+      <div class="picker-group">
+        <h2 data-i18n="navRace">Race</h2>
+        <div class="picker-list" data-group="race"></div>
       </div>
       <div class="picker-group">
         <h2 data-i18n="navSearching">Searching</h2>
@@ -69,6 +120,10 @@
       <div class="picker-group">
         <h2 data-i18n="navStructures">Structures</h2>
         <div class="picker-list" data-group="structures"></div>
+      </div>
+      <div class="picker-group">
+        <h2 data-i18n="navGraphs">Graphs</h2>
+        <div class="picker-list" data-group="graphs"></div>
       </div>
     </aside>
 
@@ -86,7 +141,10 @@
         <div class="bars" id="bars" hidden></div>
         <div class="cells" id="cells" hidden></div>
         <div class="structure" id="structure" hidden></div>
+        <div class="race" id="raceStage" hidden></div>
+        <div class="graph" id="graphStage" hidden></div>
       </div>
+      <p class="race-banner" id="raceBanner" role="status" hidden></p>
 
       <p class="explain" id="explain" role="status"></p>
 
@@ -100,7 +158,7 @@
           <span class="step-count mono" id="stepCount">0 / 0</span>
         </div>
         <input type="range" id="scrub" class="scrub" min="0" max="0" value="0" step="1" aria-label="Scrub timeline">
-        <div class="controls-row">
+        <div class="controls-row" id="mainCtlRow">
           <label class="ctl"><span data-i18n="speed">Speed</span>
             <input type="range" id="speed" min="1" max="10" value="5" step="1" aria-label="Speed">
           </label>
@@ -114,7 +172,7 @@
             <span class="mono quiz-score" id="quizScore"></span>
           </label>
         </div>
-        <div class="controls-row">
+        <div class="controls-row" id="customRow">
           <label class="ctl grow"><span data-i18n="custom">Custom values</span>
             <input type="text" id="customInput" inputmode="numeric" placeholder="e.g. 42, 7, 19, 73, 5" aria-label="Custom values, comma separated">
           </label>
@@ -122,6 +180,26 @@
           <label class="ctl" id="targetCtl" hidden><span data-i18n="target">Target</span>
             <input type="number" id="targetInput" value="42" aria-label="Search target">
           </label>
+        </div>
+        <div class="controls-row" id="graphRow" hidden>
+          <label class="ctl"><span data-i18n="startNode">Start node</span>
+            <select id="graphStart" aria-label="Start node"></select>
+          </label>
+          <label class="ctl" id="graphDestCtl" hidden><span data-i18n="destNode">Destination</span>
+            <select id="graphDest" aria-label="Destination node"></select>
+          </label>
+        </div>
+        <div id="builderRow" hidden>
+          <div class="controls-row builder-ctl">
+            <button type="button" class="chip-btn" id="builderAdd"><i data-lucide="circle-plus"></i><span data-i18n="builderAdd">Add node</span></button>
+            <button type="button" class="chip-btn" id="builderConnect" aria-pressed="false"><i data-lucide="spline"></i><span data-i18n="builderConnect">Connect</span></button>
+            <label class="ctl"><span data-i18n="edgeWeight">Edge weight</span>
+              <input type="number" id="edgeWeight" value="3" min="1" max="99" aria-label="Edge weight">
+            </label>
+            <button type="button" class="chip-btn" id="builderDelete" aria-pressed="false"><i data-lucide="eraser"></i><span data-i18n="builderDelete">Delete</span></button>
+            <button type="button" class="chip-btn" id="builderReset"><i data-lucide="rotate-ccw"></i><span data-i18n="builderReset">Reset graph</span></button>
+          </div>
+          <p class="builder-hint" id="builderHint"></p>
         </div>
         <div class="quiz-box" id="quizBox" hidden>
           <p id="quizQ"></p>
@@ -135,10 +213,41 @@
       <!-- Structure controls -->
       <div id="structureControls" hidden>
         <div class="controls-row" id="structureOps"></div>
-        <label class="ctl grow"><span data-i18n="value">Value</span>
-          <input type="number" id="structValue" value="42" aria-label="Value">
-        </label>
+        <div class="controls-row">
+          <label class="ctl grow"><span id="structValueLabel" data-i18n="value">Value</span>
+            <input type="number" id="structValue" value="42" aria-label="Value">
+          </label>
+          <label class="ctl" id="structIndexCtl" hidden><span data-i18n="index">Index</span>
+            <input type="number" id="structIndex" value="1" min="0" aria-label="Index">
+          </label>
+        </div>
         <div class="ops-log mono" id="opsLog" aria-label="Operations log"></div>
+      </div>
+
+      <!-- Race controls -->
+      <div id="raceControls" hidden>
+        <div class="controls-row race-selects">
+          <label class="ctl grow"><span data-i18n="algoA">Algorithm A</span>
+            <select id="raceA" aria-label="Algorithm A"></select>
+          </label>
+          <label class="ctl grow"><span data-i18n="algoB">Algorithm B</span>
+            <select id="raceB" aria-label="Algorithm B"></select>
+          </label>
+        </div>
+        <div class="transport">
+          <button type="button" class="t-btn" id="raceResetBtn" aria-label="Reset race"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+          <button type="button" class="t-btn play" id="racePlayBtn" aria-label="Play or pause race"></button>
+          <button type="button" class="chip-btn" id="raceShuffleBtn"><i data-lucide="shuffle"></i><span data-i18n="shuffle">Shuffle</span></button>
+          <span class="step-count mono" id="raceStepCount">0 / 0</span>
+        </div>
+        <div class="controls-row">
+          <label class="ctl"><span data-i18n="speed">Speed</span>
+            <input type="range" id="raceSpeed" min="1" max="10" value="5" step="1" aria-label="Race speed">
+          </label>
+          <label class="ctl"><span data-i18n="size">Size</span>
+            <input type="range" id="raceSize" min="5" max="24" value="14" step="1" aria-label="Race array size">
+          </label>
+        </div>
       </div>
 
       <div class="stats-row" id="statsRow">
@@ -161,13 +270,103 @@
     </section>
   </div>
 
-  <section class="how">
-    <h2 data-i18n="howTitle">How to use the lab</h2>
-    <div class="how-grid">
-      <article><span class="how-num mono">01</span><h3 data-i18n="how1t">Pick an algorithm</h3><p data-i18n="how1">Sorting, searching, or a data structure. Each one is a real implementation, not an animation trick.</p></article>
-      <article><span class="how-num mono">02</span><h3 data-i18n="how2t">Move it yourself</h3><p data-i18n="how2">Play, pause, step forward and back, scrub the timeline, change speed and size, or type your own values.</p></article>
-      <article><span class="how-num mono">03</span><h3 data-i18n="how3t">Predict, then check</h3><p data-i18n="how3">Turn on Predict mode and guess the next swap before it happens. The code panel highlights the exact line running.</p></article>
+  </section>
+
+  <section data-page="playground" id="page-playground" class="page" hidden>
+    <div class="page-head">
+      <h2 data-i18n="pgTitle">Playground</h2>
+      <p class="page-sub" data-i18n="pgSub">Write your own sort or search in JavaScript and run it against real test cases — safely, in a sandbox worker.</p>
     </div>
+    <div class="pg-grid">
+      <div>
+        <div class="controls-row">
+          <label class="ctl"><span data-i18n="pgMode">Mode</span>
+            <select id="pgMode" aria-label="Playground mode">
+              <option value="sort" data-i18n="pgSortMode">sort(a)</option>
+              <option value="search" data-i18n="pgSearchMode">search(a, target)</option>
+            </select>
+          </label>
+          <button type="button" class="chip-btn primary" id="pgRun" data-i18n="pgRun">Run tests</button>
+          <button type="button" class="chip-btn" id="pgReset" data-i18n="pgResetCode">Reset template</button>
+        </div>
+        <p class="pg-message" id="pgEditorNote" hidden></p>
+        <textarea class="pg-editor mono" id="pgCode" spellcheck="false" aria-label="Your JavaScript code"></textarea>
+        <div id="pgResults" aria-live="polite"></div>
+      </div>
+      <div class="challenge-card">
+        <h3 data-i18n="pgTesterTitle">Custom-input tester</h3>
+        <p data-i18n="pgTesterSub">Type your own values and run a built-in algorithm on them instantly.</p>
+        <label class="ctl grow"><span data-i18n="pgValues">Values</span>
+          <input type="text" id="pgValues" inputmode="numeric" value="42, 7, 19, 73, 5" aria-label="Values, comma separated">
+        </label>
+        <label class="ctl grow"><span data-i18n="pgAlgo">Algorithm</span>
+          <select id="pgAlgo" aria-label="Built-in algorithm"></select>
+        </label>
+        <label class="ctl" id="pgTargetCtl" hidden><span data-i18n="target">Target</span>
+          <input type="number" id="pgTarget" value="19" aria-label="Search target">
+        </label>
+        <div class="card-actions">
+          <button type="button" class="chip-btn primary" id="pgTesterRun" data-i18n="pgRunBuiltin">Run algorithm</button>
+        </div>
+        <div id="pgTesterOut" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <section data-page="challenges" id="page-challenges" class="page" hidden>
+    <div class="page-head">
+      <h2 data-i18n="chTitle">Challenges</h2>
+      <p class="page-sub" data-i18n="chSub">Quiz, arrange, predict — scores save to your Progress page.</p>
+    </div>
+    <div class="challenge-grid">
+      <div class="challenge-card">
+        <h3 data-i18n="quizTitle">Complexity quiz</h3>
+        <p data-i18n="quizSub">10 questions on Big-O, structures, and graphs.</p>
+        <div id="quizCard"></div>
+      </div>
+      <div>
+        <div class="challenge-card">
+          <h3 data-i18n="arrangeTitle">Arrange puzzle</h3>
+          <p data-i18n="arrangeSub">Tap two tiles to swap them. Put them in the right order, then check.</p>
+          <div id="arrangeCard"></div>
+        </div>
+        <div class="challenge-card" style="margin-top:1rem">
+          <span class="feature-icon"><i data-lucide="eye"></i></span>
+          <h3 data-i18n="predictCardT">Predict in the lab</h3>
+          <p data-i18n="predictCard">Open Bubble Sort with Predict mode on and call each swap before it happens.</p>
+          <div class="card-actions">
+            <button type="button" class="chip-btn primary" data-open-lab="sorting:bubble" data-predict="1" data-i18n="tryIt">Try it</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section data-page="learn" id="page-learn" class="page" hidden>
+    <div class="page-head">
+      <h2 data-i18n="learnTitle">Learn</h2>
+      <p class="page-sub" data-i18n="learnSub">Every algorithm in the lab: what it is, how it works, what it costs, and when to use it.</p>
+    </div>
+    <div class="filter-row" id="learnFilters" role="group" aria-label="Filter by category"></div>
+    <div class="learn-grid" id="learnGrid"></div>
+  </section>
+
+  <section data-page="progress" id="page-progress" class="page" hidden>
+    <div class="page-head">
+      <h2 data-i18n="progTitle">Progress</h2>
+      <p class="page-sub" data-i18n="progSub">Saved only on this device (localStorage). No account, no tracking.</p>
+    </div>
+    <div class="stats-row progress-summary" id="progressSummary"></div>
+    <div class="algo-chips" id="progressAlgos"></div>
+    <div class="progress-block">
+      <h3 data-i18n="challengesLabel">Challenge best scores</h3>
+      <div id="progressScores"></div>
+    </div>
+    <div class="progress-block">
+      <h3 data-i18n="achievementsLabel">Achievements</h3>
+      <div class="achievements-grid" id="achievementsGrid"></div>
+    </div>
+    <div class="progress-block" id="progressReset"></div>
   </section>
 </main>
 
@@ -178,10 +377,13 @@
       <p class="footer-tag" data-i18n="footerTag">See algorithms move — big oh no, it's O(n²). A visual laboratory for computer science — free, no account.</p>
     </div>
     <nav class="footer-links" aria-label="Footer">
-      <button type="button" data-goto="sorting" data-i18n="navSorting">Sorting</button>
-      <button type="button" data-goto="searching" data-i18n="navSearching">Searching</button>
-      <button type="button" data-goto="structures" data-i18n="navStructures">Structures</button>
-      <a href="https://github.com/MikeyMadeIt" target="_blank" rel="noopener">GitHub</a>
+      <button type="button" data-route="home" data-i18n="navHome">Home</button>
+      <button type="button" data-route="lab" data-i18n="navLab">Lab</button>
+      <button type="button" data-route="playground" data-i18n="navPlayground">Playground</button>
+      <button type="button" data-route="challenges" data-i18n="navChallenges">Challenges</button>
+      <button type="button" data-route="learn" data-i18n="navLearn">Learn</button>
+      <button type="button" data-route="progress" data-i18n="navProgress">Progress</button>
+      <a href="https://github.com/MikeyMadeIt/bigohno" target="_blank" rel="noopener">GitHub</a>
     </nav>
     <p class="footer-built">Built by <a href="https://github.com/MikeyMadeIt" target="_blank" rel="noopener"><strong>MikeyMadeIt</strong></a> · <span data-i18n="footerNote">Progress and preferences stay on your device.</span></p>
   </div>
@@ -190,6 +392,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
-<script type="module" src="assets/js/pages/lab.js?v=3"></script>
+<script type="module" src="assets/js/pages/lab.js?v=6"></script>
 </body>
 </html>

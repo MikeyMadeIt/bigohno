@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Contributing guide
+    url: https://github.com/MikeyMadeIt/bigohno/blob/main/CONTRIBUTING.md
+    about: How the lab works, ground rules (no build step, EN + TL always), and how to test a change.
+  - name: Code of Conduct
+    url: https://github.com/MikeyMadeIt/bigohno/blob/main/CODE_OF_CONDUCT.md
+    about: Be kind — everyone here was confused by recursion once.

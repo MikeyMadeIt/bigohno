@@ -23,6 +23,10 @@ export const SORT_META = {
     desc: { en: 'Pick a pivot, move smaller values left and bigger values right, then repeat on each side.', tl: 'Pumili ng pivot, ilipat ang mas maliliit sa kaliwa at mas malalaki sa kanan, tapos ulitin sa bawat panig.' },
     code: { py: ['def quick_sort(a, lo=0, hi=None):', '    if hi is None: hi = len(a) - 1', '    if lo >= hi: return a', '    p = partition(a, lo, hi)', '    quick_sort(a, lo, p - 1)', '    quick_sort(a, p + 1, hi)', '    return a', '', 'def partition(a, lo, hi):', '    pivot = a[hi]', '    i = lo', '    for j in range(lo, hi):', '        if a[j] < pivot:', '            a[i], a[j] = a[j], a[i]; i += 1', '    a[i], a[hi] = a[hi], a[i]', '    return i'],
             js: ['function quickSort(a, lo = 0, hi = a.length - 1) {', '  if (lo >= hi) return a;', '  const p = partition(a, lo, hi);', '  quickSort(a, lo, p - 1);', '  quickSort(a, p + 1, hi);', '  return a;', '}', '', 'function partition(a, lo, hi) {', '  const pivot = a[hi];', '  let i = lo;', '  for (let j = lo; j < hi; j++)', '    if (a[j] < pivot)', '      [a[i], a[j]] = [a[j], a[i]], i++;', '  [a[i], a[hi]] = [a[hi], a[i]];', '  return i;', '}'] } },
+  heap: { name: 'Heap Sort', best: 'O(n log n)', avg: 'O(n log n)', worst: 'O(n log n)', space: 'O(1)',
+    desc: { en: 'Build a max-heap (every parent bigger than its children), then repeatedly move the root — the maximum — to the end and re-heapify what is left.', tl: 'Bumuo ng max-heap (bawat magulang ay mas malaki sa mga anak), tapos paulit-ulit na ilipat ang root — ang pinakamalaki — sa dulo at ayusin ulit ang heap.' },
+    code: { py: ['def heap_sort(a):', '    n = len(a)', '    for i in range(n // 2 - 1, -1, -1):', '        sift_down(a, n, i)   # build max-heap', '    for end in range(n - 1, 0, -1):', '        a[0], a[end] = a[end], a[0]', '        sift_down(a, end, 0)', '    return a', '', 'def sift_down(a, n, i):', '    while True:', '        child = 2 * i + 1', '        if child + 1 < n and a[child + 1] > a[child]:', '            child += 1', '        if child >= n or a[child] <= a[i]: break', '        a[i], a[child] = a[child], a[i]', '        i = child'],
+            js: ['function heapSort(a) {', '  const n = a.length;', '  for (let i = (n >> 1) - 1; i >= 0; i--)', '    siftDown(a, n, i);   // build max-heap', '  for (let end = n - 1; end > 0; end--) {', '    [a[0], a[end]] = [a[end], a[0]];', '    siftDown(a, end, 0);', '  }', '  return a;', '}', 'function siftDown(a, n, i) {', '  for (;;) {', '    let child = 2 * i + 1;', '    if (child + 1 < n && a[child + 1] > a[child])', '      child++;', '    if (child >= n || a[child] <= a[i]) break;', '    [a[i], a[child]] = [a[child], a[i]];', '    i = child;', '  }', '}'] } },
 };
 
 const start = (a, name) => snap(a, { msg: { en: `Start: ${name} on [${a.join(', ')}]. Press play or step.`, tl: `Simula: ${name} sa [${a.join(', ')}]. Pindutin ang play o step.` } });
@@ -127,4 +131,36 @@ function quick(input) {
   steps.push(done(a, cmp, swp)); return steps;
 }
 
-export const SORTERS = { bubble, selection, insertion, merge, quick };
+function heap(input) {
+  const a = [...input], steps = [start(a, 'Heap Sort')]; let cmp = 0, swp = 0; const sorted = [];
+  // Compare-then-maybe-swap pairs keep Predict mode honest: a swap step
+  // always immediately follows its compare step with the same hi pair.
+  function siftDown(n, i) {
+    for (;;) {
+      let child = 2 * i + 1;
+      if (child >= n) return;
+      if (child + 1 < n) {
+        cmp++;
+        steps.push(snap(a, { hi: [child, child + 1], sorted: [...sorted], kind: 'compare', cmp, swp, line: { py: 12, js: 13 }, msg: { en: `Children of ${a[i]}: ${a[child]} and ${a[child + 1]} — the bigger one challenges the parent.`, tl: `Mga anak ni ${a[i]}: ${a[child]} at ${a[child + 1]} — ang mas malaki ang hahamon sa magulang.` } }));
+        if (a[child + 1] > a[child]) child++;
+      }
+      cmp++;
+      steps.push(snap(a, { hi: [i, child], sorted: [...sorted], kind: 'compare', cmp, swp, line: { py: 14, js: 15 }, msg: { en: `Is child ${a[child]} bigger than parent ${a[i]}?`, tl: `Mas malaki ba ang anak na ${a[child]} kaysa magulang na ${a[i]}?` } }));
+      if (a[child] <= a[i]) return;
+      [a[i], a[child]] = [a[child], a[i]]; swp++;
+      steps.push(snap(a, { hi: [i, child], sorted: [...sorted], kind: 'swap', cmp, swp, line: { py: 15, js: 16 }, msg: { en: `Yes — swap them so the parent is the biggest of the three.`, tl: `Oo — pagpalitin sila para ang magulang ang pinakamalaki sa tatlo.` } }));
+      i = child;
+    }
+  }
+  steps.push(snap(a, { cmp, swp, line: { py: 2, js: 2 }, msg: { en: 'Phase 1: build a max-heap. Sift every parent down until each parent beats its children — then the root is the maximum.', tl: 'Phase 1: bumuo ng max-heap. I-sift down ang bawat magulang hanggang talunin niya ang mga anak — ang root ang magiging pinakamalaki.' } }));
+  for (let i = (a.length >> 1) - 1; i >= 0; i--) siftDown(a.length, i);
+  steps.push(snap(a, { hi: [0], cmp, swp, line: { py: 3, js: 3 }, msg: { en: `Heap built: root ${a[0]} is the maximum. Phase 2: move it to the end, re-heapify, repeat.`, tl: `Buo na ang heap: ang root na ${a[0]} ang pinakamalaki. Phase 2: ilipat siya sa dulo, ayusin ang heap, ulitin.` } }));
+  for (let end = a.length - 1; end > 0; end--) {
+    [a[0], a[end]] = [a[end], a[0]]; swp++; sorted.push(end);
+    steps.push(snap(a, { hi: [0, end], sorted: [...sorted], kind: 'swap', cmp, swp, line: { py: 5, js: 5 }, msg: { en: `Maximum ${a[end]} moves to position ${end} — final spot. Now sift the new root down.`, tl: `Ang pinakamalaking ${a[end]} ay lilipat sa pwesto ${end} — final na. I-sift down ang bagong root.` } }));
+    siftDown(end, 0);
+  }
+  steps.push(done(a, cmp, swp)); return steps;
+}
+
+export const SORTERS = { bubble, selection, insertion, merge, quick, heap };
