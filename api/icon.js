@@ -9,19 +9,19 @@ export const config = { runtime: "edge" };
    cannot be used as a general image resizer.
 
    Design: the bars mark from assets/img/icon.svg on the
-   ink-navy blueprint — teal, lime, yellow, light. */
+   deep petrol — ascending bars into the amber spike. */
 
 const ALLOWED = [180, 192, 512];
-const BG = "#101014";
-const GRID = "rgba(45,212,191,0.08)";
+const BG = "#0b3d34";
+const GRID = "rgba(94,196,174,0.07)";
 
 /* Bars in a 64 unit square (matches icon.svg exactly):
    x, y, width, height, color. */
 const BARS = [
-  [12, 38, 7, 14, "#14705e"],
-  [23, 24, 7, 28, "#2a9d84"],
-  [34, 32, 7, 20, "#f5b921"],
-  [45, 14, 7, 38, "#f5f5f7"],
+  [11, 38, 7, 14, "#1f8a70"],
+  [23, 30, 7, 22, "#2a9d84"],
+  [35, 22, 7, 30, "#5ec4ae"],
+  [47, 14, 7, 38, "#f5b921"],
 ];
 
 function h(type, style, children) {
@@ -63,7 +63,7 @@ export default async function handler(req) {
   children.push(
     h("div", {
       display: "flex", position: "absolute",
-      left: X(9), top: X(52) + S(1.2), width: S(46),
+      left: X(9), top: X(54.5), width: S(46),
       height: Math.max(2, S(1.4)), borderRadius: S(1.4),
       backgroundColor: "rgba(234,242,251,0.35)",
     })
@@ -74,7 +74,7 @@ export default async function handler(req) {
       h("div", {
         display: "flex", position: "absolute",
         left: X(x), top: X(y), width: S(w), height: S(hgt),
-        borderRadius: S(2),
+        borderRadius: S(3),
         backgroundColor: color,
       })
     );

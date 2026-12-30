@@ -886,3 +886,50 @@ body>.CodeMirror-hints .CodeMirror-hint-active{background:var(--accent);color:#f
   .bottom-nav button:active{transform:scale(.97)}
 }
 @media(prefers-reduced-motion:reduce){.bottom-nav button{transition:none}}
+
+/* ===== Nav2: rounded-box bottom bar, hidden during loading, home end space ===== */
+/* Loading gate covers EVERYTHING: shell, bottom bar, toast, mini-transport.
+   (Bottom nav lives outside .shell and its z-index sat above the splash.)
+   CSS failsafe reveals at 1.9s even if JS dies, same as the shell. */
+.bottom-nav{transition:opacity .35s ease,visibility .35s}
+html.splash-gate .bottom-nav,html.splash-gate .toast,html.splash-gate .mini-transport{
+  opacity:0;visibility:hidden;pointer-events:none;
+  animation:shell-in .45s ease 1.9s forwards}
+@media (prefers-reduced-motion: reduce){
+  html.splash-gate .bottom-nav,html.splash-gate .toast,html.splash-gate .mini-transport{
+    opacity:1;visibility:visible;pointer-events:auto;animation:none}
+  .bottom-nav{transition:none}
+}
+@media(max-width:991.98px){
+  /* Sakto lang: body pad clears the floating bar (~84px from viewport
+     bottom) with a small gap — same end-of-page space as other pages.
+     Footer no longer adds its own huge pad on top of the body pad. */
+  body{padding-bottom:calc(94px + env(safe-area-inset-bottom))}
+  .footer{padding-bottom:.6rem}
+  /* Rounded box (not full circular pill), flat, minimal shadow.
+     Icon + label centered vertically and horizontally in each item. */
+  .bottom-nav{
+    border-radius:20px;padding:.35rem;gap:.25rem;
+    box-shadow:0 2px 10px color-mix(in srgb,var(--ink) 6%,transparent);
+  }
+  .bottom-nav button{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;min-height:60px;padding:.45rem .05rem;gap:3px;border-radius:14px;
+  }
+  .bottom-nav button svg{display:block;margin-inline:auto}
+  .bottom-nav button span{display:block;text-align:center;line-height:1.1}
+  .mini-transport{bottom:calc(102px + env(safe-area-inset-bottom))}
+  .toast{bottom:calc(102px + env(safe-area-inset-bottom))}
+}
+
+/* Brand: mark + title pantay — same 20px box, both centered.
+   Mark = ascending staircase bars, petrol shades into the amber spike. */
+.brand{display:inline-flex;align-items:center;gap:.5rem;line-height:1}
+.brand-mark{display:inline-flex;align-items:flex-end;gap:3px;height:20px;flex:0 0 auto}
+.brand-mark i{display:block;width:5px;border-radius:2.5px 2.5px 1px 1px}
+.brand-mark i:nth-child(1){height:7px;background:color-mix(in srgb,var(--accent) 45%,var(--bg))}
+.brand-mark i:nth-child(2){height:11px;background:color-mix(in srgb,var(--accent) 68%,var(--bg))}
+.brand-mark i:nth-child(3){height:15px;background:var(--accent)}
+.brand-mark i:nth-child(4){height:20px;background:var(--bar-hi)}
+.brand-name{display:inline-flex;align-items:center;height:20px;line-height:1}
+.footer .brand-name{height:auto}
