@@ -1,7 +1,7 @@
 // Hash router: #home #lab #playground #challenges #learn #progress.
 // Sections are shown/hidden; ?algo= deep links are handled by lab.js and
 // always land in the lab (they win over the hash on first load).
-import { pageEnter } from '../core/motion.js?v=42';
+import { pageEnter } from '../core/motion.js?v=48';
 
 export const PAGES = ['home', 'lab', 'playground', 'challenges', 'learn', 'progress'];
 
@@ -16,7 +16,7 @@ export function createRouter({ onShow }) {
     if (!PAGES.includes(page)) page = 'home';
     current = page;
     document.body.dataset.page = page;
-    document.querySelectorAll('[data-page]').forEach((el) => {
+    document.querySelectorAll('section[data-page]').forEach((el) => {
       el.hidden = el.dataset.page !== page;
     });
     const footer = document.querySelector('#siteFooter');
@@ -27,7 +27,11 @@ export function createRouter({ onShow }) {
       if (active) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
     });
     if (scroll) window.scrollTo({ top: 0, behavior: 'auto' });
-    pageEnter(document.querySelector(`[data-page="${page}"]`), page);
+    // section[...] matters: <body data-page> matches [data-page] first,
+    // and animating body's transform makes it the containing block for
+    // the fixed splash (bars centered on the whole document = white
+    // flash mid-rise, then snap back). Never animate body/html.
+    pageEnter(document.querySelector(`section[data-page="${page}"]`), page);
     if (onShow) onShow(page);
   }
   function go(page) {

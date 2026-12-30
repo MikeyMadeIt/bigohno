@@ -4,7 +4,7 @@ import { bfsSteps } from '../algorithms/trees-graphs.js';
 import { buildQuizRun, makeComplexityPuzzle, makeGraphPuzzle } from './quiz-bank.js';
 export { buildQuizRun, makeComplexityPuzzle, makeGraphPuzzle, GENERATORS } from './quiz-bank.js';
 import { recordScore, loadProgress } from '../core/progress.js';
-import { countUpAll } from '../core/motion.js?v=42';
+import { countUpAll } from '../core/motion.js?v=48';
 
 export const QUIZ = [
   { q: { en: 'What is the average time complexity of Bubble Sort?', tl: 'Ano ang average time complexity ng Bubble Sort?' },

@@ -92,26 +92,6 @@ select:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
 @keyframes switch-in{from{opacity:0; transform:translateY(10px)}to{opacity:1; transform:none}}
 .stage-card.switch-in .stage,.stage-card.switch-in .explain{animation:switch-in .32s ease}
 
-/* Loading splash: bars swap, ~900ms, first load only (JS), CSS auto-hides as failsafe */
-.splash{
-  position:fixed; inset:0; z-index:200; display:grid; place-content:center; gap:.9rem;
-  justify-items:center; background:var(--bg); pointer-events:none;
-  animation:splash-out .35s ease .95s forwards;
-}
-.splash.done{opacity:0; visibility:hidden; transition:opacity .35s ease, visibility .35s}
-@keyframes splash-out{to{opacity:0; visibility:hidden}}
-.splash-bars{display:flex; align-items:flex-end; gap:6px; height:64px}
-.splash-bars i{display:block; width:14px; border-radius:5px 5px 2px 2px; background:var(--bar)}
-.splash-bars i:nth-child(1){height:34px; animation:splash-swap .45s ease-in-out 2 alternate}
-.splash-bars i:nth-child(2){height:56px; background:var(--bar-hi); animation:splash-swap .45s ease-in-out .08s 2 alternate-reverse}
-.splash-bars i:nth-child(3){height:24px; background:var(--lime); animation:splash-swap .45s ease-in-out .16s 2 alternate}
-.splash-bars i:nth-child(4){height:64px; background:var(--accent); animation:splash-swap .45s ease-in-out .24s 2 alternate-reverse}
-.splash-bars i:nth-child(5){height:44px; background:var(--bar-swap); animation:splash-swap .45s ease-in-out .32s 2 alternate}
-@keyframes splash-swap{from{transform:translateX(-7px)}to{transform:translateX(7px)}}
-.splash-name{margin:0; font-weight:var(--fw-extra); font-size:var(--fs-h2); letter-spacing:var(--ls-title)}
-.splash-name em{font-style:normal; color:var(--accent)}
-@media (prefers-reduced-motion: reduce){.splash{display:none}}
-
 /* Graph builder mode buttons */
 .chip-btn[aria-pressed="true"]{background:var(--ink); color:var(--bg); border-color:var(--ink)}
 .chip-btn[aria-pressed="true"]:hover{background:var(--ink)}

@@ -105,7 +105,12 @@ export function pageEnter(section, page) {
   const frames = page === 'lab'
     ? [{ opacity: 0 }, { opacity: 1 }]
     : [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'translateY(0)' }];
-  const anim = section.animate(frames, { duration: 300, easing: 'cubic-bezier(.22,1,.36,1)' });
+  // During the splash gate, wait for the reveal so the transition is seen.
+  const gateDelay = document.documentElement.classList.contains('splash-gate')
+    ? Math.max(0, (window.__bigohnoSplashRevealAt || 0) - performance.now()) : 0;
+  const anim = section.animate(frames, {
+    duration: 300, delay: gateDelay, fill: 'backwards', easing: 'cubic-bezier(.22,1,.36,1)',
+  });
   const clear = () => { section.style.removeProperty('transform'); section.style.removeProperty('opacity'); };
   if (anim.finished?.then) anim.finished.then(clear).catch(clear);
 }

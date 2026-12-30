@@ -10,7 +10,7 @@ import { arrayInsert, arrayDelete, arraySearch, ARRAY_LINES, HASH_SIZE, hashKey,
          hashInsert, hashSearch, hashDelete, HASH_LINES, heapInsert, heapExtractMax, heapPeek,
          applySwaps, HEAP_LINES } from '../algorithms/structures.js';
 import { markVisited, markCompleted, recordScore, loadProgress } from '../core/progress.js';
-import { createRouter, parseHash } from './router.js';
+import { createRouter, parseHash } from './router.js?v=48';
 import { renderHome } from './home.js';
 import { renderPlayground } from './playground.js';
 import { renderChallenges } from './challenges.js';
@@ -18,7 +18,7 @@ import { renderLearn } from './learn.js';
 import { renderProgress } from './progress-page.js';
 import { CODE_EXTRA } from '../algorithms/code-extra.js';
 import { highlightCode } from '../core/code-highlight.js';
-import { animateIn, preloadMotion } from '../core/motion.js?v=42';
+import { animateIn, preloadMotion } from '../core/motion.js?v=48';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];

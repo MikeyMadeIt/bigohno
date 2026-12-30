@@ -225,20 +225,6 @@ button{transition:background .16s ease,color .16s ease,border-color .16s ease,tr
 .cell,.node,.chip{transition:transform .2s ease,background .2s ease,border-color .2s ease,opacity .2s ease}
 .side-nav button.active,.bottom-nav button.active,.pick-btn[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
 .pick-btn[aria-pressed="true"] svg{color:#fff}
-/* loading splash polish */
-.splash{background-color:var(--bg);background-image:radial-gradient(color-mix(in srgb,var(--ink) 10%,transparent) 1px,transparent 1.3px);background-size:24px 24px;gap:.65rem;animation:splash-out .3s ease .8s forwards}
-.splash-bars{height:48px;gap:5px}
-.splash-bars i{width:11px;border-radius:4px 4px 2px 2px;background:var(--bar)}
-.splash-bars i:nth-child(1){height:26px}
-.splash-bars i:nth-child(2){height:42px;background:var(--bar-hi)}
-.splash-bars i:nth-child(3){height:19px;background:var(--lime)}
-.splash-bars i:nth-child(4){height:48px;background:var(--accent)}
-.splash-bars i:nth-child(5){height:34px;background:var(--bar-swap)}
-.splash-name{font-size:var(--fs-h2)}
-.splash-line{display:block;width:120px;height:2px;border-radius:2px;background:var(--surface-2);overflow:hidden}
-.splash-line i{display:block;height:100%;width:40%;border-radius:2px;background:var(--accent);animation:splashLine .75s ease-in-out infinite alternate}
-@keyframes splashLine{from{transform:translateX(-10px)}to{transform:translateX(82px)}}
-.splash-tag{margin:0;color:var(--muted);font-size:var(--fs-micro);letter-spacing:var(--ls-kicker)}
 @media (prefers-reduced-motion: reduce){
   section[data-page]:not([hidden]),.featured-grid>*,.category-grid>*,.learn-grid>*,.achievements-grid>*,.hero-stats>*{animation:none}
 }
@@ -297,61 +283,14 @@ body{animation:none !important}
 /* counters: gentle settle, no bounce/overshoot */
 @keyframes tick-pulse{0%{transform:scale(1.04);color:var(--accent-strong)}100%{transform:scale(1)}}
 .stat-num.tick,.race-counters.tick{animation:tick-pulse .22s ease-out}
-/* loading: staircase bars ascending one by one, page gated until done (~1.1s) */
-.splash{animation:splash-out .35s ease 1.08s forwards}
-.splash-bars{height:64px;gap:6px;align-items:flex-end}
-.splash-bars i{width:13px;border-radius:4px 4px 2px 2px;transform-origin:bottom;transform:scaleY(0);opacity:0;
-  animation:stair-in .34s cubic-bezier(.22,.9,.3,1) forwards}
-.splash-bars i:nth-child(n){animation:stair-in .34s cubic-bezier(.22,.9,.3,1) forwards}
-.splash-bars i:nth-child(1){height:16px;background:color-mix(in srgb,var(--accent) 35%,var(--bg));animation-delay:.02s}
-.splash-bars i:nth-child(2){height:24px;background:color-mix(in srgb,var(--accent) 48%,var(--bg));animation-delay:.11s}
-.splash-bars i:nth-child(3){height:32px;background:color-mix(in srgb,var(--accent) 60%,var(--bg));animation-delay:.2s}
-.splash-bars i:nth-child(4){height:40px;background:color-mix(in srgb,var(--accent) 72%,var(--bg));animation-delay:.29s}
-.splash-bars i:nth-child(5){height:48px;background:color-mix(in srgb,var(--accent) 84%,var(--bg));animation-delay:.38s}
-.splash-bars i:nth-child(6){height:56px;background:var(--accent);animation-delay:.47s}
-.splash-bars i:nth-child(7){height:64px;background:var(--bar-hi);animation-delay:.56s}
-@keyframes stair-in{to{transform:scaleY(1);opacity:1}}
-.splash-name,.splash-tag{opacity:0;animation:splash-fade .3s ease .62s forwards}
-.splash-line i{animation:splashLine .95s ease-in-out forwards;width:100%;transform-origin:left}
-@keyframes splashLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@keyframes splash-fade{to{opacity:1}}
 /* gate: shell hidden while splash plays, revealed after; CSS failsafe at 1.9s if JS dies */
 html.splash-gate .shell{opacity:0;animation:shell-in .45s ease 1.9s forwards}
 html:not(.splash-gate) .shell{animation:shell-in .45s ease both}
 @keyframes shell-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion: reduce){
-  .splash{display:none}
   html.splash-gate .shell,html:not(.splash-gate) .shell{opacity:1;animation:none}
   .stat-num.tick,.race-counters.tick{animation:none}
 }
-
-/* ===== Lab10: loading screen + page animations, smoother ===== */
-/* splash: springy staircase on a baseline, soft glow, gradient progress */
-.splash{gap:.7rem;transition:opacity .38s ease,transform .38s cubic-bezier(.22,1,.36,1),visibility .38s}
-.splash::before{content:"";position:absolute;inset:0;margin:auto;width:min(420px,86vw);height:min(420px,86vw);aspect-ratio:1;border-radius:50%;
-  background:radial-gradient(circle,color-mix(in srgb,var(--accent) 16%,transparent),transparent 68%);
-  animation:splash-glow 1.1s ease both;pointer-events:none}
-@keyframes splash-glow{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:scale(1)}}
-.splash-bars{position:relative;padding-bottom:2px}
-.splash-bars::after{content:"";position:absolute;left:-10px;right:-10px;bottom:0;height:2px;border-radius:2px;
-  background:color-mix(in srgb,var(--ink) 30%,transparent);
-  transform-origin:left;animation:splash-line-in .5s cubic-bezier(.22,1,.36,1) both}
-@keyframes splash-line-in{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-.splash-bars i{animation:stair-spring .42s cubic-bezier(.22,1,.36,1) forwards;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
-@keyframes stair-spring{0%{transform:scaleY(0);opacity:0}62%{transform:scaleY(1.07);opacity:1}100%{transform:scaleY(1);opacity:1}}
-.splash-name{animation:splash-name-in .45s cubic-bezier(.22,1,.36,1) .45s both}
-@keyframes splash-name-in{from{opacity:0;transform:translateY(10px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
-.splash-tag{animation:splash-fade .35s ease .62s both}
-.splash-line{width:132px;height:3px;background:color-mix(in srgb,var(--ink) 10%,transparent)}
-.splash-line i{background:linear-gradient(90deg,var(--accent),var(--bar-hi))}
-.splash.done{opacity:0;visibility:hidden;transform:translateY(-14px)}
-.splash.done .splash-bars i{animation:splash-collapse .3s cubic-bezier(.22,1,.36,1) forwards}
-.splash.done .splash-bars i:nth-child(1){animation-delay:0s}.splash.done .splash-bars i:nth-child(2){animation-delay:.02s}
-.splash.done .splash-bars i:nth-child(3){animation-delay:.04s}.splash.done .splash-bars i:nth-child(4){animation-delay:.06s}
-.splash.done .splash-bars i:nth-child(5){animation-delay:.08s}.splash.done .splash-bars i:nth-child(6){animation-delay:.1s}
-.splash.done .splash-bars i:nth-child(7){animation-delay:.12s}
-@keyframes splash-collapse{to{transform:scaleY(0);opacity:0}}
 /* shell + nav micro-transitions */
 html:not(.splash-gate) .shell{animation:shell-in .5s cubic-bezier(.22,1,.36,1) both}
 .bottom-nav button,.side-nav button{transition:background .22s ease,color .22s ease,transform .18s cubic-bezier(.22,1,.36,1)}
@@ -361,10 +300,7 @@ html:not(.splash-gate) .shell{animation:shell-in .5s cubic-bezier(.22,1,.36,1) b
 .algo-card,.cat-tab,.featured-card,.category-card{transition:transform .2s cubic-bezier(.22,1,.36,1),border-color .2s ease,background .2s ease,box-shadow .2s ease}
 @media(hover:hover){.algo-card:hover,.cat-tab:hover{transform:translateY(-2px)}}
 .algo-card:active,.cat-tab:active{transform:scale(.98)}
-@media (prefers-reduced-motion: reduce){
-  .splash::before,.splash-bars::after,.splash-bars i,.splash-name,.splash-tag,
-  .splash.done .splash-bars i,.bottom-nav button.active svg,.side-nav button.active svg{animation:none}
-  .splash,.bottom-nav button,.side-nav button,.algo-card,.cat-tab{transition:none}
+@media (prefers-reduced-motion: reduce){.bottom-nav button.active svg,.side-nav button.active svg{animation:none}.bottom-nav button,.side-nav button,.algo-card,.cat-tab{transition:none}
 }
 
 /* Picker card: name over complexity on the left, check centered on the right */
@@ -383,17 +319,6 @@ html:not(.splash-gate) .shell{animation:shell-in .5s cubic-bezier(.22,1,.36,1) b
 section[data-page]:not([hidden]){animation:pageIn .32s cubic-bezier(.2,.7,.2,1) backwards}
 .stage-card.switch-in .stage{animation:switch-in .38s cubic-bezier(.25,.8,.3,1) backwards}
 .stage-card.switch-in .stats-row,.stage-card.switch-in .ctl-panel{animation:switch-in .42s .05s cubic-bezier(.25,.8,.3,1) backwards}
-/* Splash: bars visible almost immediately, not near-blank for 350ms */
-.splash-bars i{transform:scaleY(.18);opacity:.45}
-.splash-bars i:nth-child(1){animation-delay:0s}
-.splash-bars i:nth-child(2){animation-delay:.05s}
-.splash-bars i:nth-child(3){animation-delay:.1s}
-.splash-bars i:nth-child(4){animation-delay:.15s}
-.splash-bars i:nth-child(5){animation-delay:.2s}
-.splash-bars i:nth-child(6){animation-delay:.25s}
-.splash-bars i:nth-child(7){animation-delay:.3s}
-.splash-name{animation-delay:.28s}
-.splash-tag{animation-delay:.4s}
 /* Picker: names wrap instead of truncating; a little breathing room */
 .lab-picker{padding:.95rem;margin-bottom:1rem}
 .algo-grid{gap:.5rem}
@@ -933,15 +858,6 @@ html.splash-gate .bottom-nav,html.splash-gate .toast,html.splash-gate .mini-tran
 .brand-mark i:nth-child(4){height:20px;background:var(--bar-hi)}
 .brand-name{display:inline-flex;align-items:center;height:20px;line-height:1}
 .footer .brand-name{height:auto}
-
-/* ===== Nav3: loading gate that cannot leak + sakto page bottoms =====
-   Root cause of nav-over-splash: on reload in the same session the gate
-   class was not added (splash already seen) but the splash div still
-   animated opaque, and .bottom-nav (z-999) sat above it (z-200) with
-   Lucide icons not yet loaded. Now: splash renders ONLY while gated
-   (inline critical CSS in <head>), sits above everything, opaque. */
-.splash{z-index:10000;background-color:var(--bg)}
-html:not(.splash-gate) .splash{display:none!important}
 html.splash-gate .bottom-nav,html.splash-gate .toast,html.splash-gate .mini-transport{
   display:none!important;opacity:0;visibility:hidden;pointer-events:none;animation:none}
 @media(max-width:959.98px){
@@ -967,11 +883,8 @@ html.splash-gate .bottom-nav,html.splash-gate .toast,html.splash-gate .mini-tran
    bar states stay distinct (compare amber, swap orange, pivot blue,
    sorted petrol). Dark red stays deep, never light pink. */
 :root{--ohno:#8c1420}
-html[data-theme="dark"]{--ohno:#e0524d}
-.brand-name em,.splash-name em{color:var(--ohno)}
+html[data-theme="dark"]{--ohno:#e0524d}.brand-name em{color:var(--ohno)}
 .brand-mark i:nth-child(4){background:var(--ohno)}
-.splash-bars i:nth-child(7){background:var(--bar-hi)}
-.splash-line i{background:linear-gradient(90deg,var(--accent),var(--bar-hi))}
 
 /* ===== Learn: search + filter pills + compact divided rows ===== */
 .learn-tools{display:grid;gap:.6rem;margin-bottom:.55rem}
@@ -1122,38 +1035,7 @@ html[data-theme="dark"]{--ohno:#e0524d}
   /* Playground editor a touch taller */
   .pg-editor-card .pg-editor{min-height:380px}.pg-editor-card .CodeMirror{height:380px}
 }
-
-/* ===== Loading smoothness fix (?v=43) =====
-   Was: bars .42s spring with 50ms stagger + visible .18 start state,
-   all done by ~.72s, plus a CSS splash-out fade fighting the JS exit
-   timer — read as a flash. Now: each bar rises bottom-up over .72s
-   with a gentle ease-in-out, 110ms stagger (last bar lands ~1.38s),
-   a short hold, then one clean fade. JS aligns the exit to
-   performance.now() so module load time can't stretch/shrink it. */
-.splash{animation:none;transition:opacity .45s ease,transform .45s cubic-bezier(.22,1,.36,1),visibility .45s}
-.splash::before{animation:splash-glow 1.4s ease both}
-.splash-bars::after{animation:splash-line-in .55s cubic-bezier(.45,.05,.2,1) both}
-.splash-bars i{transform:scaleY(0);opacity:0;transform-origin:bottom;will-change:transform,opacity}
-/* nth-child(n) to outrank the older stair-in shorthand of same shape */
-.splash-bars i:nth-child(n){animation:stair-rise .72s cubic-bezier(.45,.05,.2,1) both}
-.splash-bars i:nth-child(1){animation-delay:0s}
-.splash-bars i:nth-child(2){animation-delay:.11s}
-.splash-bars i:nth-child(3){animation-delay:.22s}
-.splash-bars i:nth-child(4){animation-delay:.33s}
-.splash-bars i:nth-child(5){animation-delay:.44s}
-.splash-bars i:nth-child(6){animation-delay:.55s}
-.splash-bars i:nth-child(7){animation-delay:.66s}
-@keyframes stair-rise{0%{transform:scaleY(0);opacity:0}18%{opacity:1}100%{transform:scaleY(1);opacity:1}}
-.splash-name{opacity:0;animation:splash-name-in .55s cubic-bezier(.22,1,.36,1) .82s both}
-.splash-tag{opacity:0;animation:splash-fade .45s ease 1.02s both}
-.splash-line i{animation:splashLine 1.3s cubic-bezier(.45,.05,.2,1) .1s both}
-.splash.done{opacity:0;visibility:hidden;transform:translateY(-10px)}
-.splash.done .splash-bars i:nth-child(n){animation:none;transform:scaleY(1);opacity:1}
 html.splash-gate .shell{animation-delay:3.2s}
-@media (prefers-reduced-motion: reduce){
-  .splash{display:none}
-  .splash-bars i,.splash-name,.splash-tag{animation:none;transform:none;opacity:1}
-}
 
 /* ===== Fix1: phone zoomed-out / shifted page guard =====
    html overflow-x was re-opened (visible) for sticky bars; clip it
@@ -1187,3 +1069,10 @@ html,body{overflow-x:clip}
    loads async so a slow CDN can no longer eat the animation
    before first paint. Keep legacy rules from fighting the gate. */
 html.splash-gate .shell{opacity:0!important;visibility:hidden!important;animation:none!important}
+
+/* ===== Splash isolation (?v=48) =====
+   All legacy .splash rules removed from external CSS: they applied
+   mid-rise when async sheets landed (splash-out faded the splash to
+   white, a later sheet removed it and it popped back). The splash is
+   inline-only in index.html with sp-* classes; do not re-add .splash
+   rules here. */
