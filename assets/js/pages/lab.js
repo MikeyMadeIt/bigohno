@@ -1199,7 +1199,9 @@ $('#quizYes').addEventListener('click', () => answerQuiz(true));
 $('#quizNo').addEventListener('click', () => answerQuiz(false));
 $$('[data-code-lang]').forEach(b => b.addEventListener('click', () => setCodeLang(b.dataset.codeLang)));
 function setCodeLang(l) {
+  if (l === state.codeLang) return;
   state.codeLang = l;
+  const pre = $('#codePre'); pre.classList.remove('code-switch'); void pre.offsetWidth; pre.classList.add('code-switch');
   $$('[data-code-lang]').forEach(b => b.setAttribute('aria-selected', b.dataset.codeLang === l));
   if (state.group === 'structures') renderCode(structCodeLine());
   else if (state.group !== 'race' && state.steps[state.step]) renderCode(state.steps[state.step].line);
@@ -1404,6 +1406,13 @@ if ('IntersectionObserver' in window) {
   }, { rootMargin: '-40px 0px' });
   ['#playerControls', '#raceControls'].forEach(sel => { const el = $(sel); if (el) io.observe(el); });
 }
+document.querySelectorAll('#dataGroup, #optionsGroup').forEach(g => {
+  const label = g.querySelector('.ctl-group-label');
+  const body = document.createElement('div'); body.className = 'ctl-group-body';
+  const inner = document.createElement('div'); inner.className = 'ctl-group-body-inner';
+  [...g.children].filter(el => el !== label).forEach(el => inner.appendChild(el));
+  body.appendChild(inner); g.appendChild(body);
+});
 document.querySelectorAll('#dataGroup .ctl-group-label, #optionsGroup .ctl-group-label').forEach(label => {
   label.setAttribute('role', 'button'); label.setAttribute('tabindex', '0');
   label.setAttribute('aria-expanded', 'true');
