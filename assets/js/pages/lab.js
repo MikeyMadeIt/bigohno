@@ -34,7 +34,7 @@ const state = {
   graphStart: 'A', graphDest: 'G', graph: defaultGraph(),
   builder: { mode: 'run', pick: null },
   race: { a: 'bubble', b: 'quick', values: [], stepsA: [], stepsB: [], idx: 0, playing: false, timer: null },
-  explainLog: [],
+  explainLog: [], structOp: {},
   bst: { root: buildBST([50, 30, 70, 20, 40, 60, 80]), path: [], current: null, found: null,
          output: [], outputLabel: '', line: -1, timer: null, busy: false },
 };
@@ -174,17 +174,13 @@ function buildPicker({ animate = false } = {}) {
   $('#algoScroll').innerHTML = entries.length ? entries.map(({ group, id }) => {
     const m = pickerMeta(group, id);
     const selected = state.group === group && state.algo === id;
-    const wasVisited = visited.has(`${group}:${id}`);
     const complexity = group === 'race' ? '1v1' : m.avg;
     return `<button type="button" class="algo-pill algo-card${selected ? ' selected' : ''}"
       data-group="${group}" data-algo="${id}" aria-pressed="${selected}"
       aria-label="${algoName(id, group)}, ${t()[CAT_LABEL[group]]}, ${complexity}">
-      <span class="algo-card-top"><strong>${algoName(id, group)}</strong><span class="algo-check" aria-hidden="true">✓</span></span>
-      <span class="algo-card-meta">
-        ${searching ? `<span>${t()[CAT_LABEL[group]]}</span>` : ''}
-        ${wasVisited && !selected ? '<span class="algo-visited-dot" aria-hidden="true"></span>' : ''}
-        <span class="pill-o">${complexity}</span>
-      </span>
+      <span class="pill-o">${complexity}</span>
+      <span class="algo-card-name"><strong>${algoName(id, group)}</strong>${searching ? `<small>${t()[CAT_LABEL[group]]}</small>` : ''}</span>
+      <span class="algo-check" aria-hidden="true">✓</span>
     </button>`;
   }).join('') : `<p class="picker-empty">${t().pickNoResults}</p>`;
   $$('.cat-pill').forEach(b => b.addEventListener('click', () => {
@@ -617,8 +613,8 @@ function renderBuilderHint() {
   const mode = state.builder.mode;
   $('#builderHint').textContent = mode === 'connect' ? t().builderHintConnect
     : mode === 'delete' ? t().builderHintDelete : t().builderHintRun;
-  $('#builderConnect').setAttribute('aria-pressed', mode === 'connect');
-  $('#builderDelete').setAttribute('aria-pressed', mode === 'delete');
+  $('#builderConnect').setAttribute('aria-pressed', mode === 'connect'); $('#builderConnect').classList.toggle('is-active', mode === 'connect');
+  $('#builderDelete').setAttribute('aria-pressed', mode === 'delete'); $('#builderDelete').classList.toggle('is-active', mode === 'delete');
 }
 function syncGraphSelects() {
   const ids = state.graph.nodes.map(n => n.id);
@@ -758,9 +754,18 @@ function renderStructure() {
     bst: [['bstInsert', t().insert, 'primary'], ['bstSearch', t().searchVal], ['bstDelete', t().deleteVal],
           ['inorder', t().inorder], ['preorder', t().preorder], ['postorder', t().postorder]],
   }[kind];
-  $('#structureOps').innerHTML = ops.map(([op, label, cls]) =>
-    `<button type="button" class="chip-btn ${cls || ''}" data-op="${op}">${label}</button>`).join('');
-  $$('#structureOps [data-op]').forEach(b => b.addEventListener('click', () => structOp(b.dataset.op)));
+  const activeOp = state.structOp[kind] || ops[0][0];
+  $('#structureOps').innerHTML = ops.map(([op, label]) =>
+    `<button type="button" class="chip-btn${op === activeOp ? ' primary is-active' : ''}" data-op="${op}" aria-pressed="${op === activeOp}">${label}</button>`).join('');
+  $$('#structureOps [data-op]').forEach(b => b.addEventListener('click', () => {
+    state.structOp[kind] = b.dataset.op;
+    $$('#structureOps [data-op]').forEach(x => {
+      const on = x === b;
+      x.classList.toggle('primary', on); x.classList.toggle('is-active', on);
+      x.setAttribute('aria-pressed', on);
+    });
+    structOp(b.dataset.op);
+  }));
   $('#structIndexCtl').hidden = kind !== 'array';
   const vLabel = $('#structValueLabel');
   vLabel.textContent = kind === 'hash' ? t().key : t().value;
