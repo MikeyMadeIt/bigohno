@@ -7,7 +7,7 @@ const $$ = (s) => [...document.querySelectorAll(s)];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const state = {
-  lang: localStorage.getItem('swapswap_lang') || localStorage.getItem('algolab_lang') || 'en',
+  lang: localStorage.getItem('bigohno_lang') || localStorage.getItem('swapswap_lang') || localStorage.getItem('algolab_lang') || 'en',
   theme: document.documentElement.dataset.theme || 'light',
   group: 'sorting', algo: 'bubble',
   values: [], steps: [], step: 0, playing: false, timer: null,
@@ -50,7 +50,7 @@ function applyLang() {
 }
 function applyTheme() {
   document.documentElement.dataset.theme = state.theme;
-  localStorage.setItem('swapswap_theme', state.theme);
+  localStorage.setItem('bigohno_theme', state.theme);
   $('#themeBtn').innerHTML = state.theme === 'dark' ? SVG.sun : SVG.moon;
 }
 
@@ -312,8 +312,8 @@ function setCodeLang(l) {
   else renderCode(state.steps[state.step].line[l]);
 }
 $('#themeBtn').addEventListener('click', () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; applyTheme(); });
-$('#langEn').addEventListener('click', () => { state.lang = 'en'; localStorage.setItem('swapswap_lang', 'en'); applyLang(); });
-$('#langTl').addEventListener('click', () => { state.lang = 'tl'; localStorage.setItem('swapswap_lang', 'tl'); applyLang(); });
+$('#langEn').addEventListener('click', () => { state.lang = 'en'; localStorage.setItem('bigohno_lang', 'en'); applyLang(); });
+$('#langTl').addEventListener('click', () => { state.lang = 'tl'; localStorage.setItem('bigohno_lang', 'tl'); applyLang(); });
 $$('[data-goto]').forEach(b => b.addEventListener('click', () => select(b.dataset.goto, GROUPS[b.dataset.goto][0])));
 $('#brandHome').addEventListener('click', (e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); });
 
