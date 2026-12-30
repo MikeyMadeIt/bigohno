@@ -531,3 +531,22 @@ section[data-page]:not([hidden]){animation:pageIn .32s cubic-bezier(.2,.7,.2,1) 
   #playerControls>.stats-row .stat-num{font-size:.92rem}
   #playerControls>.stats-row .stat-label{font-size:.52rem;letter-spacing:.05em}
 }
+
+/* ===== Lab14: stats inside Step history card, top area ===== */
+/* Comparisons/Swaps/Step/Progress sit under the history header as a tinted
+   strip; the header divider yields to the strip, history list below it. */
+.explain:has(>.stats-row:not([hidden])) .explain-head{
+  border-bottom:0;margin-bottom:.52rem;padding-bottom:0;
+}
+.explain>.stats-row{
+  margin:0 0 .55rem;
+  border:1px solid var(--border);border-radius:12px;overflow:hidden;
+  background:color-mix(in srgb,var(--accent) 4%,var(--surface));
+}
+.explain>.stats-row .stat{padding:.5rem .2rem .44rem;min-width:0}
+.explain>.stats-row .stat-num{font-size:.98rem;line-height:1.25}
+.explain>.stats-row .stat-label{font-size:.56rem;letter-spacing:.07em;overflow-wrap:anywhere}
+@media(max-width:560px){
+  .explain>.stats-row .stat-num{font-size:.92rem}
+  .explain>.stats-row .stat-label{font-size:.52rem;letter-spacing:.05em}
+}
