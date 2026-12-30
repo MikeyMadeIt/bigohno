@@ -8,7 +8,7 @@ import { SORT_TESTS, SEARCH_TESTS, TEMPLATES, checkSortResult, checkSearchResult
 import { ALL_ALGO_KEYS, ACHIEVEMENTS, emptyProgress, normalizeProgress, computeAchievements,
          loadProgress, markVisited, markCompleted, recordScore, resetProgress } from '../assets/js/core/progress.js';
 import { parseHash, PAGES } from '../assets/js/pages/router.js';
-import { buildCatalog, filterCatalog, searchCatalog, LEARN_EXTRA } from '../assets/js/pages/learn.js';
+import { buildCatalog, filterCatalog, searchCatalog, LEARN_EXTRA, CODE_LANGS } from '../assets/js/pages/learn.js';
 import { SORT_META } from '../assets/js/algorithms/sorting.js';
 import { SEARCH_META } from '../assets/js/algorithms/searching.js';
 import { GRAPH_META, RACE_META } from '../assets/js/algorithms/trees-graphs.js';
@@ -185,6 +185,19 @@ test('learn catalog: 19 cards, bilingual, filterable', () => {
     assert.equal(filterCatalog(catalog, 'all').length, 19);
   }
   assert.equal(Object.keys(LEARN_EXTRA).length, 19);
+});
+
+test('learn snippets: all 19 have Python/JS/Java/C++ code', () => {
+  assert.deepEqual(CODE_LANGS.map((l) => l.id), ['py', 'js', 'java', 'cpp']);
+  for (const e of buildCatalog('en')) {
+    for (const { id } of CODE_LANGS) {
+      assert.ok(Array.isArray(e.codes[id]) && e.codes[id].length >= 3, `${e.key} ${id}`);
+      assert.ok(e.codes[id].join('\n').trim().length > 20, `${e.key} ${id}`);
+    }
+    // Java/C++ must be real translations, not the Python fallback.
+    assert.notEqual(e.codes.java.join('\n'), e.codes.py.join('\n'), e.key);
+    assert.notEqual(e.codes.cpp.join('\n'), e.codes.py.join('\n'), e.key);
+  }
 });
 
 test('learn search: name/desc/complexity, empty query = all', () => {

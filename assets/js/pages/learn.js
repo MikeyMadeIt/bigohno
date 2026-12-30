@@ -3,6 +3,8 @@ import { SORT_META } from '../algorithms/sorting.js';
 import { SEARCH_META } from '../algorithms/searching.js';
 import { GRAPH_META } from '../algorithms/trees-graphs.js';
 import { STRUCT_META } from '../core/i18n.js';
+import { CODE_EXTRA } from '../algorithms/code-extra.js';
+import { highlightCode } from '../core/code-highlight.js';
 
 export const CATEGORIES = [
   { id: 'sorting', meta: SORT_META },
@@ -66,6 +68,12 @@ export function catalogEntry(group, id, lang) {
     desc: meta.desc[lang], how: extra.how[lang], use: extra.use[lang],
     best: meta.best, avg: meta.avg, worst: meta.worst, space: meta.space,
     codeJs: meta.code.js.join('\n'),
+    // Same 4-language snippets as the Lab code panel (all 19 entries).
+    codes: {
+      py: meta.code.py, js: meta.code.js,
+      java: CODE_EXTRA[`${group}:${id}`]?.java || meta.code.py,
+      cpp: CODE_EXTRA[`${group}:${id}`]?.cpp || meta.code.py,
+    },
   };
 }
 
@@ -81,6 +89,17 @@ export function filterCatalog(catalog, category) {
 let filter = 'all';
 let query = '';
 let openKey = null;
+export const CODE_LANGS = [
+  { id: 'py', label: 'Python', ext: 'py' },
+  { id: 'js', label: 'JavaScript', ext: 'js' },
+  { id: 'java', label: 'Java', ext: 'java' },
+  { id: 'cpp', label: 'C++', ext: 'cpp' },
+];
+let codeLang = 'py';
+try {
+  const saved = localStorage.getItem('bigohno_learn_code_lang');
+  if (CODE_LANGS.some((l) => l.id === saved)) codeLang = saved;
+} catch { /* storage unavailable (tests) */ }
 
 export function searchCatalog(catalog, q) {
   const needle = String(q || '').trim().toLowerCase();
@@ -142,8 +161,16 @@ export function renderLearn(ctx) {
           <span>${esc(t.worst)} <b>${esc(e.worst)}</b></span><span>${esc(t.space)} <b>${esc(e.space)}</b></span>
         </div>
         <p><strong>${esc(t.useLabel)}:</strong> ${esc(e.use)}</p>
-        <details class="learn-code"><summary>${esc(t.snippetLabel)}</summary>
-          <pre class="code mono">${esc(e.codeJs)}</pre></details>
+        <div class="code-card learn-code-card">
+          <div class="code-head learn-code-head">
+            <span class="code-file mono">${esc(e.id.replace(/-/g, '_'))}.${CODE_LANGS.find((l) => l.id === codeLang).ext}</span>
+            <div class="code-tabs" role="tablist" aria-label="${esc(t.snippetLabel)}">
+              ${CODE_LANGS.map((l) => `<button type="button" data-learn-lang="${l.id}" role="tab" aria-selected="${codeLang === l.id}">${l.label}</button>`).join('')}
+            </div>
+            <button type="button" class="code-copy" data-learn-copy="${e.key}" aria-label="${esc(t.pgCopy)}"><i data-lucide="copy"></i></button>
+          </div>
+          <pre class="code mono" aria-label="${esc(t.snippetLabel)}">${e.codes[codeLang].map((l, i) => `<span class="line"><span class="ln">${i + 1}</span><span class="src">${highlightCode(l, codeLang) || ' '}</span></span>`).join('')}</pre>
+        </div>
         <div class="learn-actions">
           <button type="button" class="chip-btn primary" data-open-lab="${e.group}:${e.id}">${esc(t.openInLab)}</button>
         </div>
@@ -164,6 +191,21 @@ export function renderLearn(ctx) {
   document.querySelector('#learnReset')?.addEventListener('click', () => {
     query = ''; filter = 'all'; renderLearn(ctx);
   });
+  document.querySelectorAll('#learnGrid [data-learn-lang]').forEach((b) =>
+    b.addEventListener('click', () => {
+      codeLang = b.dataset.learnLang;
+      try { localStorage.setItem('bigohno_learn_code_lang', codeLang); } catch { /* ignore */ }
+      renderLearn(ctx);
+    }));
+  document.querySelectorAll('#learnGrid [data-learn-copy]').forEach((b) =>
+    b.addEventListener('click', async () => {
+      const entry = rows.find((e) => e.key === b.dataset.learnCopy);
+      if (!entry) return;
+      try {
+        await navigator.clipboard.writeText(entry.codes[codeLang].join('\n'));
+        ctx.toast(t.copied);
+      } catch { /* clipboard denied */ }
+    }));
   ctx.bindOpenLab(document.querySelector('#learnGrid'));
   ctx.icons();
 }

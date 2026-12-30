@@ -1000,9 +1000,28 @@ html[data-theme="dark"]{--ohno:#e0524d}
 .learn-detail p{margin:0;color:var(--muted);font-size:.84rem;line-height:1.55}
 .learn-detail p strong{color:var(--ink)}
 .learn-detail .learn-complexity{margin:.1rem 0}
-.learn-detail .learn-code .code{margin-top:.45rem}
+.learn-detail .learn-code-card{margin-top:.35rem}
+.learn-code-head{flex-wrap:wrap;row-gap:.45rem}
+.learn-code-head .code-tabs{flex:1 1 100%;order:3;max-width:none;gap:2px}
+.learn-code-head .code-tabs button{flex:1 1 0;padding:.36rem .3rem;font-size:.74rem;white-space:nowrap;text-align:center}
+.learn-code-head .code-file{font-size:.74rem}
+.learn-code-card .code{max-height:320px;overflow:auto}
+@media(min-width:768px){
+  .learn-code-head{flex-wrap:nowrap}
+  .learn-code-head .code-tabs{flex:0 1 380px;order:0;margin-left:auto}
+  .learn-code-head .code-copy{order:2}
+}
 .learn-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.15rem}
 .learn-empty{padding:1.4rem .2rem;text-align:center;color:var(--muted);font-size:.86rem}
+/* Home feedback strip: plain divided rows, no cards */
+.feedback-rows{border-top:1px solid var(--border)}
+.feedback-row{display:flex;align-items:center;gap:.8rem;padding:.75rem .15rem;border-bottom:1px solid var(--border);color:var(--ink);text-decoration:none}
+.feedback-row:hover .feedback-copy strong{color:var(--accent-strong)}
+.feedback-copy{flex:1;min-width:0;display:grid;gap:.1rem}
+.feedback-copy strong{font-size:.9rem;line-height:1.25;transition:color .18s ease}
+.feedback-copy small{color:var(--muted);font-size:.8rem;line-height:1.45}
+.feedback-go{flex:0 0 auto;width:16px;height:16px;color:var(--muted)}
+.feedback-row:hover .feedback-go{color:var(--accent-strong)}
 .learn-empty .chip-btn{margin-top:.7rem}
 @media(min-width:992px){
   .learn-tools{grid-template-columns:minmax(0,1fr) auto;align-items:center}
